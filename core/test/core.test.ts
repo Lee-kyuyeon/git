@@ -213,11 +213,11 @@ test('무게 추천: 상한 달성했지만 힘듦 → 같은 무게 반복', ()
   assert.equal(r.action, 'repeat');
 });
 
-test('무게 추천: 범위 안 → 반복 +1, 실패 세트가 있어도 디로드하지 않음', () => {
+test('무게 추천: 실패 세트 뒤에는 목표와 무게 유지', () => {
   const r = recommendNext(bench, plan, [{ weightKg: 60, reps: 10, rpe: 10 }, { weightKg: 60, reps: 9, rpe: 10 }]);
-  assert.equal(r.action, 'addReps');
+  assert.equal(r.action, 'repeat');
   assert.equal(r.weightKg, 60);
-  assert.equal(r.targetReps, 10);
+  assert.equal(r.targetReps, 9);
 });
 
 test('무게 추천: 하한 미달 1회 → 유지, 2회 연속 → 10% 디로드', () => {
@@ -373,4 +373,18 @@ test('시작 무게: 현실적인 범위와 보정 방향', () => {
   assert.ok(suggestStartWeight(squat, { repMin: 8, repMax: 12 }, { ...p, sex: 'female', bodyWeightKg: 55 }).weightKg < sq);
   assert.ok(suggestStartWeight(squat, { repMin: 3, repMax: 5 }, p).weightKg > sq);
   assert.ok(suggestStartWeight(squat, { repMin: 8, repMax: 12 }, { ...p, experience: 'advanced' }).weightKg > sq);
+});
+
+
+test('초보자 루틴은 자세 연습을 위해 여유 있는 강도로 시작한다', () => {
+  const p = generateProgram({ ...gymProfile, experience: 'beginner' });
+  const exercises = p.days.flatMap((day) => day.exercises);
+  assert.ok(exercises.length > 0);
+  assert.ok(exercises.every((e) => e.sets <= 2 && e.targetRpe <= 7));
+});
+
+test('목표 중간이라도 매우 힘들었다면 반복 수를 늘리지 않는다', () => {
+  const r = recommendNext(bench, plan, [{ weightKg: 60, reps: 10, rpe: 9 }, { weightKg: 60, reps: 10, rpe: 9 }, { weightKg: 60, reps: 10, rpe: 9 }]);
+  assert.equal(r.action, 'repeat');
+  assert.equal(r.targetReps, 10);
 });

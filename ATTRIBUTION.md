@@ -7,3 +7,5 @@
 | `core/src/exercisesExtra.ts` (추가 종목 58개 동작 설명) | [free-exercise-db](https://github.com/yuhonas/free-exercise-db) 의 instructions를 한국어로 번역·요약·보강 | Unlicense (퍼블릭 도메인). 출처가 불분명한 원본 사진은 사용하지 않음 |
 
 BodyParts3D credit (원문 요구 표기): *BodyParts3D, Copyright© 2008 Life Science Integrated Database Center licensed by CC Attribution-Share Alike 2.1 Japan*
+
+운동 동작 그림 (`app/public/guide-poses`): [Open Exercise Illustrations](https://github.com/hitmanrepo/open-exercise-illustrations), CC0 1.0. AI로 제작된 시작·끝 자세 참고 그림이며 실제 영상은 아닙니다.

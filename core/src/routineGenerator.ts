@@ -151,11 +151,13 @@ function scoreExercise(
   let s = useful * 3;
   if (e.mechanic === 'compound' && positionInDay < 3) s += 2;
   s += loadability(e);
+  // 처음에는 익히기 쉬운 동작을 우선하고 같은 동작을 반복해 연습합니다.
+  if (profile.experience === 'beginner') s += e.difficulty === 1 ? 3 : 0;
   if (e.lengthBias === 'lengthened') s += 1;
   s -= jointConflicts(e, profile).length * 5;
   // 육체노동자는 허리 부담 종목을 약간 후순위 (일과에서 이미 허리를 씀)
   if (profile.workActivity === 'manual' && e.stressedJoints.includes('lowerBack')) s -= 1.5;
-  s -= weeklyUse * 4;
+  s -= weeklyUse * (profile.experience === 'beginner' ? 1 : 4);
   return s;
 }
 
@@ -206,7 +208,11 @@ export function generateProgram(profile: Profile, pool: Exercise[] = EXERCISES):
       const pick = candidates[0]?.e;
       if (!pick) { if (!forced) dead.add(target); continue; }
 
-      const base = pick.mechanic === 'compound' ? scheme.compound : scheme.isolation;
+      const defaultScheme = pick.mechanic === 'compound' ? scheme.compound : scheme.isolation;
+      // 초보자는 적은 세트와 여유 있는 강도로 동작부터 익힙니다.
+      const base = profile.experience === 'beginner'
+        ? { ...defaultScheme, sets: Math.min(defaultScheme.sets, 2), repMin: 8, repMax: 12, targetRpe: 7 }
+        : defaultScheme;
       // 전신 분할은 같은 부위를 자주 하므로 종목당 세트를 3으로 제한하고 종목 수를 늘림
       const maxSets = split === 'fullBody' ? Math.min(base.sets, 3) : base.sets;
       let sets = forced ? maxSets : Math.max(2, Math.min(maxSets, Math.round(deficit[target])));

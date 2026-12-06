@@ -5,6 +5,7 @@ import {
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
 import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
+import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
 import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo } from '../logic.ts';
@@ -315,7 +316,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     <div className="ex-help">
       <div className="row" style={{ gap: 6 }}>
         <button className="btn sm grow" aria-expanded={howOpen.has(ei)} onClick={() => toggleHow(ei)}>{howOpen.has(ei) ? '▲ 접기' : '❓ 어떻게 해요?'}</button>
-        <button className="btn sm grow" onClick={() => setInfoFor({ ei, id: ex.id })}>🧍 자세히 (3D·영상)</button>
+        <button className="btn sm grow" onClick={() => setInfoFor({ ei, id: ex.id })}>🧍 자세히 · 대체 운동</button>
       </div>
       {howOpen.has(ei) && (
         <Suspense fallback={<div className="small muted" style={{ marginTop: 8 }}>불러오는 중…</div>}>
@@ -361,6 +362,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           {e && ex ? (
             <div className="ex-card">
               {exTitle(e, fi, ex)}
+              <ExerciseCoach key={ex.id} id={ex.id} />
 
               {resting ? (
                 <div className="focus-box rest-box" role="timer">

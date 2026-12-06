@@ -63,6 +63,9 @@ export function recommendNext(
   if (minReps >= plan.repMax) {
     return { weightKg: weight, targetReps: plan.repMax, action: 'repeat', reason: '반복은 달성했지만 힘들었습니다. 같은 무게로 한 번 더' };
   }
+  if (avgRpe > 8.5) {
+    return { weightKg: weight, targetReps: minReps, action: 'repeat', reason: '많이 힘들었다면 무게와 횟수를 유지하고 자세에 집중해요' };
+  }
   const target = Math.min(plan.repMax, minReps + 1);
   return { weightKg: weight, targetReps: target, action: 'addReps', reason: `같은 무게로 ${target}회를 목표로` };
 }
