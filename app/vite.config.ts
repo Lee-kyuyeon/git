@@ -10,14 +10,12 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // 3D 근육 이미지(약 6MB)는 처음부터 다 받지 않고, 본 것만 저장해 오프라인에서도 보이게
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,mp4}', 'guide-poses/**/*.webp'],
-        runtimeCaching: [{
-          urlPattern: /\/(exercises3d|muscles3d)\/.*\.webp$/,
-          handler: 'CacheFirst',
-          options: { cacheName: 'anatomy-3d', expiration: { maxEntries: 300 } },
-        }],
+      strategies: 'injectManifest',
+      srcDir: '.',
+      filename: 'sw.ts',
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,mp4}', 'guide-poses/**/*.webp', 'motion/**/*.glb', 'licenses/**/*.{txt,md}'],
+        maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
       },
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {

@@ -5,6 +5,7 @@ import {
 } from '@core';
 import { Chips, LineChart, Sheet } from './ui.tsx';
 import { Anatomy3D } from './Anatomy3D.tsx';
+import { ExerciseCoach } from './ExerciseCoach.tsx';
 import { BodyMap } from './BodyMap.tsx';
 import { EQUIPMENT_KO, JOINT_KO, LENGTH_KO, MUSCLE_KO } from '../labels.ts';
 import { EquipmentIcon } from './EquipmentIcon.tsx';
@@ -77,6 +78,8 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
             <div className="title" style={{ fontSize: 24 }}>{ex.nameKo}</div>
             <div className="small muted">{ex.nameEn} · {ex.mechanic === 'compound' ? '다관절' : '단관절'} · {LENGTH_KO[ex.lengthBias]}</div>
           </div>
+
+          <ExerciseCoach key={ex.id} id={ex.id} />
 
           {ex.equipment.some((q) => q !== 'bodyweight') && (
             <div className="row wrap" style={{ gap: 8 }}>

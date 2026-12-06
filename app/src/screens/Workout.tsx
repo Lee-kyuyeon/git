@@ -318,6 +318,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <button className="btn sm grow" aria-expanded={howOpen.has(ei)} onClick={() => toggleHow(ei)}>{howOpen.has(ei) ? '▲ 접기' : '❓ 어떻게 해요?'}</button>
         <button className="btn sm grow" onClick={() => setInfoFor({ ei, id: ex.id })}>🧍 자세히 · 대체 운동</button>
       </div>
+      {howOpen.has(ei) && view === 'list' && <ExerciseCoach key={ex.id} id={ex.id} />}
       {howOpen.has(ei) && (
         <Suspense fallback={<div className="small muted" style={{ marginTop: 8 }}>불러오는 중…</div>}>
           <InlineGuide id={ex.id} />

@@ -270,3 +270,7 @@ a.btn { text-decoration: none; color: inherit; }
 .pose-grid figure { margin: 0; text-align: center; font-size: 0.8rem; font-weight: 700; }
 .pose-grid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 10px; background: #181818; }
 .pose-guide p { margin: 6px 0 0; }
+
+.motion-canvas { width: 100%; height: 260px; border-radius: 12px; overflow: hidden; touch-action: pan-y; background: #f2f0eb; }
+.motion-canvas canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.motion-viewer p { margin: 5px 0; }
