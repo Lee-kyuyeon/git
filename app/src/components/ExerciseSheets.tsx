@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  ALL_MUSCLES, DEFAULT_BREATH, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, alternativesFor, isAvailable,
+  ALL_MUSCLES, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, alternativesFor, isAvailable,
   type Muscle, type Profile,
 } from '@core';
 import { Chips, LineChart, Sheet } from './ui.tsx';
@@ -98,8 +98,8 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
           )}
 
           <div className="card">
-            <Anatomy3D src={`exercises3d/${ex.id}.webp`} alt={`${ex.nameKo} 자극 근육 3D`}
-              fallback={<BodyMap primary={ex.primary} secondary={ex.secondary} size={170} onTap={onOpenMuscle} />} />
+            <BodyMap primary={ex.primary} secondary={ex.secondary} size={170} onTap={onOpenMuscle} />
+            <p className="tiny muted" style={{ textAlign: 'center' }}>주동근과 보조근의 일반적인 위치예요.</p>
             <div className="stack" style={{ gap: 6, marginTop: 10 }}>
               {ex.primary.map((m) => (
                 <button key={m} className="row" style={{ textAlign: 'left' }} onClick={() => onOpenMuscle?.(m)}>
@@ -121,7 +121,7 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
           </a>
 
           <div className="card gold">
-            <b>🎯 여기에 자극이 와야 해요</b>
+            <b>🎯 주로 사용하는 부위</b>
             <p className="small" style={{ marginTop: 4 }}>{g.feel}</p>
           </div>
 
@@ -137,7 +137,7 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
               </>
             )}
             <div className="section-label" style={{ marginTop: 14 }}>호흡</div>
-            <p className="small" style={{ marginTop: 4 }}>{g.breath ?? DEFAULT_BREATH}</p>
+            <p className="small" style={{ marginTop: 4 }}>{g.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</p>
           </div>
 
           <div className="card">

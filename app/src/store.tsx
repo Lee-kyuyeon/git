@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { delMany, get, keys, set } from 'idb-keyval';
-import { EXERCISE_BY_ID, MACHINES, isBodyweightExercise, suggestStartWeight, type Equipment, type PlannedExercise, type Profile, type Program } from '@core';
+import { MACHINES, type Equipment, type Joint, type PlannedExercise, type Profile, type Program } from '@core';
 
 export interface LoggedSet {
   weightKg: number;
@@ -16,6 +16,9 @@ export interface SessionExercise {
   sets: LoggedSet[];
   /** 추천 사유 (예: "모든 세트 10회 달성, +2.5kg") */
   reason?: string;
+  suggestion?: { weightKg: number; targetReps: number; reason: string };
+  discomfort?: boolean;
+  skipped?: boolean;
 }
 
 export interface Session {
@@ -27,6 +30,10 @@ export interface Session {
   dayName: string;
   exercises: SessionExercise[];
   feeling?: 'easy' | 'ok' | 'hard';
+  readiness?: 'good' | 'tired' | 'uncomfortable';
+  availableMinutes?: number;
+  readinessJoints?: Joint[];
+  discomfortEvents?: Array<{ exerciseId: string; at: number }>;
   /** 휴식 타이머 종료 시각 (ms). 경과 시간을 누적하지 않고 종료 시각으로 계산해야 백그라운드에서도 정확 */
   restEndsAt?: number;
   restTotal?: number;
@@ -134,7 +141,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
 /** 예전 기구 체계('machine' 하나)로 저장된 설정을 개별 기구로 변환 */
 export function migrate(input: AppData): AppData {
-  const d = fillStartWeights(input);
+  const d = input;
   const eq = d.profile?.equipment as string[] | undefined;
   if (!d.profile || !eq || !eq.includes('machine')) return d;
   const next = new Set<string>(eq.filter((q) => q !== 'machine'));
@@ -143,21 +150,6 @@ export function migrate(input: AppData): AppData {
   if (eq.includes('cable')) next.add('latPulldown');
   if (eq.includes('pullupBar')) next.add('dipStation');
   return { ...d, profile: { ...d.profile, equipment: [...next] as Equipment[] } };
-}
-
-/** 추천 시작 무게가 생기기 전에 만든 진행 중 운동: 아직 안 한 0kg 종목에 추천 무게 채우기 */
-function fillStartWeights(d: AppData): AppData {
-  const a = d.active;
-  if (!a || !d.profile) return d;
-  let changed = false;
-  const exercises = a.exercises.map((e) => {
-    const ex = EXERCISE_BY_ID.get(e.exerciseId);
-    if (!ex || isBodyweightExercise(ex) || e.sets.some((x) => x.done || x.weightKg > 0)) return e;
-    const s = suggestStartWeight(ex, e.plan, d.profile!);
-    changed = true;
-    return { ...e, reason: s.note, sets: e.sets.map((x) => ({ ...x, weightKg: s.weightKg })) };
-  });
-  return changed ? { ...d, active: { ...a, exercises } } : d;
 }
 
 export function useStore(): Store {

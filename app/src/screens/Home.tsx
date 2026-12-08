@@ -36,22 +36,6 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
   return (
     <div className="screen">
       <div className="stack">
-        {/* 플레이어 카드 */}
-        <div className="card hero">
-          <div className="row between">
-            <div className="row">
-              <span style={{ fontSize: 40 }}>{CLASS_INFO[profile.goal].emoji}</span>
-              <div>
-                <div className="h2">{CLASS_INFO[profile.goal].name}</div>
-                <div className="small muted">{rank.name} · 최고 연속 {player.bestStreak}주</div>
-              </div>
-            </div>
-            <span className={`lv rank-${rank.color}`}>Lv.{player.level}</span>
-          </div>
-          <div className="xp-bar" style={{ marginTop: 12 }}><div style={{ width: `${(player.into / player.need) * 100}%` }} /></div>
-          <div className="tiny muted num" style={{ marginTop: 4 }}>{player.into} / {player.need} XP</div>
-        </div>
-
         {/* 오늘의 미션 */}
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>
@@ -62,7 +46,7 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
         ) : (
           <div className="card">
             <div className="row between">
-              <b>⚔️ 오늘의 미션</b>
+              <b>오늘의 운동</b>
               <span className="tiny muted num">약 {minutes}분 · {day.exercises.length}종목</span>
             </div>
             <div className="h2" style={{ marginTop: 6, fontSize: 22 }}>{day.name}</div>
@@ -85,17 +69,33 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
             </div>
             {tired.length > 0 && (
               <p className="small" style={{ marginTop: 8, color: 'var(--warn)', fontWeight: 700 }}>
-                {tired.map((m) => `${MUSCLE_KO[m]} 회복 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
+                {tired.map((m) => `${MUSCLE_KO[m]} 추정 회복 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
               </p>
             )}
-            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>미션 시작</button>
+            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>운동 미리보기</button>
             <div className="row" style={{ marginTop: 8 }}>
-              <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 미션</button>
-              <button className="btn sm grow" onClick={() => start(null)}>자유 훈련</button>
+              <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 운동</button>
+              <button className="btn sm grow" onClick={() => start(null)}>자유 운동</button>
               <button className="btn sm grow" onClick={openRoutine}>전체 루틴</button>
             </div>
           </div>
         )}
+
+        {/* 플레이어 카드 */}
+        <div className="card hero">
+          <div className="row between">
+            <div className="row">
+              <span style={{ fontSize: 40 }}>{CLASS_INFO[profile.goal].emoji}</span>
+              <div>
+                <div className="h2">{CLASS_INFO[profile.goal].name}</div>
+                <div className="small muted">{rank.name} · 최고 연속 {player.bestStreak}주</div>
+              </div>
+            </div>
+            <span className={`lv rank-${rank.color}`}>Lv.{player.level}</span>
+          </div>
+          <div className="xp-bar" style={{ marginTop: 12 }}><div style={{ width: `${(player.into / player.need) * 100}%` }} /></div>
+          <div className="tiny muted num" style={{ marginTop: 4 }}>{player.into} / {player.need} XP</div>
+        </div>
 
         {/* 주간 퀘스트 */}
         <div className="card">
@@ -132,7 +132,7 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
         )}
       </div>
 
-      <Sheet open={pickDay} onClose={() => setPickDay(false)} title="어떤 미션을 할까요?">
+      <Sheet open={pickDay} onClose={() => setPickDay(false)} title="어떤 운동을 할까요?">
         <div className="stack">
           {program.days.map((d, i) => (
             <button key={i} className="option" onClick={() => start(i)}>

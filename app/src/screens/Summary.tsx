@@ -41,12 +41,17 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
     <div className="screen no-tab">
       <div className="stack">
         <div className="card hero" style={{ textAlign: 'center' }}>
-          <div className="section-label" style={{ margin: 0, color: 'inherit', opacity: .8 }}>미션 완료</div>
+          <div className="section-label" style={{ margin: 0, color: 'inherit', opacity: .8 }}>운동 완료</div>
           <div className="title" style={{ marginTop: 4 }}>{s.dayName}</div>
-          <div style={{ fontSize: 44, fontWeight: 900, marginTop: 6 }} className="num">+{gained.total} XP</div>
-          <div className="small muted num">{st.minutes}분 · {st.sets}세트 · {st.volume.toLocaleString()}kg</div>
+          <div className="h2 num" style={{ marginTop: 8 }}>{st.minutes}분 · {st.sets}세트 · {st.volume.toLocaleString()}kg</div>
+          <div className="small muted">획득 +{gained.total} XP</div>
         </div>
 
+        <div className="card">
+          <b>오늘 한 운동</b>
+          {s.exercises.map((exercise, index) => <div className="small" key={`${exercise.exerciseId}-${index}`} style={{ marginTop: 6 }}><b>{EXERCISE_BY_ID.get(exercise.exerciseId)?.nameKo ?? exercise.exerciseId}</b> · {exercise.sets.filter((set) => set.done && !set.isWarmup).length}세트</div>)}
+        </div>
+        <details className="card"><summary className="bold">성장과 성취 보기 · +{gained.total} XP</summary><div className="stack" style={{ marginTop: 12 }}>
         {levelUps.length > 0 && (
           <div className="card gold">
             <b>🎉 레벨 업!</b>
@@ -78,6 +83,8 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
             {newBadges.map((a) => <div key={a.id} className="small" style={{ padding: '4px 0' }}>{a.emoji} 업적 달성: <b>{a.name}</b> · {a.desc}</div>)}
           </div>
         )}
+
+        </div></details>
 
         <div className="card">
           <b>오늘 강도는?</b>

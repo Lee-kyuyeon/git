@@ -1,4 +1,4 @@
-import { ALL_EQUIPMENT } from '@core';
+import { ALL_EQUIPMENT, EXTRA_EQUIPMENT } from '@core';
 import type { Equipment, Experience, Goal, Joint, LengthBias, Muscle, WorkActivity } from '@core';
 
 export const MUSCLE_KO: Record<Muscle, string> = {
@@ -10,7 +10,7 @@ export const MUSCLE_KO: Record<Muscle, string> = {
 
 export const GOAL_KO: Record<Goal, { label: string; desc: string; emoji: string }> = {
   hypertrophy: { label: '근육 키우기', desc: '근비대 중심, 중간 무게 6~15회', emoji: '💪' },
-  strength: { label: '힘 세지기', desc: '무거운 무게 3~6회 중심', emoji: '🏋️' },
+  strength: { label: '힘 세지기', desc: '자세를 익히며 점차 힘 기르기', emoji: '🏋️' },
   fatLoss: { label: '체지방 줄이기', desc: '근육은 지키며 많이 움직이기', emoji: '🔥' },
   health: { label: '건강 유지', desc: '부담 없이 꾸준히', emoji: '🌿' },
 };
@@ -21,7 +21,7 @@ export const EXPERIENCE_KO: Record<Experience, { label: string; desc: string }> 
   advanced: { label: '오래 했어요', desc: '3년 이상' },
 };
 
-export const EQUIPMENT_INFO: Record<Exclude<Equipment, 'bodyweight'>, { name: string; desc: string }> = {
+export const EQUIPMENT_INFO = {
   barbell: { name: '바벨', desc: '긴 봉 + 원판' },
   squatRack: { name: '스쿼트 랙', desc: '파워랙·벤치프레스 거치대' },
   dumbbell: { name: '덤벨', desc: '아령' },
@@ -42,7 +42,8 @@ export const EQUIPMENT_INFO: Record<Exclude<Equipment, 'bodyweight'>, { name: st
   shoulderPressMachine: { name: '숄더 프레스 머신', desc: '앉아서 위로 밀기' },
   pecDeck: { name: '펙덱', desc: '가슴·어깨 뒤 플라이' },
   rowMachine: { name: '로우 머신', desc: '가슴 대고 당기기' },
-};
+  ...Object.fromEntries(EXTRA_EQUIPMENT.map((item) => [item.id, { name: item.name, desc: '세부 기구 · 자료 확인 중' }])),
+} as Record<Exclude<Equipment, 'bodyweight'>, { name: string; desc: string }>;
 
 export const EQUIPMENT_KO = Object.fromEntries(Object.entries(EQUIPMENT_INFO).map(([k, v]) => [k, v.name])) as
   Record<Exclude<Equipment, 'bodyweight'>, string>;
@@ -53,6 +54,7 @@ export const EQUIPMENT_GROUPS: Array<{ name: string; items: Array<Exclude<Equipm
   { name: '케이블', items: ['cable', 'latPulldown'] },
   { name: '하체 머신', items: ['legPress', 'hackSquat', 'legExtension', 'legCurl', 'hipMachine', 'calfMachine'] },
   { name: '상체 머신', items: ['chestPressMachine', 'shoulderPressMachine', 'pecDeck', 'rowMachine'] },
+  ...[...new Set(EXTRA_EQUIPMENT.map((item) => item.group))].map((name) => ({ name, items: EXTRA_EQUIPMENT.filter((item) => item.group === name).map((item) => item.id) })),
 ];
 
 export const JOINT_KO: Record<Joint, string> = {
@@ -76,7 +78,8 @@ export const RPE_OPTIONS = [
   { rpe: 10, label: '실패', hint: '더는 불가' },
 ] as const;
 
-export const GYM_PRESET: Equipment[] = [...ALL_EQUIPMENT];
+// 세부 기구는 실제 보유 여부를 사용자가 직접 선택한다.
+export const GYM_PRESET: Equipment[] = ALL_EQUIPMENT.filter((q) => !EXTRA_EQUIPMENT.some((item) => item.id === q));
 /** 아파트·호텔·회사 헬스장처럼 작은 곳 */
 export const SMALL_GYM_PRESET: Equipment[] = ['dumbbell', 'bench', 'cable', 'latPulldown', 'pullupBar', 'legPress'];
 export const HOME_PRESET: Equipment[] = ['dumbbell', 'band'];

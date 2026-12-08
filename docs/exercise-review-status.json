@@ -1,0 +1,2626 @@
+{
+  "description": "Existing app inventory; pending means not individually cross-checked. This is not an imported dataset.",
+  "exercises": [
+    {
+      "id": "bb_bench_press",
+      "nameKo": "바벨 벤치프레스",
+      "nameEn": "Barbell Bench Press",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_bench_press",
+      "nameKo": "덤벨 벤치프레스",
+      "nameEn": "Dumbbell Bench Press",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "incline_db_press",
+      "nameKo": "인클라인 덤벨 프레스",
+      "nameEn": "Incline Dumbbell Press",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "frontDelts",
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "machine_chest_press",
+      "nameKo": "머신 체스트프레스",
+      "nameEn": "Machine Chest Press",
+      "equipment": [
+        "chestPressMachine"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "push_up",
+      "nameKo": "푸시업",
+      "nameEn": "Push-up",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts",
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_fly",
+      "nameKo": "케이블 플라이",
+      "nameEn": "Cable Fly",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_fly",
+      "nameKo": "덤벨 플라이",
+      "nameEn": "Dumbbell Fly",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_chest_press",
+      "nameKo": "밴드 체스트프레스",
+      "nameEn": "Band Chest Press",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "pull_up",
+      "nameKo": "풀업",
+      "nameEn": "Pull-up",
+      "equipment": [
+        "pullupBar"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "lat_pulldown",
+      "nameKo": "랫 풀다운",
+      "nameEn": "Lat Pulldown",
+      "equipment": [
+        "latPulldown"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_lat_pulldown",
+      "nameKo": "밴드 랫 풀다운",
+      "nameEn": "Band Lat Pulldown",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_pullover",
+      "nameKo": "덤벨 풀오버",
+      "nameEn": "Dumbbell Pullover",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "chest",
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "straight_arm_pulldown",
+      "nameKo": "스트레이트 암 풀다운",
+      "nameEn": "Straight-arm Pulldown",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bb_row",
+      "nameKo": "바벨 로우",
+      "nameEn": "Barbell Row",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_row",
+      "nameKo": "원암 덤벨 로우",
+      "nameEn": "One-arm Dumbbell Row",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "seated_cable_row",
+      "nameKo": "시티드 케이블 로우",
+      "nameEn": "Seated Cable Row",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_row",
+      "nameKo": "밴드 로우",
+      "nameEn": "Band Row",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "inverted_row",
+      "nameKo": "인버티드 로우",
+      "nameEn": "Inverted Row",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_shrug",
+      "nameKo": "덤벨 슈러그",
+      "nameEn": "Dumbbell Shrug",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "traps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "ohp",
+      "nameKo": "오버헤드 프레스",
+      "nameEn": "Overhead Press",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [
+        "triceps",
+        "sideDelts",
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_shoulder_press",
+      "nameKo": "덤벨 숄더프레스",
+      "nameEn": "Dumbbell Shoulder Press",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [
+        "triceps",
+        "sideDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "machine_shoulder_press",
+      "nameKo": "머신 숄더프레스",
+      "nameEn": "Machine Shoulder Press",
+      "equipment": [
+        "shoulderPressMachine"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [
+        "triceps",
+        "sideDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "pike_push_up",
+      "nameKo": "파이크 푸시업",
+      "nameEn": "Pike Push-up",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_lateral_raise",
+      "nameKo": "덤벨 사이드 레터럴 레이즈",
+      "nameEn": "Dumbbell Lateral Raise",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "sideDelts"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_lateral_raise",
+      "nameKo": "케이블 레터럴 레이즈",
+      "nameEn": "Cable Lateral Raise",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "sideDelts"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_lateral_raise",
+      "nameKo": "밴드 레터럴 레이즈",
+      "nameEn": "Band Lateral Raise",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "sideDelts"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "face_pull",
+      "nameKo": "페이스 풀",
+      "nameEn": "Face Pull",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [
+        "upperBack",
+        "traps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "rear_delt_fly",
+      "nameKo": "벤트오버 리어 델트 플라이",
+      "nameEn": "Bent-over Rear Delt Fly",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "reverse_pec_deck",
+      "nameKo": "리버스 펙덱",
+      "nameEn": "Reverse Pec Deck",
+      "equipment": [
+        "pecDeck"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_pull_apart",
+      "nameKo": "밴드 풀 어파트",
+      "nameEn": "Band Pull-apart",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_curl",
+      "nameKo": "덤벨 컬",
+      "nameEn": "Dumbbell Curl",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "incline_db_curl",
+      "nameKo": "인클라인 덤벨 컬",
+      "nameEn": "Incline Dumbbell Curl",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hammer_curl",
+      "nameKo": "해머 컬",
+      "nameEn": "Hammer Curl",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_curl",
+      "nameKo": "케이블 컬",
+      "nameEn": "Cable Curl",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_curl",
+      "nameKo": "밴드 컬",
+      "nameEn": "Band Curl",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "triceps_pushdown",
+      "nameKo": "트라이셉스 푸시다운",
+      "nameEn": "Triceps Pushdown",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "overhead_cable_ext",
+      "nameKo": "오버헤드 케이블 익스텐션",
+      "nameEn": "Overhead Cable Extension",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_overhead_ext",
+      "nameKo": "덤벨 오버헤드 익스텐션",
+      "nameEn": "Dumbbell Overhead Extension",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "close_grip_push_up",
+      "nameKo": "내로우 푸시업",
+      "nameEn": "Close-grip Push-up",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bench_dip",
+      "nameKo": "벤치 딥스",
+      "nameEn": "Bench Dip",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_pushdown",
+      "nameKo": "밴드 푸시다운",
+      "nameEn": "Band Pushdown",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bb_squat",
+      "nameKo": "바벨 백스쿼트",
+      "nameEn": "Barbell Back Squat",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "goblet_squat",
+      "nameKo": "고블릿 스쿼트",
+      "nameEn": "Goblet Squat",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "leg_press",
+      "nameKo": "레그 프레스",
+      "nameEn": "Leg Press",
+      "equipment": [
+        "legPress"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_split_squat",
+      "nameKo": "불가리안 스플릿 스쿼트",
+      "nameEn": "Bulgarian Split Squat",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_lunge",
+      "nameKo": "덤벨 런지",
+      "nameEn": "Dumbbell Lunge",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bw_squat",
+      "nameKo": "맨몸 스쿼트",
+      "nameEn": "Bodyweight Squat",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "ace_steps_and_breath_checked",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/"
+    },
+    {
+      "id": "box_squat",
+      "nameKo": "박스 스쿼트 (얕은 깊이)",
+      "nameEn": "Box Squat (partial depth)",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "wall_sit",
+      "nameKo": "월 싯",
+      "nameEn": "Wall Sit",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "leg_extension",
+      "nameKo": "레그 익스텐션",
+      "nameEn": "Leg Extension",
+      "equipment": [
+        "legExtension"
+      ],
+      "primary": [
+        "quads"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "rdl",
+      "nameKo": "루마니안 데드리프트",
+      "nameEn": "Romanian Deadlift",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "upperBack",
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_rdl",
+      "nameKo": "덤벨 루마니안 데드리프트",
+      "nameEn": "Dumbbell RDL",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "single_leg_rdl",
+      "nameKo": "싱글 레그 루마니안 데드리프트",
+      "nameEn": "Single-leg RDL",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "seated_leg_curl",
+      "nameKo": "시티드 레그 컬",
+      "nameEn": "Seated Leg Curl",
+      "equipment": [
+        "legCurl"
+      ],
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "leg_curl",
+      "nameKo": "라잉 레그 컬",
+      "nameEn": "Lying Leg Curl",
+      "equipment": [
+        "legCurl"
+      ],
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_good_morning",
+      "nameKo": "밴드 굿모닝",
+      "nameEn": "Band Good Morning",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "glute_bridge",
+      "nameKo": "글루트 브릿지",
+      "nameEn": "Glute Bridge",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hip_thrust",
+      "nameKo": "바벨 힙 쓰러스트",
+      "nameEn": "Barbell Hip Thrust",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "quads"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hip_adduction",
+      "nameKo": "힙 어덕션 머신",
+      "nameEn": "Hip Adduction Machine",
+      "equipment": [
+        "hipMachine"
+      ],
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "copenhagen_plank",
+      "nameKo": "코펜하겐 플랭크",
+      "nameEn": "Copenhagen Plank",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "calf_raise",
+      "nameKo": "카프 레이즈",
+      "nameEn": "Calf Raise",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "plank",
+      "nameKo": "플랭크",
+      "nameEn": "Plank",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "dead_bug",
+      "nameKo": "데드버그",
+      "nameEn": "Dead Bug",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_crunch",
+      "nameKo": "케이블 크런치",
+      "nameEn": "Cable Crunch",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hanging_knee_raise",
+      "nameKo": "행잉 니 레이즈",
+      "nameEn": "Hanging Knee Raise",
+      "equipment": [
+        "pullupBar"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "farmer_carry",
+      "nameKo": "파머스 워크",
+      "nameEn": "Farmer's Carry",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "forearms",
+        "traps"
+      ],
+      "secondary": [
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "incline_bb_press",
+      "nameKo": "인클라인 바벨 벤치프레스",
+      "nameEn": "Incline Barbell Bench Press",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "frontDelts",
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "pec_deck",
+      "nameKo": "펙덱 플라이 (버터플라이)",
+      "nameEn": "Pec Deck Fly",
+      "equipment": [
+        "pecDeck"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "low_cable_fly",
+      "nameKo": "로우 케이블 크로스오버",
+      "nameEn": "Low Cable Crossover",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "incline_push_up",
+      "nameKo": "인클라인 푸시업",
+      "nameEn": "Incline Push-up",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "decline_push_up",
+      "nameKo": "디클라인 푸시업 (발 올리고)",
+      "nameEn": "Feet-elevated Push-up",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "frontDelts",
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "chin_up",
+      "nameKo": "친업",
+      "nameEn": "Chin-up",
+      "equipment": [
+        "pullupBar"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "close_grip_pulldown",
+      "nameKo": "클로즈 그립 랫 풀다운",
+      "nameEn": "Close-grip Lat Pulldown",
+      "equipment": [
+        "latPulldown"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "single_arm_pulldown",
+      "nameKo": "원암 랫 풀다운",
+      "nameEn": "Single-arm Lat Pulldown",
+      "equipment": [
+        "latPulldown"
+      ],
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_bent_row",
+      "nameKo": "벤트오버 덤벨 로우",
+      "nameEn": "Bent-over Dumbbell Row",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "t_bar_row",
+      "nameKo": "T바 로우",
+      "nameEn": "T-Bar Row",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "chest_supported_row",
+      "nameKo": "체스트 서포티드 덤벨 로우",
+      "nameEn": "Chest-supported Dumbbell Row",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "rearDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "single_arm_cable_row",
+      "nameKo": "원암 시티드 케이블 로우",
+      "nameEn": "Single-arm Seated Cable Row",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps",
+        "traps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "machine_high_row",
+      "nameKo": "머신 하이 로우",
+      "nameEn": "Machine High Row",
+      "equipment": [
+        "rowMachine"
+      ],
+      "primary": [
+        "upperBack"
+      ],
+      "secondary": [
+        "lats",
+        "biceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "deadlift",
+      "nameKo": "바벨 데드리프트",
+      "nameEn": "Barbell Deadlift",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "quads",
+        "upperBack",
+        "forearms",
+        "traps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "back_extension",
+      "nameKo": "백 익스텐션",
+      "nameEn": "Back Extension",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary": [
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "arnold_press",
+      "nameKo": "아놀드 프레스",
+      "nameEn": "Arnold Press",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [
+        "sideDelts",
+        "triceps"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "front_raise",
+      "nameKo": "덤벨 프론트 레이즈",
+      "nameEn": "Dumbbell Front Raise",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "frontDelts"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_rear_delt_fly",
+      "nameKo": "케이블 리어 델트 플라이",
+      "nameEn": "Cable Rear Delt Fly",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [
+        "upperBack"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "upright_row",
+      "nameKo": "업라이트 로우",
+      "nameEn": "Upright Row",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "sideDelts"
+      ],
+      "secondary": [
+        "traps",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_external_rotation",
+      "nameKo": "밴드 외회전",
+      "nameEn": "Band External Rotation",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "rearDelts"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bb_curl",
+      "nameKo": "바벨 컬",
+      "nameEn": "Barbell Curl",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "preacher_curl",
+      "nameKo": "프리처 컬",
+      "nameEn": "Preacher Curl",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "concentration_curl",
+      "nameKo": "컨센트레이션 컬",
+      "nameEn": "Concentration Curl",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "rope_hammer_curl",
+      "nameKo": "로프 해머 컬",
+      "nameEn": "Rope Hammer Curl",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "reverse_curl",
+      "nameKo": "리버스 바벨 컬",
+      "nameEn": "Reverse Barbell Curl",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "forearms",
+        "biceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "close_grip_bench",
+      "nameKo": "클로즈 그립 벤치프레스",
+      "nameEn": "Close-grip Bench Press",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "skull_crusher",
+      "nameKo": "라잉 트라이셉스 익스텐션 (스컬 크러셔)",
+      "nameEn": "Skull Crusher",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "parallel_dip",
+      "nameKo": "평행봉 딥스",
+      "nameEn": "Parallel Bar Dip",
+      "equipment": [
+        "dipStation"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_kickback",
+      "nameKo": "덤벨 킥백",
+      "nameEn": "Dumbbell Kickback",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "rope_pushdown",
+      "nameKo": "로프 푸시다운",
+      "nameEn": "Rope Pushdown",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "front_squat",
+      "nameKo": "프론트 스쿼트",
+      "nameEn": "Front Squat",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "core",
+        "adductors"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hack_squat",
+      "nameKo": "핵 스쿼트 (머신)",
+      "nameEn": "Hack Squat",
+      "equipment": [
+        "hackSquat"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "step_up",
+      "nameKo": "덤벨 스텝업",
+      "nameEn": "Dumbbell Step-up",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "reverse_lunge",
+      "nameKo": "덤벨 리버스 런지",
+      "nameEn": "Dumbbell Reverse Lunge",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bb_good_morning",
+      "nameKo": "바벨 굿모닝",
+      "nameEn": "Barbell Good Morning",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "core"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "nordic_curl",
+      "nameKo": "노르딕 햄스트링 컬",
+      "nameEn": "Nordic Hamstring Curl",
+      "equipment": [
+        "bench"
+      ],
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "kb_swing",
+      "nameKo": "케틀벨 스윙",
+      "nameEn": "Kettlebell Swing",
+      "equipment": [
+        "kettlebell"
+      ],
+      "primary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary": [
+        "core",
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "sumo_deadlift",
+      "nameKo": "스모 데드리프트",
+      "nameEn": "Sumo Deadlift",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "glutes",
+        "adductors"
+      ],
+      "secondary": [
+        "hamstrings",
+        "quads",
+        "upperBack",
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "single_leg_bridge",
+      "nameKo": "싱글 레그 글루트 브릿지",
+      "nameEn": "Single-leg Glute Bridge",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_kickback",
+      "nameKo": "케이블 킥백",
+      "nameEn": "Cable Glute Kickback",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_pull_through",
+      "nameKo": "케이블 풀 스루",
+      "nameEn": "Cable Pull-through",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "hip_abduction",
+      "nameKo": "힙 어브덕션 머신",
+      "nameEn": "Hip Abduction Machine",
+      "equipment": [
+        "hipMachine"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_video",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "band_monster_walk",
+      "nameKo": "밴드 몬스터 워크",
+      "nameEn": "Band Monster Walk",
+      "equipment": [
+        "band"
+      ],
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "cable_adduction",
+      "nameKo": "케이블 힙 어덕션",
+      "nameEn": "Cable Hip Adduction",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "seated_calf_raise",
+      "nameKo": "시티드 카프 레이즈",
+      "nameEn": "Seated Calf Raise",
+      "equipment": [
+        "calfMachine"
+      ],
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "machine_calf_raise",
+      "nameKo": "스탠딩 카프 레이즈 (머신)",
+      "nameEn": "Standing Calf Raise Machine",
+      "equipment": [
+        "calfMachine"
+      ],
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "db_calf_raise",
+      "nameKo": "덤벨 카프 레이즈",
+      "nameEn": "Dumbbell Calf Raise",
+      "equipment": [
+        "dumbbell"
+      ],
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "bb_shrug",
+      "nameKo": "바벨 슈러그",
+      "nameEn": "Barbell Shrug",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "traps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "ab_rollout",
+      "nameKo": "바벨 롤아웃",
+      "nameEn": "Barbell Ab Rollout",
+      "equipment": [
+        "barbell"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [
+        "lats"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "crunch",
+      "nameKo": "크런치",
+      "nameEn": "Crunch",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "reverse_crunch",
+      "nameKo": "리버스 크런치",
+      "nameEn": "Reverse Crunch",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "existing_3d_preview",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "russian_twist",
+      "nameKo": "러시안 트위스트",
+      "nameEn": "Russian Twist",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "side_plank",
+      "nameKo": "사이드 플랭크",
+      "nameEn": "Side Plank",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [
+        "glutes"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": true,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "pallof_press",
+      "nameKo": "팔로프 프레스",
+      "nameEn": "Pallof Press",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "lying_leg_raise",
+      "nameKo": "라잉 레그 레이즈",
+      "nameEn": "Lying Leg Raise",
+      "equipment": [
+        "bodyweight"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "wood_chop",
+      "nameKo": "케이블 우드찹",
+      "nameEn": "Cable Wood Chop",
+      "equipment": [
+        "cable"
+      ],
+      "primary": [
+        "core"
+      ],
+      "secondary": [
+        "frontDelts"
+      ],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "wrist_curl",
+      "nameKo": "덤벨 리스트 컬",
+      "nameEn": "Dumbbell Wrist Curl",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "forearms"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    },
+    {
+      "id": "reverse_wrist_curl",
+      "nameKo": "리버스 리스트 컬",
+      "nameEn": "Reverse Wrist Curl",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "primary": [
+        "forearms"
+      ],
+      "secondary": [],
+      "guidePresent": true,
+      "individualBreathingPresent": false,
+      "techniqueReview": "pending",
+      "equipmentAdjustmentReview": "pending",
+      "media": "not_confirmed",
+      "datasetMediaImport": "none",
+      "source": null
+    }
+  ]
+}

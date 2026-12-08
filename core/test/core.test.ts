@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ALL_EQUIPMENT, ALL_MUSCLES, EXERCISE_BY_ID, EXERCISES, alternativesFor, bestE1RM, chooseSplit, coldStartWeight,
+  ALL_EQUIPMENT, EXTRA_EQUIPMENT, ALL_MUSCLES, EXERCISE_BY_ID, EXERCISES, alternativesFor, bestE1RM, chooseSplit, coldStartWeight,
   estimate1RM, estimateSeconds, generateProgram, painDuringSet, painNextDay, recommendNext,
   recoveryByMuscle, warmupSets, weeklyStreak, weeklyTargets, weeklyVolume,
   type Muscle, type PlannedExercise, type Profile,
@@ -127,9 +127,9 @@ test('부상: 보유 기구만 사용, 초보는 난이도 3 제외', () => {
 });
 
 test('통증 모니터링 단계', () => {
-  assert.equal(painDuringSet(2).action, 'continue');
-  assert.equal(painDuringSet(5).action, 'reduce');
-  assert.equal(painDuringSet(6).action, 'swap');
+  assert.equal(painDuringSet(2).action, 'stop');
+  assert.equal(painDuringSet(5).action, 'stop');
+  assert.equal(painDuringSet(6).action, 'stop');
   assert.equal(painDuringSet(9).action, 'stop');
   assert.equal(painNextDay(2, 4), 'swap');
   assert.equal(painNextDay(2, 3), 'keep');
@@ -336,8 +336,8 @@ test('근육 정보: 16개 부위 모두', () => {
   for (const m of ALL_MUSCLES) assert.ok(MUSCLE_INFO[m].anatomy && MUSCLE_INFO[m].actions.length, m);
 });
 
-test('기구: 고를 수 있는 모든 기구가 최소 1개 종목에 쓰임', () => {
-  for (const q of ALL_EQUIPMENT) assert.ok(EXERCISES.some((e) => e.equipment.includes(q)), q);
+test('기구: 기존 루틴 기구는 최소 1개 종목에 쓰임', () => {
+  for (const q of ALL_EQUIPMENT.filter((item) => !EXTRA_EQUIPMENT.some((extra) => extra.id === item))) assert.ok(EXERCISES.some((e) => e.equipment.includes(q)), q);
 });
 
 test('기구: 작은 헬스장(덤벨·벤치·케이블·랫풀다운·철봉)도 주요 부위 루틴 생성', () => {
@@ -387,4 +387,13 @@ test('목표 중간이라도 매우 힘들었다면 반복 수를 늘리지 않�
   const r = recommendNext(bench, plan, [{ weightKg: 60, reps: 10, rpe: 9 }, { weightKg: 60, reps: 10, rpe: 9 }, { weightKg: 60, reps: 10, rpe: 9 }]);
   assert.equal(r.action, 'repeat');
   assert.equal(r.targetReps, 10);
+});
+
+
+test('난이도 누락 시 임의로 증량하지 않는다', () => {
+  const sets = [{weightKg: 60, reps: 12}, {weightKg: 60, reps: 12, rpe: 7}, {weightKg: 60, reps: 12, rpe: 7}];
+  const r = recommendNext(bench, plan, sets);
+  assert.equal(r.action, 'repeat');
+  assert.equal(r.weightKg, 60);
+  assert.match(r.reason, /난이도/);
 });

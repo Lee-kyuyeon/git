@@ -126,8 +126,13 @@ export function estimateSeconds(p: Pick<PlannedExercise, 'sets' | 'restSec'>): n
 
 /** 수행 가능한 종목인지: 기구 보유, 경력 대비 난이도. 불편 부위는 제외하지 않고 점수로 후순위 처리 */
 export function isAvailable(ex: Exercise, profile: Profile): boolean {
-  const owned = new Set<Equipment>([...profile.equipment, 'bodyweight']);
-  if (!ex.equipment.every((e) => owned.has(e))) return false;
+  const owned = new Set<Equipment>([...profile.equipment.filter((q) => !profile.equipmentStatus?.[q] || profile.equipmentStatus[q] === 'confirmed'), 'bodyweight']);
+  // A flat bench/rack only satisfies specifically identified flat bench presses.
+  const flatPress = ex.id === 'bb_bench_press' || ex.id === 'close_grip_bench' || ex.id === 'db_bench_press' || ex.id === 'db_fly';
+  const hasRequired = (q: Equipment) => owned.has(q)
+    || (q === 'bench' && flatPress && owned.has('flatBench'))
+    || (q === 'squatRack' && (ex.id === 'bb_bench_press' || ex.id === 'close_grip_bench') && owned.has('benchPressRack'));
+  if (!ex.equipment.every(hasRequired)) return false;
   const maxDifficulty = profile.experience === 'beginner' ? 2 : 3;
   return ex.difficulty <= maxDifficulty;
 }

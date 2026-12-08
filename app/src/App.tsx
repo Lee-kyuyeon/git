@@ -13,7 +13,7 @@ import { useNow } from './hooks.ts';
 type Tab = 'home' | 'muscles' | 'history' | 'me';
 
 const TABS: Array<{ id: Tab; label: string; ico: string }> = [
-  { id: 'home', label: '퀘스트', ico: '📜' },
+  { id: 'home', label: '운동', ico: '🏋️' },
   { id: 'muscles', label: '근육·도감', ico: '💪' },
   { id: 'history', label: '기록', ico: '📅' },
   { id: 'me', label: '나', ico: '👤' },

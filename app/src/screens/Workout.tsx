@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, estimateSeconds, incrementFor, isBodyweightExercise, setXp, weightUnitLabel,
-  type Exercise, type Muscle,
+  EXERCISE_BY_ID, estimateSeconds, incrementFor, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
 import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
@@ -15,7 +15,6 @@ const InlineGuide = lazy(() => import('../components/ExerciseSheets.tsx').then((
 const ExerciseDetail = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.ExerciseDetail })));
 const ExercisePicker = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.ExercisePicker })));
 
-const img3d = (id: string) => `${import.meta.env.BASE_URL}exercises3d/${id}.webp`;
 
 /*
  * 운동 화면 3단계 (역설계 앱 참고)
@@ -37,7 +36,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [infoFor, setInfoFor] = useState<{ ei: number; id: string } | null>(null);
   const [picker, setPicker] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const [howOpen, setHowOpen] = useState<Set<number>>(() => new Set(done.length === 0 ? [0] : []));
+  const [discomfortFor, setDiscomfortFor] = useState<number | null>(null);
+  const [howOpen, setHowOpen] = useState<Set<number>>(() => new Set());
   const [pop, setPop] = useState<{ k: number; text: string } | null>(null);
   const view = data.settings.workoutView ?? 'focus';
   const xpNow = sessionXp(s).total;
@@ -84,7 +84,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     const e = s.exercises[ei]!;
     const st = e.sets[si]!;
     if (st.done && rpe === undefined) { patchSet(ei, si, { done: false, rpe: undefined }); return; }
-    const finalRpe = rpe ?? st.rpe ?? 8;
+    const finalRpe = rpe ?? st.rpe;
     const ex = EXERCISE_BY_ID.get(e.exerciseId);
     if (ex && !st.isWarmup && !st.done) {
       const gained = setXp({ exercise: ex, rpe: finalRpe });
@@ -139,7 +139,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const cancel = () => { update((d) => ({ ...d, active: undefined })); onMinimize(); };
 
   const swapExercise = (ei: number, newId: string) => patch((x) => ({
-    ...x, exercises: x.exercises.flatMap((y, i) => {
+    ...x, focusIndex: x.focusIndex === ei && x.exercises[ei]?.sets.some((st) => st.done) ? ei + 1 : x.focusIndex,
+    exercises: x.exercises.flatMap((y, i) => {
       if (i !== ei) return [y];
       const doneSets = y.sets.filter((st) => st.done);
       const remaining = Math.max(1, y.sets.filter((st) => !st.done && !st.isWarmup).length);
@@ -156,8 +157,46 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     }),
   }));
 
+  const applySuggestion = (ei: number) => patch((x) => ({
+    ...x, exercises: x.exercises.map((e, i) => {
+      if (i !== ei || !e.suggestion || e.sets.some((st) => st.done)) return e;
+      const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
+      const next = e.suggestion;
+      const warm = ex.mechanic === 'compound' && next.weightKg >= 40
+        ? warmupSets(next.weightKg, incrementFor(ex)).map((w) => ({ ...w, done: false })) : [];
+      return { ...e, sets: [...warm, ...e.sets.filter((st) => !st.isWarmup).map((st) => ({ ...st, weightKg: next.weightKg, reps: next.targetReps }))], reason: next.reason, suggestion: undefined };
+    }),
+  }));
+  const markDiscomfort = (ei: number) => {
+    patch((x) => ({ ...x, restEndsAt: undefined,
+      discomfortEvents: x.exercises[ei] && !x.exercises[ei].discomfort
+        ? [...(x.discomfortEvents ?? []), { exerciseId: x.exercises[ei].exerciseId, at: Date.now() }]
+        : x.discomfortEvents,
+      exercises: x.exercises.map((e, i) => i === ei ? { ...e, discomfort: true } : e) }));
+    setDiscomfortFor(ei);
+  };
+  const skipExercise = (ei: number) => {
+    patch((x) => ({ ...x, focusIndex: Math.min(ei + 1, x.exercises.length - 1), exercises: x.exercises.map((e, i) => i === ei ? { ...e, skipped: true, sets: e.sets.filter((st) => st.done) } : e) }));
+    setDiscomfortFor(null);
+  };
+
   const sheets = (
     <>
+      <Sheet open={discomfortFor !== null} onClose={() => setDiscomfortFor(null)} title="불편하거나 아픈가요?">
+        <div className="stack">
+          <p>이 동작을 멈추세요. 통증이 심하거나 지속되면 의료 전문가와 상담하세요.</p>
+          <button className="btn primary block" onClick={() => { if (discomfortFor !== null) { const ei = discomfortFor; setDiscomfortFor(null); setInfoFor({ ei, id: s.exercises[ei]!.exerciseId }); } }}>대체 운동 보기</button>
+          <button className="btn block" onClick={() => { if (discomfortFor !== null) skipExercise(discomfortFor); }}>이 종목 건너뛰기</button>
+          <button className="btn block" onClick={() => { setDiscomfortFor(null); setConfirmEnd(true); }}>운동 마치기</button>
+          <button className="btn ghost block" onClick={() => { if (discomfortFor !== null) patch((x) => {
+            const id = x.exercises[discomfortFor]?.exerciseId;
+            const events = [...(x.discomfortEvents ?? [])];
+            const index = events.map((event) => event.exerciseId).lastIndexOf(id ?? '');
+            if (index >= 0) events.splice(index, 1);
+            return { ...x, discomfortEvents: events, exercises: x.exercises.map((e, i) => i === discomfortFor ? { ...e, discomfort: false } : e) };
+          }); setDiscomfortFor(null); }}>잘못 눌렀어요</button>
+        </div>
+      </Sheet>
       <Sheet open={!!rpeFor} onClose={() => setRpeFor(null)} title="이번 세트 어땠어요?">
         <div className="stack">
           {RPE_OPTIONS.map((o) => (
@@ -213,7 +252,15 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
           {muscles.map((m) => <span key={m} className="tag">{MUSCLE_KO[m]}</span>)}
         </div>
-        <p className="small muted" style={{ marginTop: 10 }}>시작 전에 종목을 바꾸거나 뺄 수 있어요. 무게는 추천값이 들어가 있어요.</p>
+        <div className="card flat" style={{ marginTop: 12 }}>
+          <b>오늘 몸 상태는 어떤가요?</b>
+          <div className="row wrap" style={{ marginTop: 8 }}>{([['good', '괜찮아요'], ['tired', '피곤해요'], ['uncomfortable', '불편한 곳이 있어요']] as const).map(([value, label]) => <button key={value} className={`chip ${s.readiness === value ? 'on' : ''}`} aria-pressed={s.readiness === value} onClick={() => patch((x) => ({ ...x, readiness: value }))}>{label}</button>)}</div>
+          {s.readiness === 'uncomfortable' && <div style={{ marginTop: 10 }}><div className="small bold">불편한 곳을 선택해 주세요</div><div className="row wrap" style={{ marginTop: 6 }}>{(Object.keys(JOINT_KO) as Joint[]).map((joint) => <button key={joint} className={`chip ${(s.readinessJoints ?? []).includes(joint) ? 'on' : ''}`} aria-pressed={(s.readinessJoints ?? []).includes(joint)} onClick={() => patch((x) => ({ ...x, readinessJoints: (x.readinessJoints ?? []).includes(joint) ? (x.readinessJoints ?? []).filter((j) => j !== joint) : [...(x.readinessJoints ?? []), joint] }))}>{JOINT_KO[joint]}</button>)}</div></div>}
+          <label className="small" style={{ display: 'block', marginTop: 10 }}>오늘 가능한 시간 (분, 선택)<input type="number" min="1" max="180" inputMode="numeric" value={s.availableMinutes ?? ''} onChange={(ev) => { const value = Number(ev.target.value); patch((x) => ({ ...x, availableMinutes: value >= 1 && value <= 180 ? value : undefined })); }} /></label>
+          {(s.readiness === 'tired' || s.readiness === 'uncomfortable') && <p className="small" style={{ marginTop: 8 }}>무리하지 말고 아래에서 종목을 교체하거나 빼세요. 통증이 있으면 해당 동작을 멈추세요.</p>}
+          {s.availableMinutes !== undefined && s.availableMinutes < minutes && <p className="small" style={{ marginTop: 8 }}>예상 시간보다 짧아요. 아래에서 종목을 선택해 빼거나 계획을 바꿀 수 있어요.</p>}
+        </div>
+        <p className="small muted" style={{ marginTop: 10 }}>종목을 바꾸거나 뺄 수 있어요. 새 목표는 확인하고 적용해 주세요.</p>
         <div className="stack" style={{ marginTop: 12, gap: 10 }}>
           {s.exercises.map((e, ei) => {
             const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
@@ -221,14 +268,16 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             const w = work[0]?.weightKg ?? 0;
             return (
               <div key={`${e.exerciseId}-${ei}`} className="card preview-row">
-                <img src={img3d(ex.id)} alt="" loading="lazy" className="thumb" />
+                <span className="exercise-symbol" aria-hidden="true">●</span>
                 <div className="grow">
                   <button className="bold" style={{ textAlign: 'left' }} onClick={() => setInfoFor({ ei, id: ex.id })}>{ex.nameKo} <span className="muted small">ⓘ</span></button>
                   <div className="tiny muted">{ex.primary.map((m) => MUSCLE_KO[m]).join('·')}</div>
                   <div className="small num" style={{ marginTop: 2 }}>
-                    {work.length}세트 × {e.plan.repMin}-{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : `${fmtKg(w)}${weightUnitLabel(ex)}`}
+                    {work.length}세트 × {e.plan.repMin}-{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}
                   </div>
                   {e.plan.caution && <span className="tag warn" style={{ marginTop: 4 }}>가볍게</span>}
+                  {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <div className="small" style={{ color: 'var(--bad)', marginTop: 4 }}>선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</div>}
+                  {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
                 </div>
                 <div className="stack" style={{ gap: 6 }}>
                   <button className="btn sm" onClick={() => setInfoFor({ ei, id: ex.id })}>교체</button>
@@ -256,7 +305,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <button className="icon-btn" aria-label="최소화" onClick={onMinimize}>⌄</button>
         <div style={{ textAlign: 'center' }}>
           <div className="bold">{s.dayName}</div>
-          <div className="small muted num">{mmss(elapsed)} · {doneWork}/{totalWork}세트 · <b style={{ color: 'var(--gold)' }}>+{xpNow} XP</b></div>
+          <div className="small muted num">{mmss(elapsed)} · {doneWork}/{totalWork}세트 <span className="tiny">· +{xpNow} XP</span></div>
         </div>
         <button className="btn sm primary" onClick={() => setConfirmEnd(true)}>완료</button>
       </div>
@@ -273,14 +322,14 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       <b>👋 첫 운동 사용법</b>
       {view === 'focus' ? (
         <ol>
-          <li>무게·횟수는 추천값이 들어가 있어요. <b>＋ −</b>로 맞추세요</li>
+          <li>무게·횟수를 확인하고 <b>＋ −</b>로 맞추세요</li>
           <li>한 세트를 끝내면 <b>✓ 세트 완료</b> → 휴식 타이머가 시작돼요</li>
           <li>쉬는 동안 <b>방금 세트가 어땠는지</b> 눌러 주세요. 다음 무게에 반영돼요</li>
           <li>동작을 모르면 <b>❓ 어떻게 해요?</b>, 그림·영상은 <b>🧍 자세히</b></li>
         </ol>
       ) : (
         <ol>
-          <li><b>무게·횟수</b>는 추천값이 들어가 있어요. 숫자를 눌러 바꾸세요</li>
+          <li><b>무게·횟수</b>를 확인하고 숫자를 눌러 바꾸세요</li>
           <li>한 세트를 끝내면 오른쪽 <b>✓</b> → 휴식 타이머 시작</li>
           <li>✓를 <b>길게</b> 누르면 쉬웠는지·힘들었는지 기록돼요</li>
         </ol>
@@ -293,7 +342,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     <div className="ex-head">
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
         <button onClick={() => setInfoFor({ ei, id: ex.id })} aria-label={`${ex.nameKo} 자세히`}>
-          <img src={img3d(ex.id)} alt="" loading="lazy" className="thumb" />
+          <span className="exercise-symbol" aria-hidden="true">●</span>
         </button>
         <div className="grow">
           <div className="row between" style={{ alignItems: 'flex-start' }}>
@@ -348,7 +397,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     const go = (i: number) => patch((x) => ({ ...x, focusIndex: Math.max(0, Math.min(x.exercises.length - 1, i)) }));
 
     return (
-      <div className="screen no-tab">
+      <div className="screen no-tab workout-focus">
         {top}
         <div className="stack">
           {coach}
@@ -356,15 +405,30 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             {s.exercises.map((y, i) => {
               const all = y.sets.every((z) => z.done);
               return <button key={i} role="tab" aria-selected={i === fi} aria-label={`${i + 1}번째 종목 ${EXERCISE_BY_ID.get(y.exerciseId)?.nameKo ?? ''}${all ? ' 완료' : ''}`}
-                className={`dot-btn ${i === fi ? 'on' : ''} ${all ? 'done' : ''}`} onClick={() => go(i)}>{all ? '✓' : i + 1}</button>;
+                className={`dot-btn ${i === fi ? 'on' : ''} ${all ? 'done' : ''}`} onClick={() => go(i)}>{y.skipped ? '–' : all ? '✓' : i + 1}</button>;
             })}
           </div>
 
           {e && ex ? (
             <div className="ex-card">
-              {exTitle(e, fi, ex)}
-              <ExerciseCoach key={ex.id} id={ex.id} />
-
+              <div className="focus-heading">
+                <div className="tiny muted">{fi + 1} / {s.exercises.length} 종목</div>
+                <div className="row between"><button className="focus-title" onClick={() => setInfoFor({ ei: fi, id: ex.id })}>{ex.nameKo}</button><button className="focus-more" aria-label={`${ex.nameKo} 자세히`} onClick={() => setInfoFor({ ei: fi, id: ex.id })}>···</button></div>
+                <div className="small muted">주동근 · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>
+                {e.plan.caution && <div className="tiny" style={{ color: 'var(--warn)' }}>{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요</div>}
+              </div>
+              {!resting && <ExerciseCoach key={ex.id} id={ex.id} compact />}
+              <div className="mini-sets" aria-label="세트 목록">
+                {e.sets.map((x, si) => (
+                  <button key={si} className={`mini-set ${x.done ? 'done' : ''} ${si === ci && !resting ? 'cur' : ''}`}
+                    aria-label={`${x.isWarmup ? '워밍업' : `${workIndex(si)}세트`}${x.done ? ' 완료, 누르면 취소' : ''}`}
+                    onClick={() => (x.done ? complete(fi, si) : undefined)}>
+                    <span className="bold">{x.isWarmup ? '워밍업' : `${workIndex(si)}세트`}</span>
+                    <span className="num">{isBodyweightExercise(ex) && !x.weightKg ? '맨몸' : `${fmtKg(x.weightKg)}${weightUnitLabel(ex)}`} <span className="set-divider">/</span> {x.reps}회</span>
+                    <span>{x.done ? (x.isWarmup ? '✓' : RPE_OPTIONS.find((o) => o.rpe === x.rpe)?.label ?? '✓') : si === ci ? '진행' : ''}</span>
+                  </button>
+                ))}
+              </div>
               {resting ? (
                 <div className="focus-box rest-box" role="timer">
                   <div className="tiny muted bold">휴식</div>
@@ -401,30 +465,20 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                       value={cur.weightKg} placeholder={isBodyweightExercise(ex) ? '맨몸' : '0'} onChange={(n) => editValue(fi, ci, 'weightKg', n)} />
                     <Stepper label="횟수" unit="회" step={1} min={1} value={cur.reps} onChange={(n) => editValue(fi, ci, 'reps', Math.round(n))} />
                   </div>
-                  <button className="btn primary block big-done" onClick={() => complete(fi, ci)}>✓ 세트 완료</button>
+
                 </div>
               ) : (
                 <div className="focus-box" style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: 36 }}>✅</div>
-                  <b>{ex.nameKo} 완료!</b>
+                  <b>{e.skipped ? `${ex.nameKo} 건너뜀` : `${ex.nameKo} 완료!`}</b>
                   {fi < s.exercises.length - 1
                     ? <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => go(fi + 1)}>다음 종목 ▶</button>
                     : <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => setConfirmEnd(true)}>🎉 운동 마치기</button>}
                 </div>
               )}
 
+              <button className="btn block" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
               {exHelp(fi, ex)}
-              <div className="mini-sets">
-                {e.sets.map((x, si) => (
-                  <button key={si} className={`mini-set ${x.done ? 'done' : ''} ${si === ci && !resting ? 'cur' : ''}`}
-                    aria-label={`${x.isWarmup ? '워밍업' : `${workIndex(si)}세트`}${x.done ? ' 완료, 누르면 취소' : ''}`}
-                    onClick={() => (x.done ? complete(fi, si) : undefined)}>
-                    <span className="bold">{x.isWarmup ? 'W' : workIndex(si)}</span>
-                    <span className="num">{isBodyweightExercise(ex) && !x.weightKg ? '' : `${fmtKg(x.weightKg)}×`}{x.reps}</span>
-                    <span>{x.done ? (x.isWarmup ? '✓' : RPE_OPTIONS.find((o) => o.rpe === x.rpe)?.label ?? '✓') : ''}</span>
-                  </button>
-                ))}
-              </div>
               <div className="ex-foot">
                 <button className="btn sm grow" onClick={() => addSet(fi)}>＋ 세트</button>
                 <button className="btn sm grow" onClick={() => setInfoFor({ ei: fi, id: ex.id })}>교체</button>
@@ -439,6 +493,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>
           <button className="btn ghost block" onClick={() => setPicker(true)}>＋ 종목 추가</button>
         </div>
+        {e && cur && !resting && <div className="focus-action-bar">
+          <span className="focus-rest-label"><span>세트 후 휴식</span><b className="num">{mmss(cur.isWarmup ? 60 : e.plan.restSec)}</b></span>
+          <button className="btn primary grow" disabled={!!e.discomfort} onClick={() => complete(fi, ci)}>✓ {cur.isWarmup ? '워밍업' : `${workIndex(ci)}세트`} 완료</button>
+        </div>}
         {sheets}
       </div>
     );
@@ -458,6 +516,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           return (
             <div key={`${e.exerciseId}-${ei}`} className="ex-card">
               {exTitle(e, ei, ex)}
+              <button className="btn sm" onClick={() => markDiscomfort(ei)}>불편하거나 아파요</button>
               {exHelp(ei, ex)}
               <div className="set-grid head"><span>세트</span><span>지난번</span><span style={{ textAlign: 'center' }}>{weightUnitLabel(ex)}</span><span style={{ textAlign: 'center' }}>회</span><span /></div>
               {e.sets.map((st, si) => {
@@ -469,7 +528,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                     <span className="prev">{p ? `${fmtKg(p.weightKg)}×${p.reps}` : st.isWarmup ? '웜업' : '-'}</span>
                     <NumInput decimal label={`${no}세트 무게`} value={st.weightKg} placeholder={isBodyweightExercise(ex) ? '맨몸' : '0'} onChange={(n) => editValue(ei, si, 'weightKg', n)} />
                     <NumInput label={`${no}세트 횟수`} value={st.reps} onChange={(n) => editValue(ei, si, 'reps', Math.round(n))} />
-                    <button className={`check ${st.done ? 'on' : ''}`} aria-label={`${no}세트 완료`} aria-pressed={st.done}
+                    <button className={`check ${st.done ? 'on' : ''}`} aria-label={`${no}세트 완료`} aria-pressed={st.done} disabled={!!e.discomfort && !st.done}
                       onPointerDown={() => onDown(ei, si)} onPointerUp={onCancel} onPointerLeave={onCancel} onPointerCancel={onCancel}
                       onClick={() => onClick(ei, si)}
                       onContextMenu={(ev) => ev.preventDefault()}>

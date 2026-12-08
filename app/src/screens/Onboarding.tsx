@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  ALL_MUSCLES, PAIN_DISCLAIMER, generateProgram, weeklyQuests,
-  type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
+  ALL_MUSCLES, PAIN_DISCLAIMER, PROVIDED_GYM, applyProvidedGym, setGymEquipmentStatus, generateProgram, weeklyQuests,
+  type EquipmentStatus, type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
 } from '@core';
 import { useStore } from '../store.tsx';
 import { Chips } from '../components/ui.tsx';
-import { EXPERIENCE_KO, GYM_PRESET, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
+import { EQUIPMENT_INFO, EXPERIENCE_KO, GOAL_KO, GYM_PRESET, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
 import { EquipmentPicker } from '../components/EquipmentPicker.tsx';
 import { CLASS_INFO } from '../game.ts';
 import { underCovered } from '../logic.ts';
@@ -27,20 +27,20 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
 
   const screens = [
     {
-      kicker: 'STEP 1 · 클래스',
-      title: '어떤 캐릭터로 시작할까요?',
+      kicker: 'STEP 1 · 운동 목표',
+      title: '어떤 목표로 운동할까요?',
       body: (
         <div className="stack">
           <div className="class-grid">
             {(Object.keys(CLASS_INFO) as Goal[]).map((g) => (
               <button key={g} className={`class-card ${p.goal === g ? 'on' : ''}`} aria-pressed={p.goal === g} onClick={() => set('goal', g)}>
                 <span className="emoji">{CLASS_INFO[g].emoji}</span>
-                <b>{CLASS_INFO[g].name}</b>
-                <div className="tiny" style={{ opacity: .8 }}>{CLASS_INFO[g].desc}</div>
+                <b>{GOAL_KO[g].label}</b>
+                <div className="tiny" style={{ opacity: .8 }}>{GOAL_KO[g].desc}</div>
               </button>
             ))}
           </div>
-          <div className="section-label">시작 레벨 (운동 경력)</div>
+          <div className="section-label">운동 경력</div>
           <div className="seg">
             {(Object.keys(EXPERIENCE_KO) as Experience[]).map((e) => (
               <button key={e} className={p.experience === e ? 'on' : ''} onClick={() => set('experience', e)}>
@@ -62,7 +62,29 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             <div className="section-label">한 번에</div>
             <div style={{ marginTop: 8 }}><Chips value={p.minutesPerSession} onChange={(v) => set('minutesPerSession', v)} options={[30, 45, 60, 75, 90].map((n) => ({ value: n, label: `${n}분` }))} /></div>
           </div>
-          <EquipmentPicker value={p.equipment} onChange={(v) => set('equipment', v)} profile={p} />
+          <div className="card flat">
+            <b>제공한 헬스장 기구 목록</b>
+            <p className="small muted" style={{ margin: '6px 0 10px' }}>확정 기구만 루틴에 반영합니다. 사진상 추정과 추가 확인 항목은 직접 확인한 뒤 바꿀 수 있어요.</p>
+            <button className="btn block" onClick={() => setP((current) => applyProvidedGym(current))}>이 헬스장 목록 적용</button>
+            {p.equipmentStatus && <details style={{ marginTop: 12 }}>
+              <summary className="small bold">기구 보유 상태 확인·수정</summary>
+              {PROVIDED_GYM.map((item) => <label key={item.id} className="gym-inventory-row">
+                <span className="grow small"><b>{EQUIPMENT_INFO[item.id as Exclude<typeof item.id, 'bodyweight'>]?.name ?? item.id}</b>
+                  {(item.maker || item.note) && <span className="tiny muted" style={{ display: 'block' }}>{[item.maker, item.note].filter(Boolean).join(' · ')}</span>}
+                </span>
+                <select aria-label={`${EQUIPMENT_INFO[item.id as Exclude<typeof item.id, 'bodyweight'>]?.name ?? item.id} 보유 상태`} value={p.equipmentStatus?.[item.id] ?? 'unknown'} onChange={(ev) => setP((current) => setGymEquipmentStatus(current, item.id, ev.target.value as EquipmentStatus))}>
+                  <option value="confirmed">보유 확정</option><option value="estimated">사진상 추정</option><option value="unknown">확인 필요</option>
+                </select>
+              </label>)}
+              <p className="tiny muted">제조사 표기는 제공받은 정보입니다. 정확한 모델명과 사용법은 별도로 확인해야 합니다.</p>
+            </details>}
+          </div>
+          <EquipmentPicker value={p.equipment} onChange={(v) => setP((current) => {
+            const equipmentStatus = { ...current.equipmentStatus };
+            const equipment = v.filter((id) => !equipmentStatus[id] || equipmentStatus[id] === 'confirmed');
+            for (const item of PROVIDED_GYM) if (equipmentStatus[item.id] === 'confirmed' && !equipment.includes(item.id)) equipmentStatus[item.id] = 'unknown';
+            return { ...current, equipment, equipmentStatus: current.equipmentStatus ? equipmentStatus : undefined };
+          })} profile={p} />
         </div>
       ),
     },
@@ -91,7 +113,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             </div>
           </div>
           <div className="card">
-            <div className="section-label" style={{ marginTop: 0 }}>집중 육성 부위 (선택)</div>
+            <div className="section-label" style={{ marginTop: 0 }}>집중하고 싶은 부위 (선택)</div>
             <div style={{ marginTop: 8 }}>
               <Chips multi value={p.focusMuscles ?? []} onChange={(v: Muscle[]) => set('focusMuscles', v)}
                 options={ALL_MUSCLES.filter((m) => m !== 'forearms').map((m) => ({ value: m, label: MUSCLE_KO[m] }))} />
@@ -122,7 +144,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
               <span style={{ fontSize: 36 }}>{CLASS_INFO[p.goal].emoji}</span>
               <span className="tag gold">Lv.1</span>
             </div>
-            <div className="h2" style={{ marginTop: 6 }}>{CLASS_INFO[p.goal].name} · 주 {p.daysPerWeek}회 {p.minutesPerSession}분</div>
+            <div className="h2" style={{ marginTop: 6 }}>{GOAL_KO[p.goal].label} · 주 {p.daysPerWeek}회 {p.minutesPerSession}분</div>
             <div className="small muted">{program.days.map((d) => d.name).join(' → ')}</div>
           </div>
           <div className="card">
@@ -167,7 +189,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
       </div>
       <div className="bottom-cta">
         <button className="btn primary block" onClick={() => (last ? finish() : setStep(step + 1))}>
-          {last ? (editing ? '이 설정으로 다시 시작' : '⚔️ 모험 시작') : '다음'}
+          {last ? (editing ? '이 설정으로 다시 시작' : '운동 시작하기') : '다음'}
         </button>
       </div>
     </div>

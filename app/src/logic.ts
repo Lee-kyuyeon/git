@@ -1,5 +1,5 @@
 import {
-  ALL_MUSCLES, EXERCISE_BY_ID, bestE1RM, incrementFor, recommendNext, suggestStartWeight,
+  ALL_MUSCLES, EXERCISE_BY_ID, bestE1RM, incrementFor, recommendNext,
   recoveryByMuscle, startOfWeek, warmupSets, weeklyStreak, weeklyVolume,
   type Muscle, type PerformedSet, type PlannedExercise, type Profile, type Program,
 } from '@core';
@@ -25,16 +25,16 @@ export function buildExercise(plan: PlannedExercise, sessions: Session[], profil
   const ex = EXERCISE_BY_ID.get(plan.exerciseId)!;
   const [last, prev] = lastTwo(sessions, plan.exerciseId);
   const rec = recommendNext(ex, plan, last, prev);
-  // 첫 기록이면 체중·경력·목표 반복으로 추천 시작 무게 (프로필이 없으면 기본 체형 가정)
-  const start = rec.action === 'coldStart'
-    ? suggestStartWeight(ex, plan, profile ?? { goal: 'hypertrophy', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 60, equipment: [], injuries: [] })
-    : undefined;
-  const weight = start ? start.weightKg : rec.weightKg;
-  const work: LoggedSet[] = Array.from({ length: plan.sets }, () => ({ weightKg: weight, reps: rec.targetReps, done: false }));
+  const baseline = last[0];
+  const weight = baseline?.weightKg ?? 0;
+  const reps = baseline ? baseline.reps : rec.targetReps;
+  const suggestion = baseline && (rec.weightKg !== weight || rec.targetReps !== reps)
+    ? { weightKg: rec.weightKg, targetReps: rec.targetReps, reason: rec.reason } : undefined;
+  const work: LoggedSet[] = Array.from({ length: plan.sets }, () => ({ weightKg: weight, reps, done: false }));
   const warm = ex.mechanic === 'compound' && weight >= 40
     ? warmupSets(weight, incrementFor(ex)).map((w) => ({ ...w, done: false }))
     : [];
-  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: start ? start.note : rec.reason };
+  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: baseline ? (suggestion ? '지난 기록을 유지했어요. 새 목표는 선택해서 적용할 수 있어요.' : rec.reason) : '첫 운동은 가벼운 무게를 직접 선택하고 자세부터 연습하세요.', suggestion };
 }
 
 export function freePlan(exerciseId: string, profile?: Profile): PlannedExercise {

@@ -274,3 +274,77 @@ a.btn { text-decoration: none; color: inherit; }
 .motion-canvas { width: 100%; height: 260px; border-radius: 12px; overflow: hidden; touch-action: pan-y; background: #f2f0eb; }
 .motion-canvas canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .motion-viewer p { margin: 5px 0; }
+
+/* 운동에 필요한 동작과 근육 정보를 함께 보여줍니다. */
+.coach-visuals { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(110px, 1fr); gap: 8px; align-items: start; }
+.coach-demo { min-width: 0; }
+.coach-demo .motion-canvas { height: 166px; }
+.coach-demo .motion-viewer .row { flex-wrap: wrap; }
+.coach-demo .exercise-demo { min-height: 140px; }
+.coach-muscles { border-radius: 12px; padding: 6px; background: var(--surface-2); }
+.coach-muscles .row { gap: 2px !important; }
+.coach-cue { display: grid; gap: 3px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.coach-cue span { font-size: 11px; color: var(--muted); font-weight: 700; }
+.coach-details summary { cursor: pointer; font-size: 13px; font-weight: 800; padding: 7px 0; }
+.coach-details > div { margin-top: 8px; }
+.suggestion { margin-top: 8px; padding: 9px; border-radius: 9px; background: var(--accent-soft); display: grid; gap: 5px; }
+.suggestion .btn { justify-self: start; }
+.exercise-symbol { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); flex: 0 0 auto; }
+
+/* 집중 운동 화면: 시범, 세트, 다음 행동을 한 화면 흐름으로 */
+.workout-focus {
+  --bg: #171a1e; --surface: #20242a; --surface-2: #292e35;
+  --text: #f4f7f8; --muted: #a9b1ba; --line: #373e46; --ink: #101418;
+  --accent: #28c8b1; --accent-ink: #102521; --accent-soft: #23423f;
+  --good: #28c8b1; --body: #343a40; --muscle-off: #596168;
+  --shadow: none; --shadow-sm: none;
+  min-height: 100dvh; background: var(--bg); color: var(--text); color-scheme: dark;
+}
+.workout-focus .player-top { border: 0; padding-bottom: 9px; }
+.workout-focus .player-top .bar { background: #333a40; border: 0; }
+.workout-focus .player-top .seg { background: #252a30; border: 0; }
+.workout-focus .player-top .seg button.on { background: #3a4248; color: #fff; box-shadow: none; }
+.workout-focus .icon-btn, .workout-focus .btn, .workout-focus .step-btn { box-shadow: none; border-width: 1px; }
+.workout-focus .btn.primary { border-color: var(--accent); color: #102521; }
+.workout-focus .ex-card { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+.workout-focus .ex-dots { gap: 6px; }
+.workout-focus .dot-btn { min-width: 30px; height: 30px; border: 1px solid #3d454c; border-radius: 50%; }
+.workout-focus .dot-btn.on { border-color: var(--accent); }
+.focus-heading { padding: 4px 2px 0; }
+.focus-title { font-size: 23px; font-weight: 850; letter-spacing: -.03em; text-align: left; }
+.focus-more { width: 38px; height: 38px; border-radius: 50%; background: #2d3339; font-size: 20px; }
+.workout-focus .exercise-coach { margin: 10px 0; padding: 10px; gap: 8px; background: #20252a; border: 1px solid #303840; color: var(--text); }
+.workout-focus .coach-demo .motion-canvas { height: 175px; background: #20252a; }
+.workout-focus .coach-demo .exercise-demo { background: #20252a; }
+.workout-focus .demo-missing { background: #292f35; color: var(--text); }
+.workout-focus a { color: #70e0d1; }
+.workout-focus .coach-muscles { background: #292f35; }
+.workout-focus .coach-cue { background: #263c3b; }
+.workout-focus .mini-sets { display: grid; gap: 6px; padding: 0; margin: 10px 0; }
+.workout-focus .mini-set { width: 100%; min-height: 45px; display: grid; grid-template-columns: 76px 1fr 45px; gap: 6px; padding: 8px 12px; border: 1px solid transparent; border-radius: 9px; background: #282d34; color: #aab2b9; font-size: 14px; text-align: left; }
+.workout-focus .mini-set .num { text-align: center; font-size: 16px; font-weight: 700; color: #e8edef; }
+.workout-focus .mini-set span:last-child { text-align: right; }
+.workout-focus .mini-set.done { background: #204b45; color: #98e5d8; }
+.workout-focus .mini-set.cur { outline: none; border-color: var(--accent); color: #fff; }
+.set-divider { color: #67737b; padding: 0 8px; }
+.workout-focus .focus-box { margin: 10px 0; padding: 14px; border: 1px solid #353d44; background: #22272d; }
+.workout-focus .step-btn, .workout-focus .step-val .num-in { background: #30373e; border: 1px solid #465058; color: #fff; }
+.workout-focus .step-btn { height: 46px; }
+.workout-focus .step-val .num-in { height: 46px; font-size: 24px; }
+.workout-focus .ex-help, .workout-focus .ex-foot { padding-left: 0; padding-right: 0; }
+.workout-focus .rest-bar { border: 0; background: #384047; }
+.focus-action-bar { position: fixed; z-index: 25; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 560px); display: flex; gap: 8px; align-items: stretch; padding: 10px 16px calc(var(--safe-b) + 12px); background: linear-gradient(transparent, #171a1e 20%); }
+.focus-action-bar .btn { height: 58px; font-size: 17px; border-radius: 12px; }
+.focus-rest-label { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 100px; border-radius: 12px; background: #30363d; color: var(--accent); }
+.focus-rest-label span { color: #c3c9ce; font-size: 11px; }
+.focus-rest-label b { font-size: 18px; }
+.workout-focus .coach-demo .motion-canvas { height: 138px; }
+.workout-focus .motion-viewer .row > span, .workout-focus .motion-viewer > p:last-child { display: none; }
+.workout-focus .motion-viewer .row { justify-content: flex-end; margin-top: 4px; }
+.workout-focus .motion-viewer .btn.sm { height: 30px; font-size: 12px; }
+.workout-focus .coach-muscles > .tiny:last-child { display: none; }
+.workout-focus .coach-cue { padding: 8px 10px; line-height: 1.3; }
+.workout-focus .exercise-coach > .tiny:last-child { display: none; }
+.gym-inventory-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 25%, transparent); }
+.gym-inventory-row select { width: auto; max-width: 120px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; }
+.equip-card:disabled { opacity: .5; cursor: not-allowed; }

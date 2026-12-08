@@ -3,6 +3,7 @@ import { ALL_MUSCLES, MUSCLE_INFO, rankOf, type Muscle } from '@core';
 import { useStore } from '../store.tsx';
 import { BodyMap } from '../components/BodyMap.tsx';
 import { ExerciseList } from '../components/ExerciseSheets.tsx';
+import { EquipmentCatalog } from '../components/EquipmentCatalog.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { recovery } from '../logic.ts';
@@ -12,7 +13,7 @@ import { levelsOf } from '../game.ts';
 export function Muscles() {
   const { data } = useStore();
   const [view, setView] = useState<'level' | 'recovery'>('level');
-  const [tab, setTab] = useState<'muscle' | 'exercise'>('muscle');
+  const [tab, setTab] = useState<'muscle' | 'exercise' | 'equipment'>('muscle');
   const guide = useGuide();
   const levels = levelsOf(data);
   const rec = recovery(data);
@@ -40,6 +41,7 @@ export function Muscles() {
         <div className="seg">
           <button className={tab === 'muscle' ? 'on' : ''} onClick={() => setTab('muscle')}>근육 도감</button>
           <button className={tab === 'exercise' ? 'on' : ''} onClick={() => setTab('exercise')}>운동 도감</button>
+          <button className={tab === 'equipment' ? 'on' : ''} onClick={() => setTab('equipment')}>기구 도감</button>
         </div>
 
         {tab === 'muscle' ? (
@@ -65,9 +67,9 @@ export function Muscles() {
               );
             })}
           </div>
-        ) : (
+        ) : tab === 'exercise' ? (
           <ExerciseList profile={data.profile} onPick={guide.openExercise} action="›" />
-        )}
+        ) : <EquipmentCatalog onExercise={guide.openExercise} />}
       </div>
       {guide.layer}
     </div>

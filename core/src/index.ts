@@ -11,3 +11,6 @@ export * from './game.ts';
 export * from './muscleInfo.ts';
 export * from './exerciseGuide.ts';
 export * from './startWeight.ts';
+
+export * from './equipmentCatalog.ts';
+export * from './gymInventory.ts';

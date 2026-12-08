@@ -18,7 +18,7 @@ function disposeModel(model: THREE.Object3D) {
 }
 
 /** One viewer per visible exercise; animations pause when offscreen or the tab is hidden. */
-export default function MotionViewer({ motion, name, onError }: { motion: Motion; name: string; onError: () => void }) {
+export default function MotionViewer({ motion, name, onError, dark = false }: { motion: Motion; name: string; onError: () => void; dark?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const actionRef = useRef<THREE.AnimationAction | null>(null);
   const [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -35,7 +35,7 @@ export default function MotionViewer({ motion, name, onError }: { motion: Motion
     const onContextLost = (event: Event) => { event.preventDefault(); onError(); };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f2f0eb');
+    scene.background = new THREE.Color(dark ? '#20252a' : '#f2f0eb');
     scene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 2.5));
     const light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(3, 6, 4); scene.add(light);
@@ -83,7 +83,7 @@ export default function MotionViewer({ motion, name, onError }: { motion: Motion
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.dispose(); renderer.domElement.remove();
     };
-  }, [motion, onError]);
+  }, [motion, onError, dark]);
   const toggle = () => { const next = !playing; setPlaying(next); if (actionRef.current) actionRef.current.paused = !next; };
   return <div className="motion-viewer">
     <div ref={host} className="motion-canvas" role="img" aria-label={`${name} 3D 동작 참고 시범. 손가락으로 돌려 볼 수 있어요.`} />

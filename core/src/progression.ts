@@ -50,6 +50,9 @@ export function recommendNext(
     }
     return { weightKg: weight, targetReps: plan.repMin, action: 'repeat', reason: '한 번 미달은 컨디션 영향일 수 있어 같은 무게로 다시' };
   }
+  if (work.some((set) => set.rpe === undefined)) {
+    return { weightKg: weight, targetReps: Math.min(plan.repMax, minReps), action: 'repeat', reason: '난이도를 기록하지 않아 무게와 횟수를 유지해요' };
+  }
   if (minReps >= plan.repMax && avgRpe <= 8.5 && count < plan.sets) {
     return { weightKg: weight, targetReps: plan.repMax, action: 'repeat', reason: `지난번 ${count}/${plan.sets}세트만 해서 같은 무게로 다 채워 봐요` };
   }
@@ -89,7 +92,7 @@ function summarize(work: SetLog[]): { weight: number; minReps: number; avgRpe: n
   const atWeight = work.filter((s) => s.weightKg === weight);
   const minReps = Math.min(...atWeight.map((s) => s.reps));
   const rpes = atWeight.map((s) => s.rpe).filter((r): r is number => r !== undefined);
-  const avgRpe = rpes.length ? rpes.reduce((a, b) => a + b, 0) / rpes.length : 8;
+  const avgRpe = rpes.length ? rpes.reduce((a, b) => a + b, 0) / rpes.length : Number.POSITIVE_INFINITY;
   return { weight, minReps, avgRpe, count: atWeight.length };
 }
 

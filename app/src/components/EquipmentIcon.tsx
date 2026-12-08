@@ -10,7 +10,7 @@ const W = 'var(--gold)';
 const MET = 'var(--surface)';
 const s = { stroke: INK, strokeWidth: 2.5, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
-const ICONS: Record<Exclude<Equipment, 'bodyweight'>, JSX.Element> = {
+const ICONS: Partial<Record<Exclude<Equipment, 'bodyweight'>, JSX.Element>> = {
   barbell: (<g {...s}>
     <line x1="4" y1="32" x2="60" y2="32" />
     <rect x="10" y="20" width="6" height="24" rx="2" fill={W} /><rect x="16" y="24" width="4" height="16" rx="1.5" fill={W} />
@@ -151,7 +151,7 @@ const ICONS: Record<Exclude<Equipment, 'bodyweight'>, JSX.Element> = {
 export function EquipmentIcon({ id, size = 48 }: { id: Exclude<Equipment, 'bodyweight'>; size?: number }) {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={{ display: 'block' }}>
-      {ICONS[id]}
+      {ICONS[id] ?? <g {...s}><rect x="14" y="8" width="36" height="48" rx="6" fill={MET} /><path d="M22 22h20M22 32h20M22 42h20" /></g>}
     </svg>
   );
 }

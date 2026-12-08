@@ -1,3 +1,4 @@
+import { EXTRA_EQUIPMENT, type ExtraEquipmentId } from './equipmentCatalog.ts';
 export type Goal = 'hypertrophy' | 'strength' | 'fatLoss' | 'health';
 export type Experience = 'beginner' | 'intermediate' | 'advanced';
 
@@ -22,7 +23,7 @@ export type Equipment =
   | 'cable' | 'latPulldown'
   | 'legPress' | 'hackSquat' | 'legExtension' | 'legCurl' | 'hipMachine' | 'calfMachine'
   | 'chestPressMachine' | 'shoulderPressMachine' | 'pecDeck' | 'rowMachine'
-  | 'bodyweight';
+  | 'bodyweight' | ExtraEquipmentId;
 
 /** 기구식 머신 (무게가 핀으로 조절되는 고정 궤도 기구) */
 export const MACHINES: Equipment[] = [
@@ -33,7 +34,7 @@ export const MACHINES: Equipment[] = [
 /** 사용자가 고를 수 있는 모든 기구 (맨몸은 항상 포함이라 제외) */
 export const ALL_EQUIPMENT: Equipment[] = [
   'barbell', 'squatRack', 'dumbbell', 'kettlebell', 'bench', 'pullupBar', 'dipStation', 'band',
-  'cable', 'latPulldown', ...MACHINES,
+  'cable', 'latPulldown', ...MACHINES, ...EXTRA_EQUIPMENT.map((item) => item.id),
 ];
 
 export type Joint = 'shoulder' | 'lowerBack' | 'knee' | 'wrist' | 'elbow' | 'hip' | 'neck';
@@ -77,6 +78,8 @@ export interface Profile {
   daysPerWeek: number; // 2~6
   minutesPerSession: number; // 30~90
   equipment: Equipment[];
+  /** 보유 상태가 기록된 기구만 별도로 판단. 오래된 프로필은 기존 선택을 유지한다. */
+  equipmentStatus?: Partial<Record<Equipment, 'confirmed' | 'estimated' | 'unknown'>>;
   injuries: Joint[];
   workActivity?: WorkActivity;
   /** 교대·야간 근무. 수면 부족으로 회복이 느리다고 보고 볼륨을 낮춤 */

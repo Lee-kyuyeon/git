@@ -3,13 +3,15 @@ import { EXERCISE_BY_ID, GUIDES } from '@core';
 import { MOTIONS } from '../data/motion.ts';
 import { DEMOS } from '../data/demos.ts';
 import VideoDemo from './VideoDemo.tsx';
+import { BodyMap } from './BodyMap.tsx';
+import { MUSCLE_KO } from '../labels.ts';
 const MotionViewer = lazy(() => import('./MotionViewer.tsx'));
 
 // Only media checked against the exercise and equipment is mapped here.
 
 const POSES: Record<string, string> = { bw_squat: 'bodyweight-squat', push_up: 'push-up', db_row: 'dumbbell-row', db_rdl: 'dumbbell-romanian-deadlift' };
 
-export function ExerciseCoach({ id }: { id: string }) {
+export function ExerciseCoach({ id, compact = false }: { id: string; compact?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [message, setMessage] = useState('');
   const [motionError, setMotionError] = useState(false);
@@ -40,20 +42,32 @@ export function ExerciseCoach({ id }: { id: string }) {
     utterance.onerror = () => { setPlaying(false); setMessage('음성을 재생하지 못했어요. 아래 설명을 읽어 주세요.'); };
     window.speechSynthesis.cancel(); setMessage(''); setPlaying(true); window.speechSynthesis.speak(utterance);
   };
-  return <section className="exercise-coach" aria-label={`${ex.nameKo} 동작 안내`}>
+  return <section className={`exercise-coach ${compact ? 'compact' : ''}`} aria-label={`${ex.nameKo} 동작 안내`}>
     <div className="row between"><b>동작 보고 따라 하기</b><button className="btn sm" onClick={say}>{playing ? '■ 음성 끄기' : '🔊 음성 안내'}</button></div>
-    {motion && !motionError ? <Suspense fallback={<p className="small muted">3D 뷰어 준비 중…</p>}><MotionViewer motion={motion} name={ex.nameKo} onError={onMediaError} /></Suspense>
+    <div className="coach-visuals"><div className="coach-demo">
+    {motion && !motionError ? <Suspense fallback={<p className="small muted">3D 뷰어 준비 중…</p>}><MotionViewer motion={motion} name={ex.nameKo} onError={onMediaError} dark={compact} /></Suspense>
       : filename && !videoError ? <VideoDemo key={id} src={`${import.meta.env.BASE_URL}demos/${id}.mp4`} name={ex.nameKo} onError={onVideoError} />
       : poses && !poseError ? <div className="pose-guide"><div className="pose-grid">{['start', 'end'].map((phase, i) => <figure key={phase}><img src={`${import.meta.env.BASE_URL}guide-poses/${poses}/${phase}.webp`} alt={`${ex.nameKo} ${i === 0 ? '시작 자세' : '동작 자세'} 그림`} onError={() => setPoseError(true)} /><figcaption>{i === 0 ? '1. 시작 자세' : '2. 동작 자세'}</figcaption></figure>)}</div><p className="tiny muted">시작과 동작을 보여주는 AI 제작 참고 그림이에요. 사람마다 움직임 범위는 다를 수 있어요.</p></div>
       : <div className="demo-missing small">이 종목의 시범은 준비 중이에요. 아래 설명을 확인해 주세요. <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(ex.nameKo + " 자세")}`} target="_blank" rel="noopener noreferrer">자세 영상 검색</a></div>}
+    </div><div className="coach-muscles"><b className="tiny">사용 근육</b>
+      <BodyMap primary={ex.primary} secondary={ex.secondary} size={compact ? 96 : 126} />
+      <div className="tiny"><b>● 주동근</b> {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>
+      {ex.secondary.length > 0 && <div className="tiny muted">● 보조 {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>}
+      <div className="tiny muted">색은 일반적인 참고 위치예요.</div>
+    </div></div>
+    <div className="coach-cue"><span>동작 포인트</span><b>{ex.cues[0] ?? guide.steps[0]}</b></div>
     {message && <p className="small" role="status">{message}</p>}
+    <details className="coach-details"><summary>준비 자세와 자세한 설명</summary>
+    <div className="tiny muted">{id === 'bw_squat' ? <>수행 순서와 호흡은 <a href="https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/" target="_blank" rel="noopener noreferrer">ACE 맨몸 스쿼트 안내</a>와 대조했습니다.</> : '이 종목의 설명은 공식 자료와 교차 검증 대기 중입니다.'} 기구 조절 방법은 모델별 사용 지침을 확인하세요.</div>
     <div className="small"><b>준비</b> · {guide.setup.join(' ')} 본 세트 전에 가벼운 무게나 맨몸으로 동작을 연습하세요.</div>
     <div className="small"><b>동작</b><ol className="steps-list">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div>
-    <div className="small"><b>호흡</b> · {guide.breath ?? '일반적으로 힘을 줄 때 내쉬고 돌아올 때 들이마시며 숨을 참지 마세요.'}</div>
+    <div className="small"><b>호흡</b> · {guide.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</div>
     <div className="small"><b>느껴지는 부위</b> · {guide.feel}</div>
     <div className="small"><b>마무리</b> · 동작을 마치면 기구를 안전하게 정리하고 편하게 쉬세요.</div>
     {guide.mistakes[0] && <div className="small"><b>주의</b> · {guide.mistakes[0]}</div>}
+    <div className="tiny muted">공식 자료 찾기: <a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener noreferrer">ACE 운동 자료실</a> · <a href="https://www.precor.com/en-US/movements/strength" target="_blank" rel="noopener noreferrer">Precor 기구별 시범</a> (다른 브랜드는 조절 방법이 다를 수 있어요)</div>
     <div className="tiny muted">{motion && !motionError ? (motion.source === 'kimorel' ? <>3D: <a href="https://github.com/alcazardaas/kimorel" target="_blank" rel="noopener noreferrer">Kimorel</a> (CC0, 검토 전 미리보기)</> : <>3D: <a href="https://github.com/shlomorsh/desk-break" target="_blank" rel="noopener noreferrer">Desk Break</a> (MIT, Shlomy Reshef)</>) : filename && !videoError ? <>영상: Goulart / <a href={`https://wger.de/en/exercise/${filename}/view/`} target="_blank" rel="noopener noreferrer">wger 원본</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 크기 조정 및 무음</> : null}</div>
+    </details>
     <div className="tiny muted">통증이 생기면 멈추세요. 시범은 내 자세를 분석하지 않아요.</div>
   </section>;
 }
