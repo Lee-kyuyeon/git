@@ -41,7 +41,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
     <div className="screen">
       <div className="stack">
         <header className="home-header">
-          <div><span className="home-brand">LIFTQUEST</span><h1>오늘도 나답게<span> ✦</span></h1><p>작은 기록이 쌓여 나를 바꿔요</p></div>
+          <div><span className="home-brand">OWUN</span><h1>오늘도 나답게<span> ✦</span></h1><p>작은 기록이 쌓여 나를 바꿔요</p></div>
           <button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button>
         </header>
         <div className="day-overview">
