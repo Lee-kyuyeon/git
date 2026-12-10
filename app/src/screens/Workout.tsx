@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, estimateSeconds, incrementFor, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  EXERCISE_BY_ID, adjustSession, estimateSeconds, incrementFor, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
   type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
 import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
 import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
+import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
 import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo } from '../logic.ts';
@@ -35,6 +36,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [noteText, setNoteText] = useState('');
   const [infoFor, setInfoFor] = useState<{ ei: number; id: string } | null>(null);
   const [picker, setPicker] = useState(false);
+  const [adjustedOnce, setAdjustedOnce] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [discomfortFor, setDiscomfortFor] = useState<number | null>(null);
   const [howOpen, setHowOpen] = useState<Set<number>>(() => new Set());
@@ -241,6 +243,13 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   if (s.begun === false) {
     const minutes = Math.round(s.exercises.reduce((a, e) => a + estimateSeconds(e.plan), 0) / 60);
     const muscles = [...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.primary ?? []))] as Muscle[];
+    const lastFinished = Math.max(0, ...done.map((session) => session.endedAt ?? 0));
+    const adjusted = adjustSession(s.exercises.map((e) => e.plan), {
+      minutes: s.availableMinutes, tired: s.readiness === 'tired',
+      painfulJoints: s.readiness === 'uncomfortable' ? s.readinessJoints : [],
+      returnAfterBreak: lastFinished > 0 && Date.now() - lastFinished > 28 * 864e5,
+    });
+
     return (
       <div className="screen no-tab">
         <div className="row between">
@@ -259,6 +268,14 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <label className="small" style={{ display: 'block', marginTop: 10 }}>오늘 가능한 시간 (분, 선택)<input type="number" min="1" max="180" inputMode="numeric" value={s.availableMinutes ?? ''} onChange={(ev) => { const value = Number(ev.target.value); patch((x) => ({ ...x, availableMinutes: value >= 1 && value <= 180 ? value : undefined })); }} /></label>
           {(s.readiness === 'tired' || s.readiness === 'uncomfortable') && <p className="small" style={{ marginTop: 8 }}>무리하지 말고 아래에서 종목을 교체하거나 빼세요. 통증이 있으면 해당 동작을 멈추세요.</p>}
           {s.availableMinutes !== undefined && s.availableMinutes < minutes && <p className="small" style={{ marginTop: 8 }}>예상 시간보다 짧아요. 아래에서 종목을 선택해 빼거나 계획을 바꿀 수 있어요.</p>}
+          {adjusted.reasons.length > 0 && <div className="small" style={{ marginTop: 8 }}>
+            {adjusted.reasons.map((reason) => <p key={reason}>{reason}</p>)}
+            <button className="btn sm" disabled={adjustedOnce} onClick={() => { setAdjustedOnce(true); patch((x) => ({ ...x, exercises: adjusted.plans.map((plan) => {
+              const original = x.exercises.find((e) => e.exerciseId === plan.exerciseId)!;
+              return { ...original, plan, sets: [...original.sets.filter((set) => set.isWarmup), ...original.sets.filter((set) => !set.isWarmup).slice(0, plan.sets)], reason: adjusted.reasons.join(' ') };
+            }) })); }}>조정안 적용 ({adjusted.plans.length}종목)</button>
+          </div>}
+
         </div>
         <p className="small muted" style={{ marginTop: 10 }}>종목을 바꾸거나 뺄 수 있어요. 새 목표는 확인하고 적용해 주세요.</p>
         <div className="stack" style={{ marginTop: 12, gap: 10 }}>
@@ -275,11 +292,15 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                   <div className="small num" style={{ marginTop: 2 }}>
                     {work.length}세트 × {e.plan.repMin}-{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}
                   </div>
+                  <div className="tiny muted" style={{ marginTop: 5 }}>휴식 {Math.round(e.plan.restSec / 60 * 10) / 10}분 · 목표 RPE {e.plan.targetRpe}</div>
+                  {prevByEx.get(e.exerciseId)?.length ? <div className="tiny muted" style={{ marginTop: 4 }}>지난 운동: {prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</div> : <div className="tiny muted" style={{ marginTop: 4 }}>기록 없음 · 가벼운 무게로 자세부터 확인해요</div>}
+                  {e.reason && <div className="tiny muted" style={{ marginTop: 4 }}>{e.reason}</div>}
                   {e.plan.caution && <span className="tag warn" style={{ marginTop: 4 }}>가볍게</span>}
                   {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <div className="small" style={{ color: 'var(--bad)', marginTop: 4 }}>선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</div>}
                   {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
                 </div>
                 <div className="stack" style={{ gap: 6 }}>
+                  <div className="row" style={{ gap: 4 }}><button className="btn sm" aria-label={`${ex.nameKo} 위로 이동`} disabled={ei === 0} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei - 1], exercises[ei]] = [exercises[ei]!, exercises[ei - 1]!]; return { ...x, exercises }; })}>↑</button><button className="btn sm" aria-label={`${ex.nameKo} 아래로 이동`} disabled={ei === s.exercises.length - 1} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei], exercises[ei + 1]] = [exercises[ei + 1]!, exercises[ei]!]; return { ...x, exercises }; })}>↓</button></div>
                   <button className="btn sm" onClick={() => setInfoFor({ ei, id: ex.id })}>교체</button>
                   <button className="btn sm ghost" style={{ color: 'var(--bad)' }} onClick={() => patch((x) => ({ ...x, exercises: x.exercises.filter((_, i) => i !== ei) }))}>빼기</button>
                 </div>
@@ -356,6 +377,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <div className="small muted">💪 {effortText(e.plan.targetRpe)}</div>
         </div>
       </div>
+      {view === 'list' && <ExerciseDbInline id={ex.id} name={ex.nameKo} />}
       {e.plan.caution && <div style={{ marginTop: 6 }}><span className="tag warn">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증 없는 범위로</span></div>}
       {e.reason && <div className="small" style={{ marginTop: 6, color: 'var(--accent)', fontWeight: 700 }}>{e.reason}</div>}
     </div>

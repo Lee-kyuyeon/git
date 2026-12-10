@@ -7,7 +7,7 @@ import { MUSCLE_KO } from '../labels.ts';
 import { nextDayIndex, recovery, startSession } from '../logic.ts';
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
 
-export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; openRoutine: () => void }) {
+export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellness }: { openWorkout: () => void; openRoutine: () => void; openCoach: () => void; openFood: () => void; openWellness: () => void }) {
   const { data, update } = useStore();
   const [pickDay, setPickDay] = useState(false);
   const [allQuests, setAllQuests] = useState(false);
@@ -26,6 +26,10 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
   const gain = dayRegionGain(day.exercises);
   const minutes = Math.round(day.exercises.reduce((a, e) => a + estimateSeconds(e), 0) / 60);
   const needBackup = data.sessions.length > 0 && (!data.settings.lastBackupAt || Date.now() - data.settings.lastBackupAt > 7 * 864e5);
+  const today = new Date().toDateString();
+  const meals = (data.meals ?? []).filter((m) => new Date(m.at).toDateString() === today);
+  const todaySessions = data.sessions.filter((s) => s.endedAt && new Date(s.startedAt).toDateString() === today);
+  const mealTotal = (key: 'kcal' | 'protein' | 'carbs' | 'fat') => Math.round(meals.reduce((sum, meal) => sum + meal[key], 0));
 
   const start = (idx: number | null) => {
     update((d) => ({ ...d, active: startSession(d, idx) }));
@@ -36,6 +40,20 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
   return (
     <div className="screen">
       <div className="stack">
+        <header className="home-header">
+          <div><span className="home-brand">LIFTQUEST</span><h1>오늘도 나답게<span> ✦</span></h1><p>작은 기록이 쌓여 나를 바꿔요</p></div>
+          <button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button>
+        </header>
+        <div className="day-overview">
+          <div className="day-overview-top"><div><span className="day-eyebrow">MY DAILY LOG</span><h2>나의 하루</h2></div><span className="day-date">{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span></div>
+          <div className="day-nutrition"><span>오늘 기록한 식단</span><strong>{meals.length ? mealTotal('kcal').toLocaleString() : '—'} <small>kcal</small></strong><span>{meals.length ? `${meals.length}개의 음식 기록 · 영양 정보는 추정치예요` : '식사를 기록하면 이곳에서 볼 수 있어요'}</span></div>
+          {meals.length > 0 && <div className="macro-row" aria-label="기록된 영양소 합계"><span>탄수화물 <b>{mealTotal('carbs')}g</b></span><span>단백질 <b>{mealTotal('protein')}g</b></span><span>지방 <b>{mealTotal('fat')}g</b></span></div>}
+          <div className="overview-grid">
+            <button onClick={openFood}><span>식단 기록</span><b>{meals.length}개</b><em>사진 · 음식</em></button>
+            <button onClick={data.active ? openWorkout : openRoutine}><span>운동 기록</span><b>{todaySessions.length}회</b><em>{data.active ? '운동 중' : '나의 루틴'}</em></button>
+            <button onClick={openWellness}><span>나의 컨디션</span><b>하루 일기</b><em>기록하기</em></button>
+          </div>
+        </div>
         {/* 오늘의 미션 */}
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>
@@ -44,12 +62,13 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
             <div className="small">이어서 하기 →</div>
           </button>
         ) : (
-          <div className="card">
+          <div className="card today-workout">
             <div className="row between">
-              <b>오늘의 운동</b>
-              <span className="tiny muted num">약 {minutes}분 · {day.exercises.length}종목</span>
+              <div><span className="home-section-kicker">TODAY'S ROUTINE</span><h2 className="home-section-title">오늘의 운동</h2></div>
+              <span className="routine-count num">약 {minutes}분 · {day.exercises.length}종목</span>
             </div>
-            <div className="h2" style={{ marginTop: 6, fontSize: 22 }}>{day.name}</div>
+            <div className="h2 routine-name">{day.name}</div>
+            <p className="small muted">나의 설정과 운동 기록을 바탕으로 준비했어요.</p>
             <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
               {(Object.keys(gain) as Region[]).filter((r) => (gain[r] ?? 0) >= 1).map((r) => (
                 <span key={r} className="tag accent">{REGIONS[r].name} +{Math.round(gain[r]!)}</span>
@@ -58,8 +77,8 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
             <div style={{ marginTop: 8 }}>
               {day.exercises.slice(0, 4).map((e) => (
                 <button key={e.exerciseId} className="list-row" style={{ padding: '8px 0' }} onClick={() => guide.openExercise(e.exerciseId)}>
-                  <span className="grow small">{EXERCISE_BY_ID.get(e.exerciseId)!.nameKo} {e.caution && <span className="tag warn">가볍게</span>}</span>
-                  <span className="tiny muted num">{e.sets}×{e.repMin}-{e.repMax}</span>
+                  <span className="exercise-order">{day.exercises.indexOf(e) + 1}</span><span className="grow small">{EXERCISE_BY_ID.get(e.exerciseId)!.nameKo} {e.caution && <span className="tag warn">가볍게</span>}</span>
+                  <span className="tiny muted num">{e.sets}세트 · {e.repMin}-{e.repMax}회</span>
                   <span className="muted small">ⓘ</span>
                 </button>
               ))}
@@ -80,6 +99,12 @@ export function Home({ openWorkout, openRoutine }: { openWorkout: () => void; op
             </div>
           </div>
         )}
+
+        <div className="quick-actions">
+          <button onClick={openFood}><span className="quick-icon peach">▣</span><span><b>식단 기록</b><small>사진으로 간편하게</small></span><span aria-hidden="true">›</span></button>
+          <button onClick={openCoach}><span className="quick-icon lilac">✦</span><span><b>AI 코치</b><small>오늘의 궁금한 점</small></span><span aria-hidden="true">›</span></button>
+          <button onClick={openWellness}><span className="quick-icon mint">☼</span><span><b>나의 컨디션</b><small>일기 · 주간 리포트</small></span><span aria-hidden="true">›</span></button>
+        </div>
 
         {/* 플레이어 카드 */}
         <div className="card hero">

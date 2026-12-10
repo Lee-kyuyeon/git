@@ -1,0 +1,130 @@
+# ExerciseDB 운동별 검토 상태
+
+전체 124종: 기본 연결 64, 검색 서비스 오류 27, 검색 후보 확인 필요 19, 확인한 후보 불일치 14, 아직 조회하지 않음 0. 숫자는 사용자 설정을 제외한 기본 상태입니다.
+
+일부 검색은 제공자에서 HTTP 503 및 Cloudflare 오류 1102를 반환했습니다. Cloudflare에 따르면 1102는 Worker CPU 또는 메모리 한도 초과를 뜻하며 어느 쪽인지 외부에서 확인할 수 없습니다. 반복 오류 발생 시 조회를 중단했습니다. '검색 후보'는 이름 검색만 성공한 상태이며 영상과 기구가 확인된 연결이 아닙니다. 불일치나 미조회는 데이터베이스에 일치 항목이 없다는 뜻이 아닙니다.
+
+- 바벨 벤치프레스 (Barbell Bench Press; `bb_bench_press`) — 연결 EIeI8Vf (이름·기구·주동근·GIF 대조)
+- 덤벨 벤치프레스 (Dumbbell Bench Press; `db_bench_press`) — 연결 SpYC0Kp (이름·기구·주동근·GIF 대조)
+- 인클라인 덤벨 프레스 (Incline Dumbbell Press; `incline_db_press`) — 확인한 후보 불일치 · 재검색 필요
+- 머신 체스트프레스 (Machine Chest Press; `machine_chest_press`) — 연결 DOoWcnA (이름·기구·주동근·GIF 대조)
+- 푸시업 (Push-up; `push_up`) — 연결 I4hDWkc (이름·기구·주동근·GIF 대조)
+- 케이블 플라이 (Cable Fly; `cable_fly`) — 연결 xLYSdtg (이름·기구·주동근·GIF 대조)
+- 덤벨 플라이 (Dumbbell Fly; `db_fly`) — 연결 yz9nUhF (이름·기구·주동근·GIF 대조)
+- 밴드 체스트프레스 (Band Chest Press; `band_chest_press`) — 검색 후보 · 자세 확인 필요
+- 풀업 (Pull-up; `pull_up`) — 연결 lBDjFxJ (이름·기구·주동근·GIF 대조)
+- 랫 풀다운 (Lat Pulldown; `lat_pulldown`) — 확인한 후보 불일치 · 재검색 필요
+- 밴드 랫 풀다운 (Band Lat Pulldown; `band_lat_pulldown`) — 검색 후보 · 자세 확인 필요
+- 덤벨 풀오버 (Dumbbell Pullover; `db_pullover`) — 확인한 후보 불일치 · 재검색 필요
+- 스트레이트 암 풀다운 (Straight-arm Pulldown; `straight_arm_pulldown`) — 연결 x69MAlq (이름·기구·주동근·GIF 대조)
+- 바벨 로우 (Barbell Row; `bb_row`) — 연결 eZyBC3j (이름·기구·주동근·GIF 대조)
+- 원암 덤벨 로우 (One-arm Dumbbell Row; `db_row`) — 확인한 후보 불일치 · 재검색 필요
+- 시티드 케이블 로우 (Seated Cable Row; `seated_cable_row`) — 연결 SJqRxOt (이름·기구·주동근·GIF 대조)
+- 밴드 로우 (Band Row; `band_row`) — 검색 후보 · 자세 확인 필요
+- 인버티드 로우 (Inverted Row; `inverted_row`) — 연결 bZGHsAZ (이름·기구·주동근·GIF 대조)
+- 덤벨 슈러그 (Dumbbell Shrug; `db_shrug`) — 연결 NJzBsGJ (이름·기구·주동근·GIF 대조)
+- 오버헤드 프레스 (Overhead Press; `ohp`) — 검색 후보 · 자세 확인 필요
+- 덤벨 숄더프레스 (Dumbbell Shoulder Press; `db_shoulder_press`) — 연결 znQUdHY (이름·기구·주동근·GIF 대조)
+- 머신 숄더프레스 (Machine Shoulder Press; `machine_shoulder_press`) — 연결 vqsbmL0 (이름·기구·주동근·GIF 대조)
+- 파이크 푸시업 (Pike Push-up; `pike_push_up`) — 검색 후보 · 자세 확인 필요
+- 덤벨 사이드 레터럴 레이즈 (Dumbbell Lateral Raise; `db_lateral_raise`) — 연결 DsgkuIt (이름·기구·주동근·GIF 대조)
+- 케이블 레터럴 레이즈 (Cable Lateral Raise; `cable_lateral_raise`) — 확인한 후보 불일치 · 재검색 필요
+- 밴드 레터럴 레이즈 (Band Lateral Raise; `band_lateral_raise`) — 검색 후보 · 자세 확인 필요
+- 페이스 풀 (Face Pull; `face_pull`) — 검색 후보 · 자세 확인 필요
+- 벤트오버 리어 델트 플라이 (Bent-over Rear Delt Fly; `rear_delt_fly`) — 연결 EAs3xL9 (이름·기구·주동근·GIF 대조)
+- 리버스 펙덱 (Reverse Pec Deck; `reverse_pec_deck`) — 검색 서비스 오류 · 재검토 필요
+- 밴드 풀 어파트 (Band Pull-apart; `band_pull_apart`) — 검색 서비스 오류 · 재검토 필요
+- 덤벨 컬 (Dumbbell Curl; `db_curl`) — 연결 NbVPDMW (이름·기구·주동근·GIF 대조)
+- 인클라인 덤벨 컬 (Incline Dumbbell Curl; `incline_db_curl`) — 연결 ae9UoXQ (이름·기구·주동근·GIF 대조)
+- 해머 컬 (Hammer Curl; `hammer_curl`) — 연결 2NpxjC1 (이름·기구·주동근·GIF 대조)
+- 케이블 컬 (Cable Curl; `cable_curl`) — 연결 G08RZcQ (이름·기구·주동근·GIF 대조)
+- 밴드 컬 (Band Curl; `band_curl`) — 검색 후보 · 자세 확인 필요
+- 트라이셉스 푸시다운 (Triceps Pushdown; `triceps_pushdown`) — 연결 3ZflifB (이름·기구·주동근·GIF 대조)
+- 오버헤드 케이블 익스텐션 (Overhead Cable Extension; `overhead_cable_ext`) — 연결 2IxROQ1 (이름·기구·주동근·GIF 대조)
+- 덤벨 오버헤드 익스텐션 (Dumbbell Overhead Extension; `db_overhead_ext`) — 연결 JhYSVwT (이름·기구·주동근·GIF 대조)
+- 내로우 푸시업 (Close-grip Push-up; `close_grip_push_up`) — 연결 x6KpKpq (이름·기구·주동근·GIF 대조)
+- 벤치 딥스 (Bench Dip; `bench_dip`) — 연결 RrLske5 (이름·기구·주동근·GIF 대조)
+- 밴드 푸시다운 (Band Pushdown; `band_pushdown`) — 검색 서비스 오류 · 재검토 필요
+- 바벨 백스쿼트 (Barbell Back Squat; `bb_squat`) — 연결 qXTaZnJ (이름·기구·주동근·GIF 대조)
+- 고블릿 스쿼트 (Goblet Squat; `goblet_squat`) — 연결 yn8yg1r (이름·기구·주동근·GIF 대조)
+- 레그 프레스 (Leg Press; `leg_press`) — 연결 10Z2DXU (이름·기구·주동근·GIF 대조)
+- 불가리안 스플릿 스쿼트 (Bulgarian Split Squat; `db_split_squat`) — 검색 서비스 오류 · 재검토 필요
+- 덤벨 런지 (Dumbbell Lunge; `db_lunge`) — 연결 RRWFUcw (이름·기구·주동근·GIF 대조)
+- 맨몸 스쿼트 (Bodyweight Squat; `bw_squat`) — 확인한 후보 불일치 · 재검색 필요
+- 박스 스쿼트 (얕은 깊이) (Box Squat (partial depth); `box_squat`) — 검색 서비스 오류 · 재검토 필요
+- 월 싯 (Wall Sit; `wall_sit`) — 검색 후보 · 자세 확인 필요
+- 레그 익스텐션 (Leg Extension; `leg_extension`) — 연결 my33uHU (이름·기구·주동근·GIF 대조)
+- 루마니안 데드리프트 (Romanian Deadlift; `rdl`) — 연결 wQ2c4XD (이름·기구·주동근·GIF 대조)
+- 덤벨 루마니안 데드리프트 (Dumbbell RDL; `db_rdl`) — 연결 rR0LJzx (이름·기구·주동근·GIF 대조)
+- 싱글 레그 루마니안 데드리프트 (Single-leg RDL; `single_leg_rdl`) — 검색 서비스 오류 · 재검토 필요
+- 시티드 레그 컬 (Seated Leg Curl; `seated_leg_curl`) — 확인한 후보 불일치 · 재검색 필요
+- 라잉 레그 컬 (Lying Leg Curl; `leg_curl`) — 연결 17lJ1kr (이름·기구·주동근·GIF 대조)
+- 밴드 굿모닝 (Band Good Morning; `band_good_morning`) — 검색 서비스 오류 · 재검토 필요
+- 글루트 브릿지 (Glute Bridge; `glute_bridge`) — 연결 u0cNiij (이름·기구·주동근·GIF 대조)
+- 바벨 힙 쓰러스트 (Barbell Hip Thrust; `hip_thrust`) — 검색 서비스 오류 · 재검토 필요
+- 힙 어덕션 머신 (Hip Adduction Machine; `hip_adduction`) — 연결 oHsrypV (이름·기구·주동근·GIF 대조)
+- 코펜하겐 플랭크 (Copenhagen Plank; `copenhagen_plank`) — 검색 서비스 오류 · 재검토 필요
+- 카프 레이즈 (Calf Raise; `calf_raise`) — 검색 후보 · 자세 확인 필요
+- 플랭크 (Plank; `plank`) — 검색 후보 · 자세 확인 필요
+- 데드버그 (Dead Bug; `dead_bug`) — 확인한 후보 불일치 · 재검색 필요
+- 케이블 크런치 (Cable Crunch; `cable_crunch`) — 검색 후보 · 자세 확인 필요
+- 행잉 니 레이즈 (Hanging Knee Raise; `hanging_knee_raise`) — 검색 서비스 오류 · 재검토 필요
+- 파머스 워크 (Farmer's Carry; `farmer_carry`) — 확인한 후보 불일치 · 재검색 필요
+- 인클라인 바벨 벤치프레스 (Incline Barbell Bench Press; `incline_bb_press`) — 연결 3TZduzM (이름·기구·주동근·GIF 대조)
+- 펙덱 플라이 (버터플라이) (Pec Deck Fly; `pec_deck`) — 검색 서비스 오류 · 재검토 필요
+- 로우 케이블 크로스오버 (Low Cable Crossover; `low_cable_fly`) — 검색 서비스 오류 · 재검토 필요
+- 인클라인 푸시업 (Incline Push-up; `incline_push_up`) — 연결 B1EVP9F (이름·기구·주동근·GIF 대조)
+- 디클라인 푸시업 (발 올리고) (Feet-elevated Push-up; `decline_push_up`) — 연결 i5cEhka (이름·기구·주동근·GIF 대조)
+- 친업 (Chin-up; `chin_up`) — 검색 후보 · 자세 확인 필요
+- 클로즈 그립 랫 풀다운 (Close-grip Lat Pulldown; `close_grip_pulldown`) — 검색 서비스 오류 · 재검토 필요
+- 원암 랫 풀다운 (Single-arm Lat Pulldown; `single_arm_pulldown`) — 검색 서비스 오류 · 재검토 필요
+- 벤트오버 덤벨 로우 (Bent-over Dumbbell Row; `db_bent_row`) — 연결 BJ0Hz5L (이름·기구·주동근·GIF 대조)
+- T바 로우 (T-Bar Row; `t_bar_row`) — 검색 서비스 오류 · 재검토 필요
+- 체스트 서포티드 덤벨 로우 (Chest-supported Dumbbell Row; `chest_supported_row`) — 검색 후보 · 자세 확인 필요
+- 원암 시티드 케이블 로우 (Single-arm Seated Cable Row; `single_arm_cable_row`) — 검색 서비스 오류 · 재검토 필요
+- 머신 하이 로우 (Machine High Row; `machine_high_row`) — 연결 nZZZy9m (이름·기구·주동근·GIF 대조)
+- 바벨 데드리프트 (Barbell Deadlift; `deadlift`) — 연결 ila4NZS (이름·기구·주동근·GIF 대조)
+- 백 익스텐션 (Back Extension; `back_extension`) — 확인한 후보 불일치 · 재검색 필요
+- 아놀드 프레스 (Arnold Press; `arnold_press`) — 연결 Xy4jlWA (이름·기구·주동근·GIF 대조)
+- 덤벨 프론트 레이즈 (Dumbbell Front Raise; `front_raise`) — 검색 서비스 오류 · 재검토 필요
+- 케이블 리어 델트 플라이 (Cable Rear Delt Fly; `cable_rear_delt_fly`) — 검색 서비스 오류 · 재검토 필요
+- 업라이트 로우 (Upright Row; `upright_row`) — 연결 UDlhcO8 (이름·기구·주동근·GIF 대조)
+- 밴드 외회전 (Band External Rotation; `band_external_rotation`) — 검색 후보 · 자세 확인 필요
+- 바벨 컬 (Barbell Curl; `bb_curl`) — 연결 25GPyDY (이름·기구·주동근·GIF 대조)
+- 프리처 컬 (Preacher Curl; `preacher_curl`) — 연결 qOgPVf6 (이름·기구·주동근·GIF 대조)
+- 컨센트레이션 컬 (Concentration Curl; `concentration_curl`) — 확인한 후보 불일치 · 재검색 필요
+- 로프 해머 컬 (Rope Hammer Curl; `rope_hammer_curl`) — 검색 후보 · 자세 확인 필요
+- 리버스 바벨 컬 (Reverse Barbell Curl; `reverse_curl`) — 연결 xNrS20v (이름·기구·주동근·GIF 대조)
+- 클로즈 그립 벤치프레스 (Close-grip Bench Press; `close_grip_bench`) — 연결 J6Dx1Mu (이름·기구·주동근·GIF 대조)
+- 라잉 트라이셉스 익스텐션 (스컬 크러셔) (Skull Crusher; `skull_crusher`) — 연결 h8LFzo9 (이름·기구·주동근·GIF 대조)
+- 평행봉 딥스 (Parallel Bar Dip; `parallel_dip`) — 검색 서비스 오류 · 재검토 필요
+- 덤벨 킥백 (Dumbbell Kickback; `db_kickback`) — 검색 서비스 오류 · 재검토 필요
+- 로프 푸시다운 (Rope Pushdown; `rope_pushdown`) — 검색 후보 · 자세 확인 필요
+- 프론트 스쿼트 (Front Squat; `front_squat`) — 확인한 후보 불일치 · 재검색 필요
+- 핵 스쿼트 (머신) (Hack Squat; `hack_squat`) — 연결 Qa55kX1 (이름·기구·주동근·GIF 대조)
+- 덤벨 스텝업 (Dumbbell Step-up; `step_up`) — 연결 aXtJhlg (이름·기구·주동근·GIF 대조)
+- 덤벨 리버스 런지 (Dumbbell Reverse Lunge; `reverse_lunge`) — 연결 SSsBDwB (이름·기구·주동근·GIF 대조)
+- 바벨 굿모닝 (Barbell Good Morning; `bb_good_morning`) — 연결 XlZ4lAC (이름·기구·주동근·GIF 대조)
+- 노르딕 햄스트링 컬 (Nordic Hamstring Curl; `nordic_curl`) — 검색 서비스 오류 · 재검토 필요
+- 케틀벨 스윙 (Kettlebell Swing; `kb_swing`) — 연결 UHJlbu3 (이름·기구·주동근·GIF 대조)
+- 스모 데드리프트 (Sumo Deadlift; `sumo_deadlift`) — 연결 KgI0tqW (이름·기구·주동근·GIF 대조)
+- 싱글 레그 글루트 브릿지 (Single-leg Glute Bridge; `single_leg_bridge`) — 확인한 후보 불일치 · 재검색 필요
+- 케이블 킥백 (Cable Glute Kickback; `cable_kickback`) — 검색 서비스 오류 · 재검토 필요
+- 케이블 풀 스루 (Cable Pull-through; `cable_pull_through`) — 연결 OM46QHm (이름·기구·주동근·GIF 대조)
+- 힙 어브덕션 머신 (Hip Abduction Machine; `hip_abduction`) — 연결 CHpahtl (이름·기구·주동근·GIF 대조)
+- 밴드 몬스터 워크 (Band Monster Walk; `band_monster_walk`) — 확인한 후보 불일치 · 재검색 필요
+- 케이블 힙 어덕션 (Cable Hip Adduction; `cable_adduction`) — 연결 hBGWILP (이름·기구·주동근·GIF 대조)
+- 시티드 카프 레이즈 (Seated Calf Raise; `seated_calf_raise`) — 연결 bOOdeyc (이름·기구·주동근·GIF 대조)
+- 스탠딩 카프 레이즈 (머신) (Standing Calf Raise Machine; `machine_calf_raise`) — 검색 서비스 오류 · 재검토 필요
+- 덤벨 카프 레이즈 (Dumbbell Calf Raise; `db_calf_raise`) — 연결 dPmaUaU (이름·기구·주동근·GIF 대조)
+- 바벨 슈러그 (Barbell Shrug; `bb_shrug`) — 연결 dG7tG5y (이름·기구·주동근·GIF 대조)
+- 바벨 롤아웃 (Barbell Ab Rollout; `ab_rollout`) — 연결 7M66AVi (이름·기구·주동근·GIF 대조)
+- 크런치 (Crunch; `crunch`) — 검색 서비스 오류 · 재검토 필요
+- 리버스 크런치 (Reverse Crunch; `reverse_crunch`) — 연결 nCU1Ekp (이름·기구·주동근·GIF 대조)
+- 러시안 트위스트 (Russian Twist; `russian_twist`) — 연결 XVDdcoj (이름·기구·주동근·GIF 대조)
+- 사이드 플랭크 (Side Plank; `side_plank`) — 검색 서비스 오류 · 재검토 필요
+- 팔로프 프레스 (Pallof Press; `pallof_press`) — 검색 후보 · 자세 확인 필요
+- 라잉 레그 레이즈 (Lying Leg Raise; `lying_leg_raise`) — 연결 WhuFnR7 (이름·기구·주동근·GIF 대조)
+- 케이블 우드찹 (Cable Wood Chop; `wood_chop`) — 검색 후보 · 자세 확인 필요
+- 덤벨 리스트 컬 (Dumbbell Wrist Curl; `wrist_curl`) — 검색 서비스 오류 · 재검토 필요
+- 리버스 리스트 컬 (Reverse Wrist Curl; `reverse_wrist_curl`) — 검색 서비스 오류 · 재검토 필요

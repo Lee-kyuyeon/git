@@ -1,0 +1,98 @@
+import { useEffect, useRef, useState } from 'react';
+import { EXERCISE_BY_ID, validateCoachChange, type ProgramDay } from '@core';
+import { useStore } from '../store.tsx';
+import { coachContext, daySummary, parseCoachOutput } from '../coach.ts';
+import { completedSessions, nextDayIndex } from '../logic.ts';
+
+type Message = { role: 'user' | 'assistant'; text: string };
+type Pending = { day: ProgramDay; description: string; snapshot: string; index: number; change: unknown };
+
+export function Coach({ onBack }: { onBack: () => void }) {
+  const { data, update } = useStore();
+  const [messages, setMessages] = useState<Message[]>(() => data.settings.saveCoachChat ? (data.coachMessages ?? []) : []);
+  const [input, setInput] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'thinking' | 'error'>('idle');
+  const [progress, setProgress] = useState('');
+  const [pending, setPending] = useState<Pending>();
+  const worker = useRef<Worker>();
+  const dataRef = useRef(data); dataRef.current = data;
+  const querySnapshot = useRef<{ index: number; snapshot: string }>();
+  const saved = data.settings.saveCoachChat ?? false;
+  useEffect(() => () => { worker.current?.terminate(); }, []);
+  const append = (message: Message) => {
+    setMessages((previous) => {
+      const next = [...previous, message].slice(-40);
+      if (dataRef.current.settings.saveCoachChat) update((d) => ({ ...d, coachMessages: next }));
+      return next;
+    });
+  };
+  const load = () => {
+    worker.current?.terminate();
+    const w = new Worker(new URL('../coach.worker.ts', import.meta.url), { type: 'module' });
+    worker.current = w;
+    setStatus('loading'); setProgress('모델을 불러오는 중입니다.');
+    w.onerror = () => { w.terminate(); worker.current = undefined; setStatus('error'); };
+    w.onmessage = (event: MessageEvent<{ type: string; text?: unknown; status?: string; progress?: number }>) => {
+      const message = event.data;
+      if (message.type === 'progress') { setProgress(message.progress === undefined ? '모델 파일을 준비하는 중입니다.' : `파일 다운로드 ${Math.round(message.progress)}%`); return; }
+      if (message.type === 'ready') { setStatus('ready'); return; }
+      if (message.type === 'error') { setStatus('error'); w.terminate(); worker.current = undefined; return; }
+      if (message.type !== 'result') return;
+      setStatus('ready');
+      const answer = parseCoachOutput(message.text);
+      const current = dataRef.current;
+      const query = querySnapshot.current;
+      if (!answer || !current.program || !current.profile || !query || JSON.stringify({ profile: current.profile, program: current.program, active: current.active }) !== query.snapshot) { append({ role: 'assistant', text: '응답을 확인할 수 없거나 데이터가 바뀌었습니다. 다시 질문해 주세요.' }); return; }
+      const day = current.program.days[query.index]!;
+      if (answer.intent === 'today') append({ role: 'assistant', text: daySummary(day) });
+      else if (answer.intent === 'history') {
+        const last = completedSessions(current).slice(-1)[0];
+        append({ role: 'assistant', text: last ? `최근 완료 기록\n${last.exercises.map((e) => `${EXERCISE_BY_ID.get(e.exerciseId)?.nameKo ?? e.exerciseId}: ${e.sets.filter((x) => x.done && !x.isWarmup).map((x) => `${x.weightKg}kg × ${x.reps}회${x.rpe ? ` (RPE ${x.rpe})` : ''}`).join(', ') || '본세트 기록 없음'}`).join('\n')}` : '완료된 운동 기록이 없습니다.' });
+      } else if (answer.intent === 'swap' || answer.intent === 'reduce' || answer.intent === 'remove') {
+        if (current.active) { append({ role: 'assistant', text: '진행 중인 운동이 있어 루틴 변경을 제안하지 않습니다. 운동을 마친 뒤 다시 요청해 주세요.' }); return; }
+        const result = validateCoachChange({ ...answer, action: answer.intent }, day, current.profile);
+        if (!result.ok) append({ role: 'assistant', text: `변경안을 적용할 수 없습니다. ${result.reason} 운동 이름이나 원하는 변경을 구체적으로 알려 주세요.` });
+        else { setPending({ ...result, snapshot: query.snapshot, index: query.index, change: { ...answer, action: answer.intent } }); append({ role: 'assistant', text: '확인할 수 있는 변경안을 준비했습니다. 아래에서 내용을 검토해 주세요.' }); }
+      } else append({ role: 'assistant', text: '현재는 오늘의 루틴, 최근 운동 기록, 운동 교체·제외·세트 줄이기 요청을 지원합니다. 운동 이름과 함께 다시 말씀해 주세요.' });
+    };
+    w.postMessage({ type: 'load' });
+  };
+  const send = () => {
+    const text = input.trim().slice(0, 500);
+    if (!text || status !== 'ready' || !data.profile || !data.program) return;
+    setInput(''); setPending(undefined); append({ role: 'user', text });
+    if (/통증|아프|아파|저림|부상|어지|생리.*(이상|악화)/.test(text)) {
+      append({ role: 'assistant', text: '통증이나 불편이 있는 동작은 중단하세요. 증상이 지속되거나 심하면 의료 전문가와 상담하세요. 이 코치는 진단하지 않습니다.' }); return;
+    }
+    const index = nextDayIndex(data);
+    querySnapshot.current = { index, snapshot: JSON.stringify({ profile: data.profile, program: data.program, active: data.active }) };
+    const context = coachContext(data.program.days[index]!, data.profile, data.sessions);
+    setStatus('thinking');
+    worker.current?.postMessage({ type: 'ask', prompt: JSON.stringify({ context, question: text }) });
+  };
+  const apply = () => {
+    if (!pending) return;
+    const current = dataRef.current;
+    if (!current.profile || !current.program || current.active || JSON.stringify({ profile: current.profile, program: current.program, active: current.active }) !== pending.snapshot) { setPending(undefined); append({ role: 'assistant', text: '루틴이나 프로필이 변경되어 제안이 만료됐습니다.' }); return; }
+    const checked = validateCoachChange(pending.change, current.program.days[pending.index]!, current.profile);
+    if (!checked.ok) { setPending(undefined); append({ role: 'assistant', text: checked.reason }); return; }
+    update((d) => ({ ...d, program: d.program ? { ...d.program, days: d.program.days.map((day, i) => i === pending.index ? checked.day : day) } : d.program }));
+    setPending(undefined); append({ role: 'assistant', text: '루틴 변경을 적용했습니다. 새 운동의 무게는 직접 확인해 주세요.' });
+  };
+  return <div className="screen"><div className="stack">
+    <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">로컬 AI 코치</div></div>
+    <div className="card small"><b>이 기기에서 처리</b><p>프로필과 운동 기록은 기기 안에서만 처리합니다. 현재는 루틴 설명, 최근 기록, 운동 교체·제외와 세트 줄이기를 지원합니다. 의료 진단은 제공하지 않습니다.</p>
+      <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
+      {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 다운로드 및 실행'}</button>}
+      {status === 'loading' && <p aria-live="polite">{progress}</p>}
+      {status === 'error' && <p role="alert">모델을 실행하지 못했습니다. 연결·저장 공간을 확인하세요. 기존 운동 기능은 계속 이용할 수 있습니다.</p>}
+      {(status === 'ready' || status === 'thinking') && <p>모델 준비됨 · {status === 'thinking' ? '생각 중…' : '기기 내 실행'}</p>}
+      <label><input type="checkbox" checked={saved} onChange={(e) => { const checked = e.target.checked; update((d) => ({ ...d, settings: { ...d.settings, saveCoachChat: checked }, coachMessages: checked ? messages : undefined })); }} /> 대화 기기에 저장 (백업에도 포함)</label>
+      <button className="btn sm" onClick={() => { setMessages([]); setPending(undefined); update((d) => ({ ...d, coachMessages: undefined })); }}>대화 지우기</button>
+    </div>
+    <div className="stack" aria-live="polite">{messages.map((m, i) => <div className="card small" key={i} style={{ whiteSpace: 'pre-wrap' }}><b>{m.role === 'user' ? '나' : '코치'}</b><div>{m.text}</div></div>)}</div>
+    {pending && <div className="card"><b>변경안 확인</b><p>{pending.description}</p><p className="small muted">기구와 근육군 조건을 검사했습니다. 목표·회복에 적합한지는 직접 확인하세요. 기존 프로그램의 다음 운동일이 변경됩니다.</p><button className="btn primary" onClick={apply}>이 변경 적용</button><button className="btn" onClick={() => setPending(undefined)}>취소</button></div>}
+    <label>코치에게 질문<textarea value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="예: 오늘 운동 설명해 줘" /></label>
+    <button className="btn primary block" disabled={status !== 'ready' || !input.trim()} onClick={send}>보내기</button>
+  </div></div>;
+}

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { ALL_MUSCLES, EXERCISE_BY_ID, levelFromXp, muscleXp, type Muscle } from '@core';
+import { BodyMap } from '../components/BodyMap.tsx';
 import { useStore, type Session } from '../store.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { completedSessions, personalRecords, sessionStats } from '../logic.ts';
@@ -49,8 +50,9 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
 
         <div className="card">
           <b>오늘 한 운동</b>
-          {s.exercises.map((exercise, index) => <div className="small" key={`${exercise.exerciseId}-${index}`} style={{ marginTop: 6 }}><b>{EXERCISE_BY_ID.get(exercise.exerciseId)?.nameKo ?? exercise.exerciseId}</b> · {exercise.sets.filter((set) => set.done && !set.isWarmup).length}세트</div>)}
+          {s.exercises.map((exercise, index) => <div className="small" key={`${exercise.exerciseId}-${index}`} style={{ marginTop: 10 }}><b>{EXERCISE_BY_ID.get(exercise.exerciseId)?.nameKo ?? exercise.exerciseId}</b> · {exercise.sets.filter((set) => set.done && !set.isWarmup).length}세트<div className="tiny muted">{exercise.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${set.weightKg}kg × ${set.reps}회${set.rpe ? ` · RPE ${set.rpe}` : ''}`).join(' / ')}</div></div>)}
         </div>
+        <div className="card"><b>오늘 사용한 근육</b><BodyMap primary={[...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.primary ?? []))]} secondary={[...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.secondary ?? []))]} size={220} /><p className="tiny muted">완료한 운동의 일반적인 주동근·보조근을 표시해요. 실제 자극을 측정한 결과는 아닙니다.</p></div>
         <details className="card"><summary className="bold">성장과 성취 보기 · +{gained.total} XP</summary><div className="stack" style={{ marginTop: 12 }}>
         {levelUps.length > 0 && (
           <div className="card gold">

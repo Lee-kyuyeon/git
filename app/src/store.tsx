@@ -51,6 +51,8 @@ export interface Settings {
   lastBackupAt?: number;
   /** 첫 운동 사용법 안내를 닫았는지 */
   coachSeen?: boolean;
+  /** AI 대화 저장은 사용자가 선택한 경우에만 */
+  saveCoachChat?: boolean;
   /** 운동 화면 보기 방식: 한 종목씩(기본) / 전체 목록 */
   workoutView?: 'focus' | 'list';
 }
@@ -60,6 +62,11 @@ export interface AppData {
   profile?: Profile;
   program?: Program;
   sessions: Session[];
+  meals?: Array<{ id: string; at: number; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; source: string }>;
+  diary?: Array<{ date: string; mood?: string; sleepHours?: number; tags: string[]; note: string }>;
+  fasting?: { startedAt?: number; schedule?: Partial<Record<number, number>>; history: Array<{ startedAt: number; endedAt: number }> };
+  mediaMappings?: Record<string, string | null>;
+  coachMessages?: Array<{ role: 'user' | 'assistant'; text: string }>;
   active?: Session;
   /** 종목별 메모 (다음 운동 때 그대로 보임) */
   notes: Record<string, string>;

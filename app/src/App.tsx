@@ -7,17 +7,33 @@ const Summary = lazy(() => import('./screens/Summary.tsx').then((m) => ({ defaul
 const Routine = lazy(() => import('./screens/Routine.tsx').then((m) => ({ default: m.Routine })));
 const Muscles = lazy(() => import('./screens/Muscles.tsx').then((m) => ({ default: m.Muscles })));
 const History = lazy(() => import('./screens/History.tsx').then((m) => ({ default: m.History })));
+const MediaMappings = lazy(() => import('./screens/MediaMappings.tsx').then((m) => ({ default: m.MediaMappings })));
+const Wellness = lazy(() => import('./screens/Wellness.tsx').then((m) => ({ default: m.Wellness })));
+const Food = lazy(() => import('./screens/Food.tsx').then((m) => ({ default: m.Food })));
+const Coach = lazy(() => import('./screens/Coach.tsx').then((m) => ({ default: m.Coach })));
 const Me = lazy(() => import('./screens/Me.tsx').then((m) => ({ default: m.Me })));
 import { useNow } from './hooks.ts';
 
-type Tab = 'home' | 'muscles' | 'history' | 'me';
+type Tab = 'home' | 'food' | 'muscles' | 'history' | 'me';
 
-const TABS: Array<{ id: Tab; label: string; ico: string }> = [
-  { id: 'home', label: '운동', ico: '🏋️' },
-  { id: 'muscles', label: '근육·도감', ico: '💪' },
-  { id: 'history', label: '기록', ico: '📅' },
-  { id: 'me', label: '나', ico: '👤' },
+const TABS: Array<{ id: Tab; label: string }> = [
+  { id: 'home', label: '오늘' },
+  { id: 'food', label: '식단' },
+  { id: 'muscles', label: '운동 도감' },
+  { id: 'history', label: '기록' },
+  { id: 'me', label: '마이' },
 ];
+
+function TabIcon({ id }: { id: Tab }) {
+  const paths: Record<Tab, string> = {
+    home: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
+    food: 'M5 3v6m3-6v6M5 6h3M6.5 9v12M16 3c-2 0-3 2-3 5s1 4 3 4v9M16 3v9',
+    muscles: 'M3 9v6m3-8v10m12-10v10m3-8v6M6 12h12',
+    history: 'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 4h2',
+    me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 21a7 7 0 0 1 14 0',
+  };
+  return <svg className="tab-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={paths[id]} /></svg>;
+}
 
 export function App() {
   const { data, loaded } = useStore();
@@ -26,10 +42,14 @@ export function App() {
   const [summaryId, setSummaryId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [routineOpen, setRoutineOpen] = useState(false);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [foodOpen, setFoodOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [wellnessOpen, setWellnessOpen] = useState(false);
 
   // 진행 중 운동이 있으면 앱을 다시 열었을 때 바로 이어서
   useEffect(() => { if (loaded && data.active) setWorkoutOpen(true); }, [loaded]);
-  useEffect(() => { window.scrollTo(0, 0); }, [tab, workoutOpen, summaryId, editing, routineOpen]);
+  useEffect(() => { window.scrollTo(0, 0); }, [tab, workoutOpen, summaryId, editing, routineOpen, coachOpen, foodOpen, wellnessOpen, mediaOpen]);
 
   if (!loaded) return null;
   return <Suspense fallback={<div className="screen" aria-busy="true" />}>{render()}</Suspense>;
@@ -45,21 +65,22 @@ export function App() {
 
   return (
     <>
-      {routineOpen ? (
+      {mediaOpen ? <MediaMappings onBack={() => setMediaOpen(false)} /> : wellnessOpen ? <Wellness onBack={() => setWellnessOpen(false)} /> : foodOpen ? <Food onBack={() => setFoodOpen(false)} /> : coachOpen ? <Coach onBack={() => setCoachOpen(false)} /> : routineOpen ? (
         <Routine onBack={() => setRoutineOpen(false)} openWorkout={() => { setRoutineOpen(false); setWorkoutOpen(true); }} editProfile={() => { setRoutineOpen(false); setEditing(true); }} />
       ) : (
         <>
-          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} />}
+          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} openCoach={() => setCoachOpen(true)} openFood={() => setFoodOpen(true)} openWellness={() => setWellnessOpen(true)} />}
+          {tab === 'food' && <Food onBack={() => setTab('home')} />}
           {tab === 'muscles' && <Muscles />}
           {tab === 'history' && <History />}
-          {tab === 'me' && <Me editProfile={() => setEditing(true)} openRoutine={() => setRoutineOpen(true)} />}
+          {tab === 'me' && <Me editProfile={() => setEditing(true)} openRoutine={() => setRoutineOpen(true)} openMedia={() => setMediaOpen(true)} />}
         </>
       )}
       {data.active && <MiniBar startedAt={data.active.startedAt} name={data.active.dayName} onOpen={() => setWorkoutOpen(true)} />}
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} aria-current={tab === t.id} onClick={() => { setRoutineOpen(false); setTab(t.id); }}>
-            <span className="ico">{t.ico}</span>{t.label}
+          <button key={t.id} className={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'on' : ''} aria-current={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'page' : undefined} onClick={() => { setRoutineOpen(false); setCoachOpen(false); setFoodOpen(false); setWellnessOpen(false); setMediaOpen(false); setTab(t.id); }}>
+            <TabIcon id={t.id} />{t.label}
           </button>
         ))}
       </nav>

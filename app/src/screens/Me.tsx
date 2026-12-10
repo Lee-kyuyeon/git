@@ -6,7 +6,7 @@ import { EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.
 import { completedSessions, fmtDate } from '../logic.ts';
 import { CLASS_INFO, achievements, playerProgress } from '../game.ts';
 
-export function Me({ editProfile, openRoutine }: { editProfile: () => void; openRoutine: () => void }) {
+export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () => void; openRoutine: () => void; openMedia: () => void }) {
   const { data, update, replaceAll } = useStore();
   const p = data.profile!;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -76,6 +76,7 @@ export function Me({ editProfile, openRoutine }: { editProfile: () => void; open
           </div>
         </div>
 
+        <button className="btn block" onClick={openMedia}>🎞️ 운동 시범 연결 · 미연결 확인</button>
         <button className="btn block" onClick={openRoutine}>📋 전체 루틴 · 이번 주 부위별 운동량</button>
 
         <div className="card">
@@ -122,6 +123,7 @@ export function Me({ editProfile, openRoutine }: { editProfile: () => void; open
         <details className="card small">
           <summary className="bold">출처 · 라이선스</summary>
           <ul className="bullet" style={{ marginTop: 8 }}>
+            <li>Exercise data &amp; animations provided by <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a>.</li>
             <li>3D 근육 이미지: BodyParts3D, Copyright © 2008 Life Science Integrated Database Center (DBCLS), CC BY-SA 2.1 JP 라이선스. 모델을 단순화·렌더링한 이미지도 같은 라이선스로 공개합니다.</li>
             <li>2D 근육 지도: react-native-body-highlighter © 2022 ELABBASSI Hicham, MIT 라이선스</li>
             <li>추가 종목 58개의 동작 설명: free-exercise-db (퍼블릭 도메인, Unlicense)를 번역·보강</li>

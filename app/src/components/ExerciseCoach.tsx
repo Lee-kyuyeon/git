@@ -6,6 +6,8 @@ import { GUIDE_SOURCES } from '../data/guideSources.ts';
 import VideoDemo from './VideoDemo.tsx';
 import { BodyMap } from './BodyMap.tsx';
 import { MUSCLE_KO } from '../labels.ts';
+import { useStore } from '../store.tsx';
+import { getMedia, mediaIdFor, type MediaItem } from '../media/exerciseDb.ts';
 const MotionViewer = lazy(() => import('./MotionViewer.tsx'));
 
 // Only media checked against the exercise and equipment is mapped here.
@@ -13,6 +15,10 @@ const MotionViewer = lazy(() => import('./MotionViewer.tsx'));
 const POSES: Record<string, string> = { bw_squat: 'bodyweight-squat', push_up: 'push-up', db_row: 'dumbbell-row', db_rdl: 'dumbbell-romanian-deadlift' };
 
 export function ExerciseCoach({ id, compact = false, hero = false }: { id: string; compact?: boolean; hero?: boolean }) {
+  const { data } = useStore();
+  const mediaId = mediaIdFor(id, data.mediaMappings);
+  const [media, setMedia] = useState<MediaItem>();
+  const [mediaFailed, setMediaFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [message, setMessage] = useState('');
   const [motionError, setMotionError] = useState(false);
@@ -25,6 +31,11 @@ export function ExerciseCoach({ id, compact = false, hero = false }: { id: strin
     setMotionError(false); setVideoError(false); setPoseError(false); setMessage(''); setPlaying(false);
     return () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); };
   }, [id]);
+  useEffect(() => {
+    let active = true; setMedia(undefined); setMediaFailed(false);
+    if (mediaId) getMedia(mediaId).then((value) => { if (active) setMedia(value); }).catch(() => { if (active) setMediaFailed(true); });
+    return () => { active = false; };
+  }, [mediaId]);
   const onMediaError = useCallback(() => setMotionError(true), []);
   const onVideoError = useCallback(() => setVideoError(true), []);
   if (!ex || !guide) return null;
@@ -47,7 +58,8 @@ export function ExerciseCoach({ id, compact = false, hero = false }: { id: strin
   return <section className={`exercise-coach ${compact ? 'compact' : ''} ${hero ? 'exercise-hero' : ''}`} aria-label={`${ex.nameKo} 동작 안내`}>
     <div className="row between"><b>동작 보고 따라 하기</b><button className="btn sm" onClick={say}>{playing ? '■ 음성 끄기' : '🔊 음성 안내'}</button></div>
     <div className="coach-visuals"><div className="coach-demo">
-    {motion && !motionError ? <Suspense fallback={<p className="small muted">3D 뷰어 준비 중…</p>}><MotionViewer motion={motion} name={ex.nameKo} onError={onMediaError} dark={compact || hero} /></Suspense>
+    {media && !mediaFailed ? <img className="exercise-demo" src={media.gifUrl} alt={`${ex.nameKo} 운동 시범 GIF`} loading="lazy" referrerPolicy="no-referrer" onError={() => setMediaFailed(true)} />
+      : motion && !motionError ? <Suspense fallback={<p className="small muted">3D 뷰어 준비 중…</p>}><MotionViewer motion={motion} name={ex.nameKo} onError={onMediaError} dark={compact || hero} /></Suspense>
       : filename && !videoError ? <VideoDemo key={id} src={`${import.meta.env.BASE_URL}demos/${id}.mp4`} name={ex.nameKo} onError={onVideoError} />
       : poses && !poseError ? <div className="pose-guide"><div className="pose-grid">{['start', 'end'].map((phase, i) => <figure key={phase}><img src={`${import.meta.env.BASE_URL}guide-poses/${poses}/${phase}.webp`} alt={`${ex.nameKo} ${i === 0 ? '시작 자세' : '동작 자세'} 그림`} onError={() => setPoseError(true)} /><figcaption>{i === 0 ? '1. 시작 자세' : '2. 동작 자세'}</figcaption></figure>)}</div><p className="tiny muted">시작과 동작을 보여주는 AI 제작 참고 그림이에요. 사람마다 움직임 범위는 다를 수 있어요.</p></div>
       : <div className="demo-missing small">이 종목의 시범은 준비 중이에요. 아래 설명을 확인해 주세요. <a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(ex.nameKo + " 자세")}`} target="_blank" rel="noopener noreferrer">자세 영상 검색</a></div>}
@@ -57,6 +69,7 @@ export function ExerciseCoach({ id, compact = false, hero = false }: { id: strin
       {ex.secondary.length > 0 && <div className="tiny muted">● 보조 {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>}
       <div className="tiny muted">색은 일반적인 참고 위치예요.</div>
     </div></div>
+    <div className="tiny muted">Exercise data &amp; animations provided by <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a>{mediaFailed && ' · 시범을 불러오지 못해 기존 안내를 표시해요.'}</div>
     <div className="coach-cue"><span>동작 포인트</span><b>{ex.cues[0] ?? guide.steps[0]}</b></div>
     {message && <p className="small" role="status">{message}</p>}
     <details className="coach-details"><summary>준비 자세와 자세한 설명</summary>

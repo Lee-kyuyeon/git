@@ -14,3 +14,6 @@ export * from './startWeight.ts';
 
 export * from './equipmentCatalog.ts';
 export * from './gymInventory.ts';
+
+export * from './adaptive.ts';
+export * from './coach.ts';
