@@ -87,11 +87,12 @@
       ],
       "guidePresent": true,
       "individualBreathingPresent": false,
-      "techniqueReview": "pending",
+      "techniqueReview": "partial_ace_reference",
       "equipmentAdjustmentReview": "pending",
       "media": "not_confirmed",
       "datasetMediaImport": "none",
-      "source": null
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/",
+      "reviewNote": "준비 자세와 동작 순서 대조. 실제 KAESUN TALON 모델과 전문가 검토는 미확인."
     },
     {
       "id": "push_up",
@@ -215,11 +216,12 @@
       ],
       "guidePresent": true,
       "individualBreathingPresent": false,
-      "techniqueReview": "pending",
+      "techniqueReview": "partial_ace_reference",
       "equipmentAdjustmentReview": "pending",
       "media": "existing_video",
       "datasetMediaImport": "none",
-      "source": null
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/",
+      "reviewNote": "준비 자세와 동작 순서만 대조. 실제 기구의 모델별 조절과 전문가 검토는 미확인."
     },
     {
       "id": "band_lat_pulldown",
@@ -483,11 +485,12 @@
       ],
       "guidePresent": true,
       "individualBreathingPresent": false,
-      "techniqueReview": "pending",
+      "techniqueReview": "partial_ace_reference",
       "equipmentAdjustmentReview": "pending",
       "media": "not_confirmed",
       "datasetMediaImport": "none",
-      "source": null
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/186/seated-shoulder-press/",
+      "reviewNote": "준비 자세와 동작 순서 대조. 실제 KAESUN TALON 모델과 전문가 검토는 미확인."
     },
     {
       "id": "pike_push_up",
@@ -765,11 +768,12 @@
       "secondary": [],
       "guidePresent": true,
       "individualBreathingPresent": false,
-      "techniqueReview": "pending",
+      "techniqueReview": "partial_ace_reference",
       "equipmentAdjustmentReview": "pending",
       "media": "existing_video",
       "datasetMediaImport": "none",
-      "source": null
+      "source": "https://www.acefitness.org/resources/everyone/exercise-library/185/triceps-pushdowns/",
+      "reviewNote": "준비 자세와 동작 순서만 대조. 실제 기구의 모델별 조절과 전문가 검토는 미확인."
     },
     {
       "id": "overhead_cable_ext",

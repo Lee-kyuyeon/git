@@ -24,3 +24,7 @@ ACE [맨몸 스쿼트](https://www.acefitness.org/resources/everyone/exercise-li
 5. 권리와 동작 검수가 끝난 영상만 로컬에 저장하고 무음 반복 재생과 크기·코덱·오프라인 동작을 시험한다. 업스트림 데이터셋 전체를 무심코 복제하지 않는다.
 
 이 문서는 의료·운동 전문가의 전체 운동 검토를 대체하지 않는다.
+
+2026-12-08에 [ACE 시티드 체스트프레스](https://www.acefitness.org/resources/everyone/exercise-library/188/seated-chest-press/)와 [ACE 시티드 숄더프레스](https://www.acefitness.org/resources/everyone/exercise-library/186/seated-shoulder-press/)의 일반적인 준비 자세·동작 순서를 기존 안내와 대조했다. 손잡이 높이, 등·발·손목 위치, 팔꿈치 방향, 통제된 복귀를 보완했다. ACE 자료에 따른 일반 안내이며 사용자의 KAESUN TALON 실제 모델의 조절 범위, 기구 구조 또는 전문가의 검증을 확인한 것은 아니다. 모델별 설치 안내와 시범 미디어의 추가 확인이 필요하다.
+
+추가로 [ACE 시티드 랫풀다운](https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/)과 [ACE 케이블 트라이셉스 푸시다운](https://www.acefitness.org/resources/everyone/exercise-library/185/triceps-pushdowns/)의 일반적인 준비 자세·수행 순서와 기존 안내를 대조했다. 허벅지 패드와 당기는 위치, 바가 목 뒤로 가지 않는 점, 손목·팔꿈치 정렬 및 천천히 돌아오는 동작을 반영했다. 실제 기구의 모델별 조절 방법과 시범 자료의 검증은 별도로 남아 있다.

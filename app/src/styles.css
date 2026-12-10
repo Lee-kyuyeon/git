@@ -348,3 +348,50 @@ a.btn { text-decoration: none; color: inherit; }
 .gym-inventory-row { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 25%, transparent); }
 .gym-inventory-row select { width: auto; max-width: 120px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 13px; }
 .equip-card:disabled { opacity: .5; cursor: not-allowed; }
+
+/* 운동 상세: 큰 시범과 설명·기록·통계를 구분하는 화면 */
+.exercise-sheet-bg { background: rgba(0,0,0,.78); }
+.exercise-sheet-bg .exercise-sheet {
+  --bg: #101214; --surface: #1b1e21; --surface-2: #24292d;
+  --text: #f2f4f4; --muted: #adb4b6; --line: #343a3d; --ink: #0b0e10;
+  --accent: #26c6af; --accent-ink: #102521; --accent-soft: #203b39;
+  --body: #3a4144; --muscle-off: #606a6d; --shadow: none; --shadow-sm: none;
+  width: 100%; max-width: 560px; height: 100dvh; max-height: 100dvh;
+  margin: 0 auto; padding: 0 0 calc(var(--safe-b) + 28px); border: 0; border-radius: 0;
+  background: var(--bg); color: var(--text); color-scheme: dark;
+}
+.exercise-detail-header { position: sticky; top: 0; height: 0; z-index: 12; }
+.exercise-detail-close { position: absolute; top: calc(var(--safe-t) + 12px); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 22px; }
+.exercise-sheet .exercise-coach.exercise-hero { display: flex; flex-direction: column; margin: 0; padding: 0; background: #20252a; border: 0; border-radius: 0; }
+.exercise-sheet .exercise-hero > :not(.coach-visuals) { display: none; }
+.exercise-sheet .exercise-hero > .row { display: flex; order: 2; padding: 0 18px 12px; }
+.exercise-sheet .exercise-hero .coach-visuals { display: block; order: 1; }
+.exercise-sheet .exercise-hero .coach-muscles { display: none; }
+.exercise-sheet .exercise-hero .motion-canvas { height: min(45vh, 360px); border-radius: 0; background: #20252a; }
+.exercise-sheet .exercise-hero .motion-viewer .row { padding: 0 18px 8px; }
+.exercise-sheet .exercise-hero .motion-controls { padding: 8px 18px; }
+.exercise-sheet .exercise-hero .motion-viewer > p { padding: 0 18px 6px; }
+.exercise-sheet .exercise-hero .coach-demo > p { padding: 0 18px 10px; margin: 0; }
+.exercise-sheet .exercise-hero .demo-missing { min-height: 240px; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 32px; border-radius: 0; color: var(--text); background: #20252a; }
+.exercise-sheet .exercise-hero .pose-grid img { max-height: 310px; }
+.exercise-detail-body { padding: 18px 22px 30px; }
+.exercise-detail-title { margin: 0; font-size: 25px; line-height: 1.3; letter-spacing: -.03em; }
+.exercise-detail-subtitle { margin-top: 5px; color: var(--muted); font-size: 13px; }
+.detail-warning { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #503d20; color: #fff1d6; font-size: 13px; line-height: 1.5; }
+.exercise-detail-tabs { display: flex; border-bottom: 1px solid #363b3d; margin: 16px -22px 0; padding: 0 14px; }
+.exercise-detail-tabs button { flex: 1; position: relative; min-height: 52px; font-size: 15px; font-weight: 750; color: var(--muted); }
+.exercise-detail-tabs button.on { color: var(--accent); }
+.exercise-detail-tabs button.on::after { content: ''; position: absolute; bottom: -1px; left: 33%; right: 33%; height: 3px; background: var(--accent); border-radius: 4px; }
+.exercise-detail-chips { display: flex; gap: 8px; overflow-x: auto; padding: 18px 0 8px; }
+.exercise-detail-chips button { flex: 0 0 auto; padding: 8px 14px; border: 1px solid #626c70; border-radius: 999px; color: #dce1e2; font-size: 13px; }
+.exercise-detail-chips button.on { border-color: var(--accent); color: var(--accent); background: #1b3634; }
+.detail-section { display: grid; gap: 12px; padding: 18px 0; font-size: 15px; line-height: 1.65; }
+.detail-section h3 { margin: 4px 0 0; font-size: 17px; }
+.detail-section h3::before { content: '●'; color: var(--accent); font-size: 10px; margin-right: 9px; vertical-align: 2px; }
+.detail-section ul, .detail-section ol { padding-left: 22px; }
+.detail-section li + li { margin-top: 6px; }
+.detail-history { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.detail-source { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.detail-source a { color: #71ddcf; }
+.detail-alternatives { padding: 18px 0; font-size: 14px; }
+.detail-alternatives summary { cursor: pointer; font-weight: 700; }

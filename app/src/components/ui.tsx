@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ALL_MUSCLES, type Muscle } from '@core';
 import { MUSCLE_KO } from '../labels.ts';
 
-export function Sheet({ open, onClose, children, title }: { open: boolean; onClose: () => void; children: ReactNode; title?: string }) {
+export function Sheet({ open, onClose, children, title, variant }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; variant?: 'exercise' }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -11,9 +11,9 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="sheet-bg" onClick={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <div className="grabber" />
+    <div className={`sheet-bg ${variant === 'exercise' ? 'exercise-sheet-bg' : ''}`} onClick={onClose}>
+      <div className={`sheet ${variant === 'exercise' ? 'exercise-sheet' : ''}`} role="dialog" aria-modal="true" aria-label={title ?? (variant === 'exercise' ? '운동 상세' : undefined)} onClick={(e) => e.stopPropagation()}>
+        {variant !== 'exercise' && <div className="grabber" />}
         {title && <div className="h2" style={{ marginBottom: 12 }}>{title}</div>}
         {children}
       </div>
