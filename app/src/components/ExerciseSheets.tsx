@@ -8,8 +8,6 @@ import { Anatomy3D } from './Anatomy3D.tsx';
 import { ExerciseCoach } from './ExerciseCoach.tsx';
 import { BodyMap } from './BodyMap.tsx';
 import { EQUIPMENT_KO, JOINT_KO, MUSCLE_KO } from '../labels.ts';
-import { MOTIONS } from '../data/motion.ts';
-import { DEMOS } from '../data/demos.ts';
 import { GUIDE_SOURCES } from '../data/guideSources.ts';
 import { useStore } from '../store.tsx';
 import { completedSessions, e1rmHistory, fmtDate, fmtKg, lastTwo } from '../logic.ts';
@@ -63,7 +61,7 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
 }) {
   const { data } = useStore();
   const [tab, setTab] = useState<'guide' | 'history' | 'stats'>('guide');
-  const [section, setSection] = useState<'tip' | 'how' | 'caution' | 'muscle'>('tip');
+  const [section, setSection] = useState<'tip' | 'equipment' | 'how' | 'caution' | 'muscle'>('tip');
   useEffect(() => { setTab('guide'); setSection('tip'); }, [id]);
   const ex = id ? EXERCISE_BY_ID.get(id) : undefined;
   const g = id ? GUIDES[id] : undefined;
@@ -74,8 +72,6 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
   const hist = id ? e1rmHistory(sessions, id) : [];
   const last = id ? lastTwo(sessions, id)[0] : [];
   const conflicts = ex?.stressedJoints.filter((j) => profile?.injuries.includes(j)) ?? [];
-  const motion = id ? MOTIONS[id] : undefined;
-  const demo = id ? DEMOS[id] : undefined;
   const guideSource = id ? GUIDE_SOURCES[id] : undefined;
   return (
     <Sheet open={!!ex} onClose={onClose} variant="exercise">
@@ -93,13 +89,14 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
           <div role="tabpanel">
             {tab === 'guide' && <>
               <div className="exercise-detail-chips" aria-label="설명 항목">
-                {([['tip', '팁'], ['how', '설명'], ['caution', '주의사항'], ['muscle', '사용 근육']] as const).map(([value, label]) => <button key={value} className={section === value ? 'on' : ''} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
+                {([['tip', '팁'], ['equipment', '기구 준비'], ['how', '설명'], ['caution', '주의사항'], ['muscle', '사용 근육']] as const).map(([value, label]) => <button key={value} className={section === value ? 'on' : ''} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
               </div>
               {section === 'tip' && <section className="detail-section"><h3>팁</h3><p>{g.feel}</p>{ex.cues.length > 0 && <ul>{ex.cues.map((cue) => <li key={cue}>{cue}</li>)}</ul>}</section>}
+              {section === 'equipment' && <section className="detail-section"><h3>기구 준비</h3><p>{ex.equipment.filter((q) => q !== 'bodyweight').map((q) => EQUIPMENT_KO[q as Exclude<typeof q, 'bodyweight'>]).join(' · ') || '맨몸'}</p><ol>{g.setup.map((step) => <li key={step}>{step}</li>)}</ol><p className="tiny muted">모델별 조절 방법은 확인되지 않았어요. 실제 기구의 사용 지침을 확인해 주세요.</p></section>}
               {section === 'how' && <section className="detail-section"><h3>준비 자세</h3><ul>{g.setup.map((step) => <li key={step}>{step}</li>)}</ul><h3>수행 방법</h3><ol>{g.steps.map((step) => <li key={step}>{step}</li>)}</ol><h3>호흡</h3><p>{g.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</p><h3>사용 기구</h3><p>{ex.equipment.filter((q) => q !== 'bodyweight').map((q) => EQUIPMENT_KO[q as Exclude<typeof q, 'bodyweight'>]).join(' · ') || '맨몸'}</p></section>}
               {section === 'caution' && <section className="detail-section"><h3>주의사항</h3>{conflicts.length > 0 && <p>{conflicts.map((j) => JOINT_KO[j]).join('·')}에 부담이 갈 수 있어요.</p>}<ul>{g.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul><p>통증이 생기면 동작을 멈추세요.</p></section>}
               {section === 'muscle' && <section className="detail-section"><h3>사용 근육</h3><BodyMap primary={ex.primary} secondary={ex.secondary} size={180} onTap={onOpenMuscle} /><p className="tiny muted">일반적인 위치를 나타낸 지도예요. 모형에 근육 활성도를 표시한 것은 아닙니다.</p><p><b>주동근</b> · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>{ex.secondary.length > 0 && <p><b>보조근</b> · {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>}</section>}
-              <div className="detail-source">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>와 대조했습니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'} {['machine_chest_press', 'machine_shoulder_press', 'lat_pulldown', 'triceps_pushdown'].includes(ex.id) && '기구의 조절 방법은 실제 모델 지침을 확인하세요.'} {motion && <>3D 시범: {motion.source === 'kimorel' ? <a href="https://github.com/alcazardaas/kimorel" target="_blank" rel="noopener noreferrer">Kimorel · CC0 · 검토 전 미리보기</a> : <a href="https://github.com/shlomorsh/desk-break" target="_blank" rel="noopener noreferrer">Desk Break · MIT</a>}</>} {demo && <>영상: Goulart / <a href={`https://wger.de/en/exercise/${demo}/view/`} target="_blank" rel="noopener noreferrer">wger 원본</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 크기 조정 및 무음</>}</div>
+              <div className="detail-source">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>와 대조했습니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'} 기구의 조절 방법은 실제 모델 지침을 확인하세요.</div>
               {alts.length > 0 && onSwap && <details className="detail-alternatives"><summary>대체 운동 보기</summary>{alts.map((a) => <div key={a.id} className="list-row"><span className="grow small">{a.nameKo}</span><button className="btn sm" onClick={() => onSwap(a.id)}>바꾸기</button></div>)}</details>}
             </>}
             {tab === 'history' && <section className="detail-section"><h3>나의 기록</h3>{matching.length ? matching.map((session) => <div key={session.id} className="detail-history"><b>{fmtDate(session.startedAt)}</b>{session.exercises.filter((e) => e.exerciseId === id).map((e, i) => <p key={i}>{e.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</p>)}</div>) : <p>아직 이 운동을 기록하지 않았어요.</p>}</section>}

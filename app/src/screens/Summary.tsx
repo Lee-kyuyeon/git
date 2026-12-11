@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ALL_MUSCLES, EXERCISE_BY_ID, levelFromXp, muscleXp, type Muscle } from '@core';
+import { ALL_MUSCLES, EXERCISE_BY_ID, isBodyweightExercise, levelFromXp, muscleXp, type Muscle } from '@core';
 import { BodyMap } from '../components/BodyMap.tsx';
 import { useStore, type Session } from '../store.tsx';
 import { MUSCLE_KO } from '../labels.ts';
@@ -44,13 +44,17 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
         <div className="card hero" style={{ textAlign: 'center' }}>
           <div className="section-label" style={{ margin: 0, color: 'inherit', opacity: .8 }}>운동 완료</div>
           <div className="title" style={{ marginTop: 4 }}>{s.dayName}</div>
-          <div className="h2 num" style={{ marginTop: 8 }}>{st.minutes}분 · {st.sets}세트 · {st.volume.toLocaleString()}kg</div>
+          <div className="h2 num" style={{ marginTop: 8 }}>{st.minutes}분 · {st.sets}세트 · {st.reps}회</div>
+          <div className="small num">총 운동량 {st.volume.toLocaleString()}kg · 본세트 기준</div>
           <div className="small muted">획득 +{gained.total} XP</div>
         </div>
 
         <div className="card">
           <b>오늘 한 운동</b>
-          {s.exercises.map((exercise, index) => <div className="small" key={`${exercise.exerciseId}-${index}`} style={{ marginTop: 10 }}><b>{EXERCISE_BY_ID.get(exercise.exerciseId)?.nameKo ?? exercise.exerciseId}</b> · {exercise.sets.filter((set) => set.done && !set.isWarmup).length}세트<div className="tiny muted">{exercise.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${set.weightKg}kg × ${set.reps}회${set.rpe ? ` · RPE ${set.rpe}` : ''}`).join(' / ')}</div></div>)}
+          {s.exercises.map((exercise, index) => {
+            const info = EXERCISE_BY_ID.get(exercise.exerciseId);
+            return <div className="small" key={`${exercise.exerciseId}-${index}`} style={{ marginTop: 10 }}><b>{info?.nameKo ?? exercise.exerciseId}</b> · {exercise.sets.filter((set) => set.done && !set.isWarmup).length}세트<div className="tiny muted">{exercise.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${set.weightKg ? `${set.weightKg}kg` : info && isBodyweightExercise(info) ? '맨몸' : '무게 미입력'} × ${set.reps}회${set.rpe ? ` · RPE ${set.rpe}` : ''}`).join(' / ')}</div></div>;
+          })}
         </div>
         <div className="card"><b>오늘 사용한 근육</b><BodyMap primary={[...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.primary ?? []))]} secondary={[...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.secondary ?? []))]} size={220} /><p className="tiny muted">완료한 운동의 일반적인 주동근·보조근을 표시해요. 실제 자극을 측정한 결과는 아닙니다.</p></div>
         <details className="card"><summary className="bold">성장과 성취 보기 · +{gained.total} XP</summary><div className="stack" style={{ marginTop: 12 }}>

@@ -26,15 +26,13 @@ export function buildExercise(plan: PlannedExercise, sessions: Session[], profil
   const [last, prev] = lastTwo(sessions, plan.exerciseId);
   const rec = recommendNext(ex, plan, last, prev);
   const baseline = last[0];
-  const weight = baseline?.weightKg ?? 0;
-  const reps = baseline ? baseline.reps : rec.targetReps;
-  const suggestion = baseline && (rec.weightKg !== weight || rec.targetReps !== reps)
-    ? { weightKg: rec.weightKg, targetReps: rec.targetReps, reason: rec.reason } : undefined;
+  const weight = baseline ? rec.weightKg : 0;
+  const reps = rec.targetReps;
   const work: LoggedSet[] = Array.from({ length: plan.sets }, () => ({ weightKg: weight, reps, done: false }));
   const warm = ex.mechanic === 'compound' && weight >= 40
     ? warmupSets(weight, incrementFor(ex)).map((w) => ({ ...w, done: false }))
     : [];
-  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: baseline ? (suggestion ? '지난 기록을 유지했어요. 새 목표는 선택해서 적용할 수 있어요.' : rec.reason) : '첫 운동은 가벼운 무게를 직접 선택하고 자세부터 연습하세요.', suggestion };
+  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: baseline ? `지난 기록 기반 목표 · ${rec.reason}` : '첫 운동은 가벼운 무게를 선택하고 자세부터 연습하세요.' };
 }
 
 export function freePlan(exerciseId: string, profile?: Profile): PlannedExercise {
@@ -68,9 +66,10 @@ export function startSession(d: AppData, dayIndex: number | null): Session {
 export function sessionStats(s: Session) {
   let volume = 0;
   let sets = 0;
-  for (const e of s.exercises) for (const x of e.sets) if (x.done && !x.isWarmup) { volume += x.weightKg * x.reps; sets++; }
+  let reps = 0;
+  for (const e of s.exercises) for (const x of e.sets) if (x.done && !x.isWarmup) { volume += x.weightKg * x.reps; reps += x.reps; sets++; }
   const minutes = Math.max(1, Math.round(((s.endedAt ?? Date.now()) - s.startedAt) / 60000));
-  return { volume: Math.round(volume), sets, minutes };
+  return { volume: Math.round(volume), sets, reps, minutes };
 }
 
 /** 이번 세션에서 추정 1RM 개인 최고 기록을 깬 종목 */

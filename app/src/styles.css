@@ -544,3 +544,82 @@ a.btn { text-decoration: none; color: inherit; }
   .today-workout { padding: 16px; }
   .routine-count { font-size: 10px; }
 }
+
+/* 운동 전·운동 중은 시범과 다음 행동에 집중하는 어두운 화면 */
+.workout-focus, .workout-preview {
+  --bg: #17191d; --surface: #23262c; --surface-2: #2a2e34; --text: #f3f5f6;
+  --muted: #b3bac0; --line: #41484e; --ink: #f1f4f5; --accent: #28cbb5;
+  --accent-ink: #102a25; --accent-soft: #204943; --shadow: none; --shadow-sm: none;
+  color: var(--text); background: var(--bg); color-scheme: dark;
+}
+.workout-focus .player-top .bar, .workout-focus .rest-bar { background: #343b40; }
+.workout-focus .player-top .seg { background: #292e34; }
+.workout-focus .player-top .seg button.on { background: #424b50; color: #fff; }
+.workout-focus .btn.primary, .workout-preview .btn.primary { background: var(--accent); color: #102a25; }
+.workout-focus .focus-more { background: #30363b; color: #fff; }
+.workout-focus .exercise-coach, .workout-focus .exercise-coach.compact { background: #202328; border-color: #343a3e; }
+.workout-focus .exercise-coach.compact .coach-demo .exercise-demo,
+.workout-focus .exercise-coach.compact .coach-demo .motion-canvas { background: #17191d; }
+.workout-focus .demo-missing, .workout-focus .coach-muscles { background: #292e33; }
+.workout-focus .coach-cue { background: #203c38; }
+.workout-focus a { color: #80e5d7; }
+.workout-focus .mini-set { background: #292d33; color: #b9c2c7; }
+.workout-focus .mini-set .num { color: #f0f4f4; }
+.workout-focus .mini-set.done { background: #204b43; color: #a4ecdc; }
+.workout-focus .mini-set.cur { color: #fff; background: #293436; border-color: var(--accent); }
+.workout-focus .focus-box { background: #24282d; border-color: #41484e; }
+.workout-focus .step-btn, .workout-focus .step-val .num-in { background: #30363b; border-color: #515b60; color: #fff; }
+.workout-focus .focus-action-bar { background: linear-gradient(transparent, #17191d 20%); }
+.workout-focus .focus-rest-label { background: #30363b; color: #76ead7; }
+.workout-focus .focus-rest-label span { color: #c4cccc; }
+.workout-preview .bottom-cta { background: linear-gradient(transparent, #17191d 30%); }
+.workout-preview .card { background: var(--surface); color: var(--text); }
+.pace-coach { display: grid; gap: 8px; padding: 14px; border: 1px solid #3c4e4b; border-radius: 14px; background: #1e302e; }
+.pace-coach p { margin: 0; }
+.pace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pace-actions label { display: flex; align-items: center; gap: 6px; margin-right: auto; }
+.pace-actions select { min-height: 40px; padding: 4px 8px; border: 1px solid #61706d; border-radius: 8px; color: #fff; background: #303a39; }
+.pace-actions .btn { min-height: 40px; }
+@media (max-width: 350px) { .pace-actions label { width: 100%; } }
+.pace-count { font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.pace-count small { font-size: 14px; color: var(--text); }
+.pace-coach details { border-top: 1px solid #40524f; padding-top: 8px; }
+.pace-coach summary, .workout-adjust summary { cursor: pointer; color: #b4e9df; }
+.pace-actions { margin-top: 10px; }
+.workout-target { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.workout-target span { padding: 7px 10px; border-radius: 9px; background: #303a3a; color: #f4f8f7; font-weight: 750; }
+.workout-adjust { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* 촘촘한 설정 대신, 현재 목표와 큰 행동 버튼이 먼저 보이도록 구성 */
+.workout-focus .player-top { padding-top: 4px; background: #17191d; }
+.workout-focus .player-top .seg { border-radius: 14px; padding: 4px; }
+.workout-focus .player-top .seg button { min-height: 38px; border-radius: 10px; font-size: 13px; }
+.workout-focus .focus-heading { padding: 8px 2px 2px; }
+.workout-focus .focus-title { font-size: 25px; line-height: 1.25; }
+.workout-focus .focus-more { width: 44px; height: 44px; flex: none; }
+.workout-focus .workout-target { margin: 14px 0 4px; gap: 6px; }
+.workout-focus .workout-target span { font-size: 13px; background: #2b3434; border: 1px solid #3a4b48; border-radius: 999px; }
+.workout-focus .exercise-coach.compact { padding: 12px; border-radius: 20px; }
+.workout-focus .exercise-coach.compact .coach-demo .exercise-demo,
+.workout-focus .exercise-coach.compact .coach-demo .motion-canvas { height: clamp(220px, 39vh, 330px); border-radius: 14px; }
+.workout-focus .btn { min-height: 44px; border: 1px solid #465155; border-radius: 14px; background: #2d3438; color: #f2f5f5; font-weight: 700; }
+.workout-focus .btn.primary { border-color: transparent; background: #29cfb7; color: #082d27; }
+.workout-focus .pace-coach { padding: 18px; gap: 10px; border-radius: 20px; background: linear-gradient(145deg, #1d3431, #1d2629); }
+.workout-focus .pace-count { font-size: 36px; }
+.workout-focus .pace-start { min-height: 50px; border: 1px solid #5a8a80; background: #29433f; color: #d1fff4; font-size: 15px; }
+.workout-focus .mini-set { min-height: 50px; border-radius: 14px; }
+.workout-focus .focus-box { padding: 18px; border-radius: 20px; }
+.workout-focus .focus-action-bar { gap: 8px; padding-top: 16px; }
+.workout-focus .focus-action-bar .btn { height: 58px; border-radius: 16px; font-weight: 850; }
+.workout-focus .focus-rest-label { min-width: 88px; border-radius: 16px; }
+.workout-focus .ex-foot .btn, .workout-focus .ex-help .btn { font-size: 13px; }
+.workout-focus button:focus-visible, .workout-preview button:focus-visible, .pace-coach select:focus-visible { outline: 3px solid #8cf5e5; outline-offset: 2px; }
+.workout-onboarding, .exercise-order-menu { border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; background: var(--surface); }
+.workout-onboarding summary, .exercise-order-menu summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 700; }
+.workout-onboarding ol { margin: 10px 0 0; padding-left: 20px; }
+.workout-onboarding li + li { margin-top: 5px; }
+.exercise-order-menu .ex-dots { margin-top: 10px; }
+.workout-focus .focus-action-bar .pace-toggle { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; width: 58px; padding: 4px; border-color: #53746e; color: #c9fff3; background: #29433f; }
+.pace-toggle b { font-size: 16px; line-height: 1.05; }
+.pace-toggle span { font-size: 11px; line-height: 1.2; }
+@media (max-width: 350px) { .workout-focus .focus-rest-label { min-width: 72px; } .workout-focus .focus-action-bar .btn.primary { font-size: 15px; } }
