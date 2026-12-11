@@ -26,8 +26,8 @@ export default defineConfig({
         lang: 'ko',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#171a1e',
-        theme_color: '#171a1e',
+        background_color: '#fbf6f7',
+        theme_color: '#fbf6f7',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

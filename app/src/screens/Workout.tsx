@@ -7,6 +7,7 @@ import { useStore, type LoggedSet, type Session, type SessionExercise } from '..
 import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
 import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
+import { ExerciseThumbnail } from '../components/ExerciseThumbnail.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
 import { latestRecordedSets } from '../data/workoutHistory.ts';
@@ -281,14 +282,15 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <button className="icon-btn" aria-label="닫기" onClick={cancel}>✕</button>
           <span className="tag accent">미리보기</span>
         </div>
-        <div className="title" style={{ marginTop: 12 }}>{s.dayName}</div>
+        <div className="preview-heading"><span>나를 위한 오늘의 루틴</span><div className="title">{s.dayName}</div></div>
         {s.locationName && <div className="small muted">📍 {s.locationName}</div>}
         <div className="small muted num">약 {minutes}분 · {s.exercises.length}종목 · {totalWork}세트</div>
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
           {muscles.map((m) => <span key={m} className="tag">{MUSCLE_KO[m]}</span>)}
         </div>
-        <div className="card flat" style={{ marginTop: 12 }}>
-          <b>오늘 몸 상태는 어떤가요?</b>
+        <details className="preview-readiness">
+          <summary><span><b>오늘의 컨디션</b><small>{adjusted.reasons.length ? `조정 제안 ${adjusted.reasons.length}개 · 눌러 확인` : s.readiness === 'good' ? '괜찮아요' : s.readiness === 'tired' ? '피곤해요' : s.readiness === 'uncomfortable' ? '불편한 곳이 있어요' : '운동 전 선택할 수 있어요'}</small></span><span aria-hidden="true">⌄</span></summary>
+          <div className="preview-readiness-content"><b>오늘 몸 상태는 어떤가요?</b>
           <div className="row wrap" style={{ marginTop: 8 }}>{([['good', '괜찮아요'], ['tired', '피곤해요'], ['uncomfortable', '불편한 곳이 있어요']] as const).map(([value, label]) => <button key={value} className={`chip ${s.readiness === value ? 'on' : ''}`} aria-pressed={s.readiness === value} onClick={() => patch((x) => ({ ...x, readiness: value }))}>{label}</button>)}</div>
           {s.readiness === 'uncomfortable' && <div style={{ marginTop: 10 }}><div className="small bold">불편한 곳을 선택해 주세요</div><div className="row wrap" style={{ marginTop: 6 }}>{(Object.keys(JOINT_KO) as Joint[]).map((joint) => <button key={joint} className={`chip ${(s.readinessJoints ?? []).includes(joint) ? 'on' : ''}`} aria-pressed={(s.readinessJoints ?? []).includes(joint)} onClick={() => patch((x) => ({ ...x, readinessJoints: (x.readinessJoints ?? []).includes(joint) ? (x.readinessJoints ?? []).filter((j) => j !== joint) : [...(x.readinessJoints ?? []), joint] }))}>{JOINT_KO[joint]}</button>)}</div></div>}
           <label className="small" style={{ display: 'block', marginTop: 10 }}>오늘 가능한 시간 (분, 선택)<input type="number" min="1" max="180" inputMode="numeric" value={s.availableMinutes ?? ''} onChange={(ev) => { const value = Number(ev.target.value); patch((x) => ({ ...x, availableMinutes: value >= 1 && value <= 180 ? value : undefined })); }} /></label>
@@ -302,44 +304,50 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             }) })); }}>조정안 적용 ({adjusted.plans.length}종목)</button>
           </div>}
 
-        </div>
-        <p className="small muted" style={{ marginTop: 10 }}>종목을 바꾸거나 뺄 수 있어요. 새 목표는 확인하고 적용해 주세요.</p>
-        <div className="stack" style={{ marginTop: 12, gap: 10 }}>
+          </div>
+        </details>
+        <div className="preview-list-heading"><div><b>오늘의 추천 운동</b><span>{s.exercises.length}개 · 약 {minutes}분</span></div><span>순서 변경 · 교체 가능</span></div>
+        <div className="preview-list">
           {s.exercises.map((e, ei) => {
             const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
             const work = e.sets.filter((x) => !x.isWarmup);
             const w = work[0]?.weightKg ?? 0;
             return (
-              <div key={`${e.exerciseId}-${ei}`} className="card preview-row">
-                <span className="exercise-symbol" aria-hidden="true">●</span>
-                <div className="grow">
-                  <button className="bold" style={{ textAlign: 'left' }} onClick={() => setInfoFor({ ei, id: ex.id })}>{ex.nameKo} <span className="muted small">ⓘ</span></button>
-                  <div className="tiny muted">{ex.primary.map((m) => MUSCLE_KO[m]).join('·')}</div>
-                  <div className="small num" style={{ marginTop: 2 }}>
-                    {work.length}세트 × {e.plan.repMin}-{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}
-                  </div>
-                  <div className="tiny muted" style={{ marginTop: 5 }}>휴식 {Math.round(e.plan.restSec / 60 * 10) / 10}분 · 목표 RPE {e.plan.targetRpe}</div>
-                  {prevByEx.get(e.exerciseId)?.length ? <div className="tiny muted" style={{ marginTop: 4 }}>지난 운동: {prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</div> : <div className="tiny muted" style={{ marginTop: 4 }}>기록 없음 · 가벼운 무게로 자세부터 확인해요</div>}
-                  {e.reason && <div className="tiny muted" style={{ marginTop: 4 }}>{e.reason}</div>}
-                  {data.profile && !isAvailable(ex, data.profile) && <div className="small" style={{ marginTop: 8 }}>
-                    <b>이 장소에서 이용하기 어려운 운동이에요.</b>
-                    {alternativesFor(ex.id, data.profile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} className="btn sm" style={{ margin: '6px 4px 0 0' }} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
-                    {!alternativesFor(ex.id, data.profile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
-                  </div>}
-                  {e.plan.caution && <span className="tag warn" style={{ marginTop: 4 }}>가볍게</span>}
-                  {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <div className="small" style={{ color: 'var(--bad)', marginTop: 4 }}>선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</div>}
-                  {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
+              <article key={`${e.exerciseId}-${ei}`} className="preview-exercise">
+                <div className="preview-exercise-top">
+                  <button className="preview-media-button" aria-label={`${ex.nameKo} 운동 안내`} onClick={() => setInfoFor({ ei, id: ex.id })}><ExerciseThumbnail id={ex.id} /></button>
+                  <button className="preview-exercise-name" onClick={() => setInfoFor({ ei, id: ex.id })}>
+                    <b>{ex.nameKo}</b><span>{work.length}세트 · {e.plan.repMin}–{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}</span>
+                  </button>
+                  <details className="preview-exercise-menu">
+                    <summary aria-label={`${ex.nameKo} 편집과 기록`}>···</summary>
+                    <div className="preview-exercise-details">
+                      <p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')} · 휴식 {Math.round(e.plan.restSec / 60 * 10) / 10}분 · 목표 RPE {e.plan.targetRpe}</p>
+                      <p>{prevByEx.get(e.exerciseId)?.length ? `지난 운동: ${prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}` : '기록 없음 · 가벼운 무게로 자세부터 확인해요'}</p>
+                      {e.reason && <p>{e.reason}</p>}
+                      <div className="preview-edit-actions">
+                        <button aria-label={`${ex.nameKo} 위로 이동`} disabled={ei === 0} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei - 1], exercises[ei]] = [exercises[ei]!, exercises[ei - 1]!]; return { ...x, exercises }; })}>↑ 위로</button>
+                        <button aria-label={`${ex.nameKo} 아래로 이동`} disabled={ei === s.exercises.length - 1} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei], exercises[ei + 1]] = [exercises[ei + 1]!, exercises[ei]!]; return { ...x, exercises }; })}>↓ 아래로</button>
+                        <button onClick={() => setInfoFor({ ei, id: ex.id })}>운동 교체</button>
+                        <button className="preview-remove" onClick={() => patch((x) => ({ ...x, exercises: x.exercises.filter((_, i) => i !== ei) }))}>빼기</button>
+                      </div>
+                    </div>
+                  </details>
                 </div>
-                <div className="stack" style={{ gap: 6 }}>
-                  <div className="row" style={{ gap: 4 }}><button className="btn sm" aria-label={`${ex.nameKo} 위로 이동`} disabled={ei === 0} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei - 1], exercises[ei]] = [exercises[ei]!, exercises[ei - 1]!]; return { ...x, exercises }; })}>↑</button><button className="btn sm" aria-label={`${ex.nameKo} 아래로 이동`} disabled={ei === s.exercises.length - 1} onClick={() => patch((x) => { const exercises = [...x.exercises]; [exercises[ei], exercises[ei + 1]] = [exercises[ei + 1]!, exercises[ei]!]; return { ...x, exercises }; })}>↓</button></div>
-                  <button className="btn sm" onClick={() => setInfoFor({ ei, id: ex.id })}>교체</button>
-                  <button className="btn sm ghost" style={{ color: 'var(--bad)' }} onClick={() => patch((x) => ({ ...x, exercises: x.exercises.filter((_, i) => i !== ei) }))}>빼기</button>
-                </div>
-              </div>
+                {data.profile && !isAvailable(ex, data.profile) && <div className="preview-exercise-warning">
+                  <b>이 장소에서 이용하기 어려운 운동이에요.</b>
+                  {alternativesFor(ex.id, data.profile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
+                  {!alternativesFor(ex.id, data.profile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
+                </div>}
+                {e.plan.caution && <p className="preview-exercise-warning">불편한 부위에 주의하며 가볍게 진행해요.</p>}
+                {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <p className="preview-exercise-warning">선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</p>}
+                {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
+              </article>
             );
           })}
           <button className="btn block" onClick={() => setPicker(true)}>＋ 종목 추가</button>
         </div>
+        <p className="preview-source">시범 이미지: <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a></p>
         <div className="bottom-cta">
           <button className="btn primary block" disabled={s.exercises.length === 0}
             onClick={() => { unlockAudio(); patch((x) => ({ ...x, begun: true, startedAt: Date.now(), focusIndex: 0 })); }}>
