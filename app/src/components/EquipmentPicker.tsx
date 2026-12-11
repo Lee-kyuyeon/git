@@ -46,7 +46,7 @@ export function EquipmentPicker({ value, onChange, profile }: {
               return (
                 <button key={q} className={`equip-card ${on ? 'on' : ''}`} aria-pressed={on} disabled={locked(q)} onClick={() => toggle(q)}>
                   {on && <span className="equip-check">✓</span>}
-                  <EquipmentIcon id={q} size={52} />
+                  <EquipmentIcon id={q} size={76} />
                   <b className="small">{EQUIPMENT_INFO[q].name}</b>
                   <span className="tiny muted">{EQUIPMENT_INFO[q].desc}</span>
                 </button>

@@ -146,12 +146,83 @@ const ICONS: Partial<Record<Exclude<Equipment, 'bodyweight'>, JSX.Element>> = {
     <path d="M16 47v9M10 56h12M41 40v16M36 56h12" />
     <rect x="50" y="22" width="8" height="18" rx="1" fill={W} />
   </g>),
+  uprightBike: (<g {...s} fill="none">
+    <path d="M6 56h52M15 55l15-19 10 19M30 36l-5-17M21 18h10M30 36l14-17M40 14l4 5 8-3" />
+    <circle cx="30" cy="40" r="10" fill={MET} /><circle cx="30" cy="40" r="2" fill={W} /><path d="M30 40l7 5h5" /><rect x="19" y="15" width="14" height="4" rx="2" fill={PAD} />
+  </g>),
+  stationaryBike: (<g {...s} fill="none">
+    <path d="M6 56h52M15 55l15-19 10 19M30 36l-5-17M21 18h10M30 36l14-17M40 14l4 5 8-3" />
+    <circle cx="30" cy="40" r="10" fill={MET} /><circle cx="30" cy="40" r="2" fill={W} /><path d="M30 40l7 5h5" /><rect x="19" y="15" width="14" height="4" rx="2" fill={PAD} />
+  </g>),
+  recumbentBike: (<g {...s} fill="none">
+    <path d="M5 56h54M11 55l5-19h25l9 19M18 35l-4-18M14 17h5M18 42h13M34 42l7-3" />
+    <rect x="11" y="15" width="6" height="21" rx="3" fill={PAD} transform="rotate(-13 14 25)" /><rect x="17" y="34" width="16" height="5" rx="2" fill={PAD} />
+    <circle cx="45" cy="43" r="10" fill={MET} /><circle cx="45" cy="43" r="2" fill={W} /><path d="M45 43l-6 5h-4" />
+  </g>),
+  treadmill: (<g {...s} fill="none">
+    <path d="M8 51h44a4 4 0 0 0 0-8H14a6 6 0 0 0-6 8ZM44 43l7-28M39 15h17M49 15V9h9" />
+    <path d="M15 47h34" stroke={PAD} strokeWidth={3} /><circle cx="14" cy="47" r="1" fill={W} /><circle cx="51" cy="47" r="1" fill={W} />
+  </g>),
+  elliptical: (<g {...s} fill="none">
+    <path d="M6 56h52M14 53l13-16 14 13M25 38l-5-22M39 49l7-34M19 16l-3-7M46 15l3-7" />
+    <ellipse cx="25" cy="47" rx="11" ry="7" fill={MET} /><circle cx="25" cy="47" r="2" fill={W} />
+    <path d="M25 47l21-8M27 37l-10 2M45 39h10" /><path d="M13 39h13M42 39h13" stroke={PAD} strokeWidth={4} />
+  </g>),
+  preacherCurlMachine: (<g {...s} fill="none">
+    <path d="M9 56h47M17 55V31M42 55V31M40 29l9 12M49 41h6" />
+    <path d="M19 19l20 8-3 9-20-8z" fill={PAD} /><rect x="8" y="36" width="12" height="5" rx="2" fill={PAD} />
+    <circle cx="48" cy="41" r="4" fill={W} /><rect x="52" y="23" width="7" height="14" rx="1" fill={W} />
+  </g>),
+  seatedBackExtension: (<g {...s} fill="none">
+    <path d="M7 56h50M20 56V39M39 56V27M28 41l10-16M43 23l8-5" />
+    <rect x="10" y="35" width="21" height="6" rx="3" fill={PAD} /><rect x="36" y="15" width="8" height="22" rx="4" fill={PAD} />
+    <rect x="51" y="29" width="7" height="17" rx="1" fill={W} />
+  </g>),
+  torsoRotationMachine: (<g {...s} fill="none">
+    <path d="M8 57h48M32 48v9M15 20V9h34v11M19 19l7 6M45 19l-7 6" />
+    <rect x="20" y="39" width="24" height="7" rx="3" fill={PAD} /><rect x="28" y="18" width="8" height="21" rx="3" fill={PAD} />
+    <path d="M17 32c-3 5-1 10 3 12M47 32c3 5 1 10-3 12" stroke={W} /><path d="M13 39l4 5 3-5M51 39l-4 5-3-5" stroke={W} />
+  </g>),
+  inclineChestMachine: (<g {...s} fill="none">
+    <path d="M7 56h50M19 55V43M15 38l11-24M28 25l15-13M43 12l4 5M42 13l7-1" />
+    <rect x="9" y="39" width="21" height="6" rx="3" fill={PAD} /><rect x="17" y="13" width="7" height="28" rx="3" fill={PAD} transform="rotate(22 20 27)" />
+    <rect x="50" y="33" width="7" height="17" rx="1" fill={W} />
+  </g>),
+  lateralRaiseMachine: (<g {...s} fill="none">
+    <path d="M7 56h50M32 48v8M17 19l-9 15M47 19l9 15M18 18h28" />
+    <rect x="22" y="41" width="20" height="6" rx="3" fill={PAD} /><rect x="28" y="14" width="8" height="27" rx="3" fill={PAD} />
+    <rect x="4" y="30" width="9" height="9" rx="3" fill={PAD} /><rect x="51" y="30" width="9" height="9" rx="3" fill={PAD} />
+  </g>),
+  seatedRowMachine: (<g {...s} fill="none">
+    <path d="M6 57h52M16 56V44M40 56V39M27 32h20M27 27v10M47 32l5-10" />
+    <rect x="7" y="39" width="20" height="6" rx="3" fill={PAD} /><rect x="35" y="17" width="8" height="24" rx="3" fill={PAD} />
+    <rect x="52" y="27" width="7" height="16" rx="1" fill={W} />
+  </g>),
+  crunchMachine: (<g {...s} fill="none">
+    <path d="M7 56h50M18 55V43M38 55V36M39 17c9 0 12 5 12 12M44 27h12" />
+    <rect x="10" y="38" width="21" height="6" rx="3" fill={PAD} /><rect x="31" y="12" width="8" height="29" rx="3" fill={PAD} />
+    <rect x="47" y="27" width="10" height="6" rx="3" fill={PAD} /><rect x="51" y="37" width="7" height="13" rx="1" fill={W} />
+  </g>),
+  smithMachine: (<g {...s} fill="none">
+    <path d="M10 57V8h44v49M6 57h52M15 12v41M49 12v41M9 29h46" />
+    <rect x="12" y="22" width="5" height="14" rx="2" fill={W} /><rect x="47" y="22" width="5" height="14" rx="2" fill={W} /><path d="M18 40h6M40 40h6" stroke={PAD} strokeWidth={4} />
+  </g>),
+  crossoverCable: (<g {...s} fill="none">
+    <path d="M7 57V8h50v49M4 57h10M50 57h10M12 14l15 15M52 14L37 29M25 29l4 4M39 29l-4 4" />
+    <rect x="6" y="34" width="7" height="17" rx="1" fill={W} /><rect x="51" y="34" width="7" height="17" rx="1" fill={W} /><circle cx="10" cy="12" r="3" fill={PAD} /><circle cx="54" cy="12" r="3" fill={PAD} />
+  </g>),
+  flatBench: (<g {...s} fill="none"><rect x="6" y="27" width="52" height="8" rx="4" fill={PAD} /><path d="M15 35v20M48 35v20M8 55h14M41 55h14" /></g>),
+  inclineBench: (<g {...s} fill="none"><rect x="9" y="35" width="21" height="7" rx="3" fill={PAD} /><path d="M28 36L42 10l7 4-14 27z" fill={PAD} /><path d="M16 42v13M35 40l7 15M9 55h14M36 55h13" /></g>),
+  backExtensionBench: (<g {...s} fill="none"><path d="M6 56h52M15 55l18-30M33 25l10 30M31 27l12-8" /><rect x="27" y="18" width="17" height="8" rx="3" fill={PAD} transform="rotate(-25 35 22)" /><circle cx="13" cy="49" r="4" fill={PAD} /><circle cx="20" cy="51" r="4" fill={PAD} /></g>),
+  situpBench: (<g {...s} fill="none"><path d="M8 56h48M15 53l35-28M15 53V40M47 28V13M42 14h12" /><path d="M13 44l31-24 5 6-31 24z" fill={PAD} /><circle cx="46" cy="13" r="4" fill={PAD} /><circle cx="54" cy="13" r="4" fill={PAD} /></g>),
+  weightPlate: (<g {...s}><circle cx="32" cy="32" r="24" fill={MET} /><circle cx="32" cy="32" r="17" fill={W} /><circle cx="32" cy="32" r="5" fill={MET} /></g>),
 };
 
 export function EquipmentIcon({ id, size = 48 }: { id: Exclude<Equipment, 'bodyweight'>; size?: number }) {
+  if (!ICONS[id]) return <span className="equip-illustration-pending" aria-label="기구 그림 준비 중">그림<br />준비 중</span>;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={{ display: 'block' }}>
-      {ICONS[id] ?? <g {...s}><rect x="14" y="8" width="36" height="48" rx="6" fill={MET} /><path d="M22 22h20M22 32h20M22 42h20" /></g>}
+      {ICONS[id]}
     </svg>
   );
 }
