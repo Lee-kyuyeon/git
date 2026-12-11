@@ -880,3 +880,7 @@ input, textarea { border-width:1px; }
 .workout-preview .bottom-cta { background:linear-gradient(transparent,#fbf6f7 30%); }.workout-preview .bottom-cta .btn.primary { border-color:transparent; background:#b66483; color:#fff; }
 .workout-preview button:focus-visible, .preview-readiness summary:focus-visible, .preview-exercise-menu summary:focus-visible { outline:3px solid #d796b0; outline-offset:2px; }
 @media (max-width:350px) { .preview-thumbnail { width:48px; height:48px; }.preview-exercise-top { gap:8px; }.preview-list-heading > span { font-size:10px; } }
+.storage-error { position:fixed; z-index:10000; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:540px; margin:auto; padding:14px; border:1px solid #ac4c5d; border-radius:14px; background:#fff5f6; color:#702937; box-shadow:0 4px 20px #0003; font-size:13px; }
+.storage-error p { margin:0 0 8px; }
+.storage-error div { display:flex; flex-wrap:wrap; gap:8px; }
+.storage-error button { min-height:40px; padding:8px; border-radius:8px; background:#f6dde1; color:#702937; font-weight:700; }

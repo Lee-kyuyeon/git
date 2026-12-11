@@ -28,3 +28,11 @@ test('undoing an earlier set preserves the current rest timer', () => {
   assert.equal(next.restEndsAt, 100);
   assert.deepEqual(next.lastDone, { ei: 0, si: 1 });
 });
+
+test('splitting an exercise keeps last completed set and current focus aligned', async () => {
+  const { pointersAfterExerciseSplit } = await import('../src/data/workoutSet.ts');
+  const session = { focusIndex: 1, lastDone: { ei: 1, si: 0 }, exercises: [{ sets: [{ done: true }, { done: false }] }, { sets: [{ done: true }] }] } as Parameters<typeof pointersAfterExerciseSplit>[0];
+  assert.deepEqual(pointersAfterExerciseSplit(session, 0), { focusIndex: 2, lastDone: { ei: 2, si: 0 } });
+  const same = { ...session, focusIndex: 0, lastDone: { ei: 0, si: 1 }, exercises: [{ sets: [{ done: false }, { done: true }] }] } as Parameters<typeof pointersAfterExerciseSplit>[0];
+  assert.deepEqual(pointersAfterExerciseSplit(same, 0), { focusIndex: 1, lastDone: { ei: 0, si: 0 } });
+});

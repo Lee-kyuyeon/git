@@ -12,3 +12,17 @@ export function undoRecordedSet(session: Session, exerciseIndex: number, setInde
     ...(undoLast ? { restEndsAt: undefined, restTotal: undefined, lastDone: undefined } : {}),
   };
 }
+
+/** Keep pointers aimed at the same recorded sets when a swap inserts an exercise. */
+export function pointersAfterExerciseSplit(session: Session, index: number): Pick<Session, 'focusIndex' | 'lastDone'> {
+  const exercise = session.exercises[index];
+  if (!exercise?.sets.some((set) => set.done)) return { focusIndex: session.focusIndex, lastDone: session.lastDone };
+  let lastDone = session.lastDone;
+  if (lastDone && lastDone.ei > index) lastDone = { ...lastDone, ei: lastDone.ei + 1 };
+  else if (lastDone && lastDone.ei === index) {
+    const original = lastDone.si;
+    lastDone = exercise.sets[original]?.done ? { ...lastDone, si: exercise.sets.slice(0, original).filter((set) => set.done).length } : undefined;
+  }
+  const focus = session.focusIndex ?? Math.max(0, session.exercises.findIndex((item) => item.sets.some((set) => !set.done)));
+  return { focusIndex: focus >= index ? focus + 1 : session.focusIndex, lastDone };
+}

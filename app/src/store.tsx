@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { delMany, get, keys, set } from 'idb-keyval';
+import { delMany, get, keys, set, update as updateKey } from 'idb-keyval';
+import { mergeChanges, SaveConflict } from './data/mergeChanges.ts';
 import { MACHINES, type Equipment, type Joint, type PlannedExercise, type Profile, type Program } from '@core';
 
 export interface LoggedSet {
@@ -106,6 +107,10 @@ export const EMPTY: AppData = { version: 1, sessions: [], notes: {}, settings: {
 
 const KEY = 'liftlog-data';
 const JOURNAL_KEY = 'liftlog-pending-write';
+const JOURNAL_PREFIX = 'liftlog-op:';
+const SIGNAL_KEY = 'liftlog-sync-signal';
+const TAB_KEY = 'liftlog-tab-id';
+type SaveOp = { key: string; sequence: number; base: AppData; next: AppData };
 
 interface Store {
   data: AppData;
@@ -119,53 +124,101 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(EMPTY);
   const [loaded, setLoaded] = useState(false);
-  const writeQueue = useRef<Promise<void>>(Promise.resolve());
-
+  const [saveError, setSaveError] = useState('');
+  const [legacyConflict, setLegacyConflict] = useState(false);
+  const state = useRef<AppData>(EMPTY);
+  const pending = useRef<SaveOp[]>([]);
+  const running = useRef(false);
+  const version = useRef(0);
+  const channel = useRef<BroadcastChannel>();
+  const owner = useRef<string>('');
+  const sequence = useRef(0);
+  if (!owner.current) { try { owner.current = sessionStorage.getItem(TAB_KEY) || uid(); sessionStorage.setItem(TAB_KEY, owner.current); } catch { owner.current = uid(); } }
+  const shown = (next: AppData) => { state.current = next; setData(next); };
+  const normalize = (value?: AppData) => migrate({ ...EMPTY, ...value, settings: { ...EMPTY.settings, ...value?.settings } });
+  const sync = useCallback(async () => {
+    const at = version.current;
+    try { const saved = await get<AppData>(KEY); if (!pending.current.length && version.current === at) { if (saved) shown(normalize(saved)); setSaveError(''); } }
+    catch { setSaveError('저장된 기록을 읽지 못했어요. 아래에서 다시 시도해 주세요.'); }
+  }, []);
+  const notify = () => {
+    try { channel.current?.postMessage('changed'); } catch {}
+    try { localStorage.setItem(SIGNAL_KEY, `${Date.now()}:${Math.random()}`); } catch {}
+  };
+  const process = useCallback(async () => {
+    if (running.current || !pending.current.length) return;
+    running.current = true;
+    while (pending.current.length) {
+      const op = pending.current[0]!;
+      try {
+        await updateKey(KEY, (stored: AppData | undefined) => mergeChanges(op.base, op.next, normalize(stored)) as AppData);
+        pending.current.shift();
+        try { localStorage.removeItem(op.key); } catch {}
+        setSaveError('');
+        notify();
+      } catch (error) {
+        setSaveError(error instanceof SaveConflict ? '다른 화면에서도 같은 기록을 수정했어요. 변경사항을 복사한 뒤 저장된 기록을 다시 불러오거나 저장을 다시 시도해 주세요.' : '기록을 저장하지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.');
+        break;
+      }
+    }
+    running.current = false;
+    if (!pending.current.length) await sync();
+  }, [sync]);
   useEffect(() => {
-    get<AppData>(KEY)
-      .catch(() => undefined)
-      .then((d) => {
-        // A synchronous journal survives a reload while the asynchronous IndexedDB write is pending.
-        let journal: AppData | undefined;
-        try { const raw = localStorage.getItem(JOURNAL_KEY); if (raw) journal = JSON.parse(raw) as AppData; } catch { /* IndexedDB remains available */ }
-        const restored = journal ?? d;
-        if (restored) {
-          setData(migrate({ ...EMPTY, ...restored, settings: { ...EMPTY.settings, ...restored.settings } }));
-          if (journal) { const raw = JSON.stringify(journal); const recovery = journal; writeQueue.current = writeQueue.current.catch(() => {}).then(() => set(KEY, recovery)).then(() => { try { if (localStorage.getItem(JOURNAL_KEY) === raw) localStorage.removeItem(JOURNAL_KEY); } catch {} }).catch(() => {}); }
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
-    // 없앤 '내 자세 영상' 기능이 남긴 영상 정리 (videos:<종목> 키)
+    let alive = true;
+    const receive = () => { void sync(); };
+    try { channel.current = new BroadcastChannel('owun-data'); channel.current.onmessage = receive; } catch {}
+    const storage = (event: StorageEvent) => { if (event.key === SIGNAL_KEY) receive(); };
+    window.addEventListener('storage', storage);
+    (async () => {
+      try {
+        let saved = await get<AppData>(KEY);
+        // Restore the journal from versions before atomic operation records were introduced.
+        try { const legacy = localStorage.getItem(JOURNAL_KEY); if (legacy) { const oldPending = JSON.parse(legacy) as AppData; if (saved && JSON.stringify(saved) !== JSON.stringify(oldPending)) setLegacyConflict(true); else { saved = oldPending; await set(KEY, saved); localStorage.removeItem(JOURNAL_KEY); } } } catch { setSaveError('이전 저장 대기 기록을 복구하지 못했어요.'); }
+        if (!alive) return;
+        const base = normalize(saved);
+        shown(base);
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key?.startsWith(`${JOURNAL_PREFIX}${owner.current}:`)) continue;
+            const raw = localStorage.getItem(key);
+            if (raw) { const op = JSON.parse(raw) as SaveOp; if (op.key === key && op.base && op.next) pending.current.push(op); }
+          }
+          // Replaying operations in their original order preserves same-tab edits.
+          pending.current.sort((a, b) => a.sequence - b.sequence);
+          sequence.current = Math.max(sequence.current, ...pending.current.map((op) => op.sequence));
+          for (const op of pending.current) shown(mergeChanges(op.base, op.next, state.current) as AppData);
+        } catch { if (pending.current.length) shown(pending.current[pending.current.length - 1]!.next); setSaveError('저장 대기 기록이 다른 화면의 변경과 충돌해요. 내용을 복사한 뒤 저장된 기록을 확인해 주세요.'); }
+        setLoaded(true);
+        void process();
+      } catch { if (alive) setSaveError('기록을 읽지 못했어요. 저장 공간을 확인하고 다시 시도해 주세요.'); }
+    })();
     keys().then((ks) => delMany(ks.filter((k) => typeof k === 'string' && k.startsWith('videos:')))).catch(() => {});
-    // 저장 공간 자동 삭제 방지 요청 (지원 브라우저만)
     navigator.storage?.persist?.().catch(() => {});
-  }, []);
-
-  const persist = useCallback((d: AppData) => {
-    let raw: string | undefined;
-    try { raw = JSON.stringify(d); localStorage.setItem(JOURNAL_KEY, raw); } catch { /* IndexedDB remains the primary store */ }
-    const snapshot = raw;
-    writeQueue.current = writeQueue.current.catch(() => {}).then(() => set(KEY, d)).then(() => {
-      try { if (snapshot && localStorage.getItem(JOURNAL_KEY) === snapshot) localStorage.removeItem(JOURNAL_KEY); } catch {}
-    }).catch(() => {});
-  }, []);
-
+    return () => { alive = false; window.removeEventListener('storage', storage); channel.current?.close(); channel.current = undefined; };
+  }, [process, sync]);
   const update = useCallback((fn: (d: AppData) => AppData) => {
-    setData((prev) => {
-      const next = fn(prev);
-      persist(next);
-      return next;
-    });
-  }, [persist]);
-
-  const replaceAll = useCallback((d: AppData) => {
-    const normalized = migrate(d);
-    setData(normalized);
-    persist(normalized);
-  }, [persist]);
-
-  return <Ctx.Provider value={{ data, loaded, update, replaceAll }}>{children}</Ctx.Provider>;
+    const base = state.current;
+    const next = fn(base);
+    if (next === base) return;
+    const op: SaveOp = { key: `${JOURNAL_PREFIX}${owner.current}:${Date.now().toString(36)}:${uid()}`, sequence: ++sequence.current, base, next };
+    try { localStorage.setItem(op.key, JSON.stringify(op)); } catch { setSaveError('임시 복구 기록을 만들지 못했어요. 저장이 끝날 때까지 화면을 닫지 마세요.'); }
+    pending.current.push(op); version.current++;
+    shown(next);
+    void process();
+  }, [process]);
+  const replaceAll = useCallback((d: AppData) => update(() => migrate(d)), [update]);
+  const discard = async () => {
+    if (!confirm('저장되지 않은 이 화면의 변경사항을 버리고 저장된 기록을 불러올까요?')) return;
+    for (const op of pending.current) { try { localStorage.removeItem(op.key); } catch {} }
+    pending.current = []; version.current++; setSaveError(''); await sync();
+  };
+  return <Ctx.Provider value={{ data, loaded, update, replaceAll }}>
+    {children}
+    {legacyConflict && !saveError && <div className="storage-error" role="alert"><p>이전 버전의 저장 대기 기록이 현재 기록과 달라 자동으로 덮어쓰지 않았어요. 대기 기록을 복사해 보관할 수 있어요.</p><div><button onClick={() => { const old = localStorage.getItem(JOURNAL_KEY); if (!old || !navigator.clipboard) { setSaveError('이전 기록을 복사할 수 없어요.'); return; } void navigator.clipboard.writeText(old).catch(() => setSaveError('이전 기록을 복사할 수 없어요.')); }}>이전 기록 복사</button><button onClick={() => setLegacyConflict(false)}>닫기</button></div></div>}
+    {saveError && <div className="storage-error" role="alert"><p>{saveError}</p><div><button onClick={() => { if (!loaded) window.location.reload(); else if (pending.current.length) void process(); else void sync(); }}>다시 시도</button>{pending.current.length > 0 && <><button onClick={() => { if (!navigator.clipboard) { setSaveError('복사 기능을 사용할 수 없어요. 이 화면을 닫지 말고 저장을 다시 시도해 주세요.'); return; } void navigator.clipboard.writeText(JSON.stringify(state.current, null, 2)).catch(() => setSaveError('복사하지 못했어요. 이 화면을 닫지 말고 다시 시도해 주세요.')); }}>변경사항 복사</button><button onClick={() => void discard()}>저장된 기록 불러오기</button></>}</div></div>}
+  </Ctx.Provider>;
 }
 
 /** 예전 기구 체계('machine' 하나)로 저장된 설정을 개별 기구로 변환 */

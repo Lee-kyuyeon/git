@@ -11,7 +11,7 @@ import { ExerciseThumbnail } from '../components/ExerciseThumbnail.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
 import { latestRecordedSets } from '../data/workoutHistory.ts';
-import { undoRecordedSet } from '../data/workoutSet.ts';
+import { pointersAfterExerciseSplit, undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
 import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo } from '../logic.ts';
@@ -40,6 +40,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [swapFor, setSwapFor] = useState<{ ei: number; id: string } | null>(null);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [noteText, setNoteText] = useState('');
+  const noteOriginal = useRef('');
+  const [noteError, setNoteError] = useState(false);
+  const openNote = (id: string) => { noteOriginal.current = data.notes[id] ?? ''; setNoteText(noteOriginal.current); setNoteError(false); setNoteFor(id); };
   const [infoFor, setInfoFor] = useState<{ ei: number; id: string } | null>(null);
   const [picker, setPicker] = useState(false);
   const [adjustedOnce, setAdjustedOnce] = useState(false);
@@ -158,7 +161,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const swapExercise = (ei: number, newId: string) => patch((x) => {
     if (!x.exercises[ei]?.sets.some((st) => !st.done && !st.isWarmup)) return x;
     return {
-    ...x, focusIndex: (x.focusIndex ?? Math.max(0, x.exercises.findIndex((exercise) => exercise.sets.some((set) => !set.done)))) === ei && x.exercises[ei]?.sets.some((st) => st.done) ? ei + 1 : x.focusIndex,
+    ...x, ...pointersAfterExerciseSplit(x, ei),
     exercises: x.exercises.flatMap((y, i) => {
       if (i !== ei) return [y];
       const doneSets = y.sets.filter((st) => st.done);
@@ -239,8 +242,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <label htmlFor="exercise-note"><b>운동 메모</b></label>
           <textarea id="exercise-note" rows={4} value={noteText} onChange={(ev) => setNoteText(ev.target.value)} placeholder="예: 팔꿈치 45도, 의자 높이 4번" />
           <p className="small muted">다음에 이 종목을 할 때 맨 위에 보여요.</p>
+          {noteError && <div role="alert"><p>다른 화면에서 이 메모를 수정했어요. 작성 중인 내용을 복사한 뒤 최신 메모를 불러와 확인하세요.</p><button className="btn sm" onClick={() => { const latest = data.notes[noteFor!] ?? ''; noteOriginal.current = latest; setNoteText(latest); setNoteError(false); }}>최신 메모 불러오기</button></div>}
           <button className="btn primary block" onClick={() => {
             const id = noteFor!;
+            if ((data.notes[id] ?? '') !== noteOriginal.current && (data.notes[id] ?? '') !== noteText.trim()) { setNoteError(true); return; }
             update((d) => ({ ...d, notes: { ...d.notes, [id]: noteText.trim() } }));
             setNoteFor(null);
           }}>저장</button>
@@ -492,7 +497,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <div className="workout-quick-actions" aria-label="운동 바로가기">
             <button onClick={openInfo}>운동 안내</button>
             <button disabled={!e.sets.some((set) => !set.done && !set.isWarmup)} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setSwapFor({ ei: fi, id: ex.id }); }}>운동 대체</button>
-            <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); }}>기록 · 메모</button>
+            <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); openNote(ex.id); }}>기록 · 메모</button>
           </div>
           <main className="workout-main">
             <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>취소</button></> : localCoach.status === 'ready' ? '로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리' : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
@@ -581,7 +586,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
               <div className="ex-foot">
                 <button className="btn sm grow" onClick={() => addSet(ei)}>＋ 세트</button>
                 <button className="btn sm grow" onClick={() => setInfoFor({ ei, id: e.exerciseId })}>교체</button>
-                <button className="btn sm grow" onClick={() => { setNoteFor(e.exerciseId); setNoteText(data.notes[e.exerciseId] ?? ''); }}>메모</button>
+                <button className="btn sm grow" onClick={() => { openNote(e.exerciseId); }}>메모</button>
               </div>
             </div>
           );

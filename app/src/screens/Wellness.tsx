@@ -1,5 +1,5 @@
 import { OwunMascot } from '../components/OwunMascot.tsx';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useStore } from '../store.tsx';
 import { useNow } from '../hooks.ts';
 type Page = 'diary' | 'report' | 'fast';
@@ -18,6 +18,8 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [sleep, setSleep] = useState('');
   const [note, setNote] = useState('');
+  const originalEntry = useRef('');
+  const [draftConflict, setDraftConflict] = useState(false);
   const [day, setDay] = useState(new Date().getDay());
   const [hours, setHours] = useState(() => data.fasting?.schedule?.[new Date().getDay()]?.toString() ?? '');
   const entry = (data.diary ?? []).find((e) => e.date === date);
@@ -28,8 +30,9 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   const meals = (data.meals ?? []).filter((m) => m.at >= since && m.at <= now);
   const sessions = data.sessions.filter((s) => s.endedAt && s.startedAt >= since && s.startedAt <= now);
   const diaryCount = (data.diary ?? []).filter((e) => e.date >= localDate(weekStart) && e.date <= localDate(startOfToday)).length;
-  const startEdit = () => { setMood(entry?.mood ?? ''); setSelected(entry?.tags ?? []); setSleep(entry?.sleepHours?.toString() ?? ''); setNote(entry?.note ?? ''); setEditing(true); };
+  const startEdit = () => { originalEntry.current = JSON.stringify(entry ?? null); setDraftConflict(false); setMood(entry?.mood ?? ''); setSelected(entry?.tags ?? []); setSleep(entry?.sleepHours?.toString() ?? ''); setNote(entry?.note ?? ''); setEditing(true); };
   const saveEntry = () => {
+    if (JSON.stringify(entry ?? null) !== originalEntry.current) { setDraftConflict(true); return; }
     const sleepHours = sleep.trim() ? Number(sleep) : undefined;
     if (sleepHours !== undefined && (!Number.isFinite(sleepHours) || sleepHours < 0 || sleepHours > 24)) return;
     update((d) => ({ ...d, diary: [...(d.diary ?? []).filter((e) => e.date !== date), { date, mood: mood || undefined, sleepHours, tags: selected, note: note.trim().slice(0, 1000) }] })); setEditing(false);
@@ -45,6 +48,7 @@ export function Wellness({ onBack }: { onBack: () => void }) {
         <div><b className="small">기분</b><div className="row wrap" style={{ marginTop: 6 }}>{moods.map((m) => <button aria-label={`기분 ${m}`} aria-pressed={mood === m} key={m} className={`chip ${mood === m ? 'on' : ''}`} onClick={() => setMood(mood === m ? '' : m)}>{m}</button>)}</div></div>
         <div><b className="small">스티커</b><div className="row wrap" style={{ marginTop: 6 }}>{tags.map((tag) => <button key={tag} className={`chip ${selected.includes(tag) ? 'on' : ''}`} aria-pressed={selected.includes(tag)} onClick={() => setSelected(selected.includes(tag) ? selected.filter((t) => t !== tag) : [...selected, tag])}>{tag}</button>)}</div></div>
         <label>수면 시간 (선택) <input type="number" min="0" max="24" step="0.5" value={sleep} onChange={(e) => setSleep(e.target.value)} /></label>
+        {draftConflict && <p role="alert">다른 화면에서 이 날짜의 일기를 수정했어요. 작성한 내용을 보관한 뒤 취소하고 다시 확인해 주세요.</p>}
         <label>메모 (선택) <textarea maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <div className="row"><button className="btn primary grow" disabled={!date || (sleep !== '' && (!Number.isFinite(Number(sleep)) || Number(sleep) < 0 || Number(sleep) > 24))} onClick={saveEntry}>저장</button><button className="btn" onClick={() => setEditing(false)}>취소</button></div>
       </>}

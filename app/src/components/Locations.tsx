@@ -13,11 +13,15 @@ export function Locations() {
   const { data, update } = useStore();
   const [editing, setEditing] = useState<WorkoutLocation | null>(null);
   const [original, setOriginal] = useState('');
+  const [wasExisting, setWasExisting] = useState(false);
+  const [draftConflict, setDraftConflict] = useState(false);
   const locations = data.locations ?? [];
   const current = locations.find((l) => l.id === data.activeLocationId);
   const locked = !!data.active;
   const startEdit = (location: WorkoutLocation) => {
     const draft = { ...location, equipment: [...location.equipment], equipmentStatus: location.equipmentStatus ? { ...location.equipmentStatus } : undefined };
+    setDraftConflict(false);
+    setWasExisting(locations.some((item) => item.id === location.id));
     setEditing(draft);
     setOriginal(JSON.stringify(draft));
   };
@@ -39,6 +43,7 @@ export function Locations() {
   });
   const commit = () => {
     if (!editing || !editing.name.trim()) return;
+    if (wasExisting && JSON.stringify(locations.find((location) => location.id === editing.id)) !== original) { setDraftConflict(true); return; }
     update((d) => {
       if (d.active) return d;
       const next = saveLocation(d, { ...editing, name: editing.name.trim() });
@@ -61,7 +66,7 @@ export function Locations() {
     <p className="location-footnote">공통 루틴은 유지하고, 이 장소에 맞는 대체 운동을 제안해요.</p>
     <Sheet open={!!editing} onClose={close} title={locations.some((l) => l.id === editing?.id) ? '장소와 기구 수정' : '운동 장소 추가'}>
       {editing && data.profile && <div className="location-editor stack">
-        <p className="small muted">아래 기구는 저장 전 선택이에요. 저장하면 이 장소에만 적용돼요.</p>
+        <p className="small muted">아래 기구는 저장 전 선택이에요. 저장하면 이 장소에만 적용돼요.</p>{draftConflict && <p role="alert">다른 화면에서 이 장소를 수정했어요. 선택 내용을 확인한 뒤 창을 닫고 다시 열어 주세요.</p>}
         <label className="location-name-label">장소 이름<input aria-label="장소 이름" maxLength={40} value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} placeholder="예: 집, 동네 헬스장" /></label>
         <EquipmentPicker value={editing.equipment} profile={{ ...data.profile, equipment: editing.equipment, equipmentStatus: undefined }} onChange={setEquipment} locationDraft />
         {locations.length > 1 && locations.some((l) => l.id === editing.id) && <button className="btn ghost" disabled={locked} onClick={() => {
