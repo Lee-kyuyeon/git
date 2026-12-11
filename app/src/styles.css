@@ -733,3 +733,17 @@ a.btn { text-decoration: none; color: inherit; }
 .exercise-sheet .light-detail .exercise-hero > .row .btn { min-height: 40px; border: 1px solid #cfe6e5; border-radius: 12px; background: #eaf8f7; color: #128f8c; box-shadow: none; }
 .stage-pace-settings svg, .coach-voice-button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .coach-voice-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+
+/* Frequently used workout actions stay beside the demonstration. */
+.workout-quick-actions { display: flex; gap: 8px; padding: 8px 18px 0; }
+.workout-quick-actions button { flex: 1; min-height: 44px; border: 1px solid #d9e9e7; border-radius: 14px; background: #f3f9f8; color: #286d69; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.workout-quick-actions button:active { background: #d9f2ee; }
+.local-coach-status { margin: 0 0 9px; color: #6d8183; font-size: 11px; line-height: 1.4; }
+.local-coach-status button { margin-left: 6px; color: #078f8c; text-decoration: underline; }
+.pace-quick { position: absolute; left: 16px; bottom: 7px; display: flex; gap: 7px; align-items: center; color: #286d69; font-size: 11px; }
+.pace-quick button { min-height: 32px; padding: 0 9px; border-radius: 8px; background: #e9f8f5; color: #167c77; font-weight: 700; }
+.pace-quick button:disabled { opacity: .4; }
+.workout-set-progress { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.workout-set-progress span { padding: 5px 9px; border-radius: 9px; background: #f1f4f4; color: #758886; font-size: 11px; font-weight: 700; }
+.workout-set-progress .current { background: #d9f7f1; color: #087c73; }
+.workout-set-progress .done { background: #e8f1ef; color: #568a80; }

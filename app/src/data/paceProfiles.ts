@@ -7,6 +7,14 @@ const selfPaced: Record<string, string> = {
   wall_sit: '월 싯은 반복 박자보다 자세 유지 시간에 맞춰 진행하세요.',
   farmer_carry: '걷는 운동은 반복 박자 대신 보폭과 자세를 유지하며 진행하세요.',
   band_monster_walk: '걸음 수와 자세에 집중해요. 반복 음성 박자는 제공하지 않아요.',
+  db_split_squat: '한쪽씩 진행하고 직접 반대쪽으로 바꿔 주세요. 박자는 제공하지 않아요.',
+  db_lunge: '좌우를 직접 확인하며 진행하세요. 박자는 제공하지 않아요.',
+  reverse_lunge: '좌우를 직접 확인하며 진행하세요. 박자는 제공하지 않아요.',
+  step_up: '좌우를 직접 확인하며 진행하세요. 박자는 제공하지 않아요.',
+  single_leg_rdl: '한쪽씩 진행하고 직접 반대쪽으로 바꿔 주세요. 박자는 제공하지 않아요.',
+  single_leg_bridge: '한쪽씩 진행하고 직접 반대쪽으로 바꿔 주세요. 박자는 제공하지 않아요.',
+  single_arm_pulldown: '한쪽씩 진행하고 직접 반대쪽으로 바꿔 주세요. 박자는 제공하지 않아요.',
+  single_arm_cable_row: '한쪽씩 진행하고 직접 반대쪽으로 바꿔 주세요. 박자는 제공하지 않아요.',
   kb_swing: '스윙은 자연스러운 고관절 움직임과 동작 통제가 중요해요. 고정 박자를 강요하지 않아요.',
 };
 
@@ -41,4 +49,12 @@ export function paceFor(exerciseId: string): PaceProfile {
   return profile
     ? { kind: 'reps', seconds: profile[0], cue: profile[1], specific: true }
     : { kind: 'reps', seconds: 4, cue: '편안하게 조절할 수 있는 속도로 움직여요. 이 종목의 별도 박자 안내는 확인 중이에요.', specific: false };
+}
+
+/** A conservative starting point, not a prediction of the user's actual movement. */
+export function initialPace(exerciseId: string, saved: unknown, recentRpe?: number): number {
+  if (typeof saved === 'number' && Number.isFinite(saved)) return Math.max(2, Math.min(8, Math.round(saved)));
+  const profile = paceFor(exerciseId);
+  const base = profile.kind === 'reps' ? profile.seconds : 4;
+  return Math.min(8, base + (typeof recentRpe === 'number' && recentRpe >= 9 && recentRpe <= 10 ? 1 : 0));
 }

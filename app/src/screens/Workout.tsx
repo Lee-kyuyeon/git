@@ -8,6 +8,7 @@ import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
 import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
+import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
 import { undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
@@ -34,6 +35,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const exIds = s.exercises.map((e) => e.exerciseId).join(',');
   const prevByEx = useMemo(() => new Map(exIds.split(',').map((id) => [id, lastTwo(done, id)[0]])), [done, exIds]);
   const [rpeFor, setRpeFor] = useState<{ ei: number; si: number } | null>(null);
+  const [swapFor, setSwapFor] = useState<{ ei: number; id: string } | null>(null);
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [noteText, setNoteText] = useState('');
   const [infoFor, setInfoFor] = useState<{ ei: number; id: string } | null>(null);
@@ -45,6 +47,11 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [howOpen, setHowOpen] = useState<Set<number>>(() => new Set());
   const [pop, setPop] = useState<{ k: number; text: string } | null>(null);
   const view = data.settings.workoutView ?? 'focus';
+  const activeIndex = Math.min(Math.max(0, s.focusIndex ?? Math.max(0, s.exercises.findIndex((e) => e.sets.some((set) => !set.done)))), Math.max(0, s.exercises.length - 1));
+  const activeExercise = s.exercises[activeIndex];
+  const recentRpe = [...(activeExercise?.sets ?? [])].reverse().find((set) => set.done && !set.isWarmup && set.rpe != null)?.rpe
+    ?? [...(prevByEx.get(activeExercise?.exerciseId ?? '') ?? [])].reverse().find((set) => set.rpe != null)?.rpe;
+  const localCoach = useLocalWorkoutCoach(s.begun !== false && view === 'focus' && !data.settings.localWorkoutCoachDisabled, activeExercise?.exerciseId ?? '', recentRpe);
   const xpNow = sessionXp(s).total;
   const alerted = useRef<number | undefined>(undefined);
   useWakeLock(s.begun !== false);
@@ -215,9 +222,18 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <p className="small muted">기록한 난이도로 다음 무게를 정해요.</p>
         </div>
       </Sheet>
-      <Sheet open={!!noteFor} onClose={() => setNoteFor(null)} title="종목 메모">
+      <Sheet open={!!swapFor} onClose={() => setSwapFor(null)} title="운동 대체">
         <div className="stack">
-          <textarea rows={4} value={noteText} onChange={(ev) => setNoteText(ev.target.value)} placeholder="예: 팔꿈치 45도, 의자 높이 4번" />
+          <p className="small muted">보유 기구와 운동 부위를 고려한 대체 운동이에요. 완료한 세트는 원래 종목에 남아요.</p>
+          {swapFor && data.profile && alternativesFor(swapFor.id, data.profile).filter((alt) => !alt.catalogOnly && isAvailable(alt, data.profile!) && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 8).map((alt) => <button key={alt.id} className="workout-menu-row" onClick={() => { swapExercise(swapFor.ei, alt.id); setSwapFor(null); }}>{alt.nameKo}<span>바꾸기 ›</span></button>)}
+          {swapFor && (!data.profile || !alternativesFor(swapFor.id, data.profile).some((alt) => !alt.catalogOnly && isAvailable(alt, data.profile!) && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint)))) && <p>현재 선택한 기구로 할 수 있는 대체 운동이 없어요.</p>}
+        </div>
+      </Sheet>
+      <Sheet open={!!noteFor} onClose={() => setNoteFor(null)} title="기록 · 메모">
+        <div className="stack">
+          <div><b>최근 운동 기록</b>{noteFor && lastTwo(done, noteFor)[0].length > 0 ? <p className="small muted">{lastTwo(done, noteFor)[0].map((set) => `${set.weightKg ? `${fmtKg(set.weightKg)}kg` : '맨몸 또는 무게 미입력'} × ${set.reps}회`).join(' · ')}</p> : <p className="small muted">아직 기록이 없어요.</p>}</div>
+          <label htmlFor="exercise-note"><b>운동 메모</b></label>
+          <textarea id="exercise-note" rows={4} value={noteText} onChange={(ev) => setNoteText(ev.target.value)} placeholder="예: 팔꿈치 45도, 의자 높이 4번" />
           <p className="small muted">다음에 이 종목을 할 때 맨 위에 보여요.</p>
           <button className="btn primary block" onClick={() => {
             const id = noteFor!;
@@ -452,10 +468,15 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         {e && ex ? <>
           <div className="workout-stage">
             <ExerciseCoach key={ex.id} id={ex.id} stage />
-            <button className="stage-tool stage-info" aria-label={`${ex.nameKo} 자세히`} onClick={openInfo}>i</button>
-            {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} />}
+            {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} coachingCue={localCoach.cue} recentRpe={recentRpe} />}
+          </div>
+          <div className="workout-quick-actions" aria-label="운동 바로가기">
+            <button onClick={openInfo}>운동 안내</button>
+            <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setSwapFor({ ei: fi, id: ex.id }); }}>운동 대체</button>
+            <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); }}>기록 · 메모</button>
           </div>
           <main className="workout-main">
+            <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>취소</button></> : localCoach.status === 'ready' ? '로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리' : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
             <div className="workout-name-row"><div><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>조정</button></div>
             <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '추천 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
             <div className="workout-rings" aria-label="현재 세트 목표">
@@ -463,6 +484,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
               <div className="workout-ring-item"><div className={`workout-ring ${resting ? 'active' : ''}`} role={resting ? 'timer' : undefined}><strong>{mmss(resting ? restLeft : cur?.isWarmup ? 60 : e.plan.restSec)}</strong></div><span>{resting ? '남은 휴식' : '세트 후 휴식'}</span></div>
               <div className="workout-ring-item"><div className="workout-ring"><strong>{cur ? (cur.isWarmup ? 'W' : workIndex(ci)) : workCount}<small> / {workCount}</small></strong></div><span>현재 세트</span></div>
             </div>
+            <div className="workout-set-progress" aria-label="세트 진행 상황">{e.sets.map((set, si) => <span key={si} className={set.done ? 'done' : si === ci ? 'current' : ''}>{set.isWarmup ? '준비' : `${workIndex(si)}세트`} {set.done ? '✓' : si === ci ? '진행' : '예정'}</span>)}</div>
             {e.plan.caution && <p className="workout-caution">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요.</p>}
             {e.reason && !resting && <p className="workout-reason">{e.reason}</p>}
             {resting && <div className="workout-rest-controls">
@@ -485,9 +507,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
               <button className="workout-menu-row" disabled={!cur || !ex} onClick={() => setFocusPanel('adjust')}>무게·횟수 조정 <span>›</span></button>
               <button className="workout-menu-row" disabled={!e} onClick={() => setFocusPanel('sets')}>세트 목록 <span>›</span></button>
               <button className="workout-menu-row" disabled={!e} onClick={() => { if (e) addSet(fi); setFocusPanel(null); }}>세트 추가 <span>＋</span></button>
-              <button className="workout-menu-row" disabled={!ex} onClick={() => { setFocusPanel(null); openInfo(); }}>자세 안내 · 종목 교체 <span>›</span></button>
               <button className="workout-menu-row" onClick={() => { setFocusPanel(null); setPicker(true); }}>운동 추가 <span>＋</span></button>
-              <button className="workout-menu-row" disabled={!ex} onClick={() => { if (ex) { setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); } setFocusPanel(null); }}>운동 메모 <span>›</span></button>
               <button className="workout-menu-row" onClick={() => { setFocusPanel(null); update((d) => ({ ...d, settings: { ...d.settings, workoutView: 'list' } })); }}>전체 목록 보기 <span>›</span></button>
               <button className="workout-menu-row danger" disabled={!e} onClick={() => { setFocusPanel(null); markDiscomfort(fi); }}>불편하거나 아파요 <span>›</span></button>
               <button className="workout-menu-row" onClick={() => { setFocusPanel(null); setConfirmEnd(true); }}>운동 마치기 <span>›</span></button>

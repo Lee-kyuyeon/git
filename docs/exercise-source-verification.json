@@ -1,0 +1,1629 @@
+{
+  "reviewDate": "2026-12-11",
+  "method": "NHS strength exercise page read in full; ACE requests returned HTTP 403. No inference of verification from name or unavailable source.",
+  "records": [
+    {
+      "id": "bb_bench_press",
+      "nameKo": "바벨 벤치프레스",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_bench_press",
+      "nameKo": "덤벨 벤치프레스",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "incline_db_press",
+      "nameKo": "인클라인 덤벨 프레스",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_chest_press",
+      "nameKo": "머신 체스트프레스",
+      "equipment": [
+        "chestPressMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "push_up",
+      "nameKo": "푸시업",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_fly",
+      "nameKo": "케이블 플라이",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_fly",
+      "nameKo": "덤벨 플라이",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_chest_press",
+      "nameKo": "밴드 체스트프레스",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "pull_up",
+      "nameKo": "풀업",
+      "equipment": [
+        "pullupBar"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "lat_pulldown",
+      "nameKo": "랫 풀다운",
+      "equipment": [
+        "latPulldown"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_lat_pulldown",
+      "nameKo": "밴드 랫 풀다운",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_pullover",
+      "nameKo": "덤벨 풀오버",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "straight_arm_pulldown",
+      "nameKo": "스트레이트 암 풀다운",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bb_row",
+      "nameKo": "바벨 로우",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_row",
+      "nameKo": "원암 덤벨 로우",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "seated_cable_row",
+      "nameKo": "시티드 케이블 로우",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_row",
+      "nameKo": "밴드 로우",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "inverted_row",
+      "nameKo": "인버티드 로우",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_shrug",
+      "nameKo": "덤벨 슈러그",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "ohp",
+      "nameKo": "오버헤드 프레스",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_shoulder_press",
+      "nameKo": "덤벨 숄더프레스",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_shoulder_press",
+      "nameKo": "머신 숄더프레스",
+      "equipment": [
+        "shoulderPressMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "pike_push_up",
+      "nameKo": "파이크 푸시업",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_lateral_raise",
+      "nameKo": "덤벨 사이드 레터럴 레이즈",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_lateral_raise",
+      "nameKo": "케이블 레터럴 레이즈",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_lateral_raise",
+      "nameKo": "밴드 레터럴 레이즈",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "face_pull",
+      "nameKo": "페이스 풀",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "rear_delt_fly",
+      "nameKo": "벤트오버 리어 델트 플라이",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "reverse_pec_deck",
+      "nameKo": "리버스 펙덱",
+      "equipment": [
+        "pecDeck"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_pull_apart",
+      "nameKo": "밴드 풀 어파트",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_curl",
+      "nameKo": "덤벨 컬",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "partial",
+      "source": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+      "scope": "Standing biceps curl: arms beside body, curl towards shoulder, lower slowly.",
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "incline_db_curl",
+      "nameKo": "인클라인 덤벨 컬",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hammer_curl",
+      "nameKo": "해머 컬",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_curl",
+      "nameKo": "케이블 컬",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_curl",
+      "nameKo": "밴드 컬",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "triceps_pushdown",
+      "nameKo": "트라이셉스 푸시다운",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "overhead_cable_ext",
+      "nameKo": "오버헤드 케이블 익스텐션",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_overhead_ext",
+      "nameKo": "덤벨 오버헤드 익스텐션",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "close_grip_push_up",
+      "nameKo": "내로우 푸시업",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bench_dip",
+      "nameKo": "벤치 딥스",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_pushdown",
+      "nameKo": "밴드 푸시다운",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bb_squat",
+      "nameKo": "바벨 백스쿼트",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "goblet_squat",
+      "nameKo": "고블릿 스쿼트",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "leg_press",
+      "nameKo": "레그 프레스",
+      "equipment": [
+        "legPress"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_split_squat",
+      "nameKo": "불가리안 스플릿 스쿼트",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_lunge",
+      "nameKo": "덤벨 런지",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bw_squat",
+      "nameKo": "맨몸 스쿼트",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "box_squat",
+      "nameKo": "박스 스쿼트 (얕은 깊이)",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "wall_sit",
+      "nameKo": "월 싯",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "leg_extension",
+      "nameKo": "레그 익스텐션",
+      "equipment": [
+        "legExtension"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "rdl",
+      "nameKo": "루마니안 데드리프트",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_rdl",
+      "nameKo": "덤벨 루마니안 데드리프트",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "single_leg_rdl",
+      "nameKo": "싱글 레그 루마니안 데드리프트",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "seated_leg_curl",
+      "nameKo": "시티드 레그 컬",
+      "equipment": [
+        "legCurl"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "leg_curl",
+      "nameKo": "라잉 레그 컬",
+      "equipment": [
+        "legCurl"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_good_morning",
+      "nameKo": "밴드 굿모닝",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "glute_bridge",
+      "nameKo": "글루트 브릿지",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hip_thrust",
+      "nameKo": "바벨 힙 쓰러스트",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hip_adduction",
+      "nameKo": "힙 어덕션 머신",
+      "equipment": [
+        "hipMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "copenhagen_plank",
+      "nameKo": "코펜하겐 플랭크",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "calf_raise",
+      "nameKo": "카프 레이즈",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "partial",
+      "source": "https://www.nhs.uk/live-well/exercise/strength-exercises/",
+      "scope": "Floor heel raise in comfortable range, slow and controlled. Step variation not reviewed.",
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "plank",
+      "nameKo": "플랭크",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "dead_bug",
+      "nameKo": "데드버그",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_crunch",
+      "nameKo": "케이블 크런치",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hanging_knee_raise",
+      "nameKo": "행잉 니 레이즈",
+      "equipment": [
+        "pullupBar"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "farmer_carry",
+      "nameKo": "파머스 워크",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "incline_bb_press",
+      "nameKo": "인클라인 바벨 벤치프레스",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "pec_deck",
+      "nameKo": "펙덱 플라이 (버터플라이)",
+      "equipment": [
+        "pecDeck"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "low_cable_fly",
+      "nameKo": "로우 케이블 크로스오버",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "incline_push_up",
+      "nameKo": "인클라인 푸시업",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "decline_push_up",
+      "nameKo": "디클라인 푸시업 (발 올리고)",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "chin_up",
+      "nameKo": "친업",
+      "equipment": [
+        "pullupBar"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "close_grip_pulldown",
+      "nameKo": "클로즈 그립 랫 풀다운",
+      "equipment": [
+        "latPulldown"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "single_arm_pulldown",
+      "nameKo": "원암 랫 풀다운",
+      "equipment": [
+        "latPulldown"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_bent_row",
+      "nameKo": "벤트오버 덤벨 로우",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "t_bar_row",
+      "nameKo": "T바 로우",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "chest_supported_row",
+      "nameKo": "체스트 서포티드 덤벨 로우",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "single_arm_cable_row",
+      "nameKo": "원암 시티드 케이블 로우",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_high_row",
+      "nameKo": "머신 하이 로우",
+      "equipment": [
+        "rowMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "deadlift",
+      "nameKo": "바벨 데드리프트",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "back_extension",
+      "nameKo": "백 익스텐션",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "arnold_press",
+      "nameKo": "아놀드 프레스",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "front_raise",
+      "nameKo": "덤벨 프론트 레이즈",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_rear_delt_fly",
+      "nameKo": "케이블 리어 델트 플라이",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "upright_row",
+      "nameKo": "업라이트 로우",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_external_rotation",
+      "nameKo": "밴드 외회전",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bb_curl",
+      "nameKo": "바벨 컬",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "preacher_curl",
+      "nameKo": "프리처 컬",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "concentration_curl",
+      "nameKo": "컨센트레이션 컬",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "rope_hammer_curl",
+      "nameKo": "로프 해머 컬",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "reverse_curl",
+      "nameKo": "리버스 바벨 컬",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "close_grip_bench",
+      "nameKo": "클로즈 그립 벤치프레스",
+      "equipment": [
+        "barbell",
+        "bench",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "skull_crusher",
+      "nameKo": "라잉 트라이셉스 익스텐션 (스컬 크러셔)",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "parallel_dip",
+      "nameKo": "평행봉 딥스",
+      "equipment": [
+        "dipStation"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_kickback",
+      "nameKo": "덤벨 킥백",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "rope_pushdown",
+      "nameKo": "로프 푸시다운",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "front_squat",
+      "nameKo": "프론트 스쿼트",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hack_squat",
+      "nameKo": "핵 스쿼트 (머신)",
+      "equipment": [
+        "hackSquat"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "step_up",
+      "nameKo": "덤벨 스텝업",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "reverse_lunge",
+      "nameKo": "덤벨 리버스 런지",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bb_good_morning",
+      "nameKo": "바벨 굿모닝",
+      "equipment": [
+        "barbell",
+        "squatRack"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "nordic_curl",
+      "nameKo": "노르딕 햄스트링 컬",
+      "equipment": [
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "kb_swing",
+      "nameKo": "케틀벨 스윙",
+      "equipment": [
+        "kettlebell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "sumo_deadlift",
+      "nameKo": "스모 데드리프트",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "single_leg_bridge",
+      "nameKo": "싱글 레그 글루트 브릿지",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_kickback",
+      "nameKo": "케이블 킥백",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_pull_through",
+      "nameKo": "케이블 풀 스루",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "hip_abduction",
+      "nameKo": "힙 어브덕션 머신",
+      "equipment": [
+        "hipMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "band_monster_walk",
+      "nameKo": "밴드 몬스터 워크",
+      "equipment": [
+        "band"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "cable_adduction",
+      "nameKo": "케이블 힙 어덕션",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "seated_calf_raise",
+      "nameKo": "시티드 카프 레이즈",
+      "equipment": [
+        "calfMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_calf_raise",
+      "nameKo": "스탠딩 카프 레이즈 (머신)",
+      "equipment": [
+        "calfMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "db_calf_raise",
+      "nameKo": "덤벨 카프 레이즈",
+      "equipment": [
+        "dumbbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "bb_shrug",
+      "nameKo": "바벨 슈러그",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "ab_rollout",
+      "nameKo": "바벨 롤아웃",
+      "equipment": [
+        "barbell"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "crunch",
+      "nameKo": "크런치",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "reverse_crunch",
+      "nameKo": "리버스 크런치",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "russian_twist",
+      "nameKo": "러시안 트위스트",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "side_plank",
+      "nameKo": "사이드 플랭크",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "pallof_press",
+      "nameKo": "팔로프 프레스",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "lying_leg_raise",
+      "nameKo": "라잉 레그 레이즈",
+      "equipment": [
+        "bodyweight"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "wood_chop",
+      "nameKo": "케이블 우드찹",
+      "equipment": [
+        "cable"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "wrist_curl",
+      "nameKo": "덤벨 리스트 컬",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "reverse_wrist_curl",
+      "nameKo": "리버스 리스트 컬",
+      "equipment": [
+        "dumbbell",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "smith_squat",
+      "nameKo": "스미스 머신 스쿼트",
+      "equipment": [
+        "smithMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "smith_bench_press",
+      "nameKo": "스미스 머신 벤치프레스",
+      "equipment": [
+        "smithMachine",
+        "bench"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_incline_press",
+      "nameKo": "인클라인 체스트 프레스 머신",
+      "equipment": [
+        "inclineChestMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_seated_row",
+      "nameKo": "시티드 로우 머신",
+      "equipment": [
+        "seatedRowMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_lateral_raise",
+      "nameKo": "레터럴 레이즈 머신",
+      "equipment": [
+        "lateralRaiseMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "assisted_pull_up",
+      "nameKo": "어시스트 풀업",
+      "equipment": [
+        "assistedMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_preacher_curl",
+      "nameKo": "프리처 컬 머신",
+      "equipment": [
+        "preacherCurlMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "machine_crunch",
+      "nameKo": "크런치 머신",
+      "equipment": [
+        "crunchMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    },
+    {
+      "id": "assisted_dip",
+      "nameKo": "어시스트 딥스",
+      "equipment": [
+        "assistedMachine"
+      ],
+      "reviewedAt": "2026-12-11",
+      "status": "not_verified_this_review",
+      "source": null,
+      "scope": null,
+      "note": "Preparation, breathing, tempo and equipment-specific settings require separate verification unless explicitly included in scope."
+    }
+  ]
+}

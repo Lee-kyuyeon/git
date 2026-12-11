@@ -57,6 +57,9 @@ export interface Settings {
   saveCoachChat?: boolean;
   /** 운동 화면 보기 방식: 한 종목씩(기본) / 전체 목록 */
   workoutView?: 'focus' | 'list';
+  /** 사용자가 종목별로 선택한 1회당 초. */
+  pacePreferences?: Record<string, number>;
+  localWorkoutCoachDisabled?: boolean;
 }
 
 export interface AppData {
