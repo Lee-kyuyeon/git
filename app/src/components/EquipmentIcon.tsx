@@ -1,4 +1,5 @@
 import type { Equipment } from '@core';
+import { EQUIPMENT_ILLUSTRATIONS } from '../data/equipmentIllustrations.ts';
 
 /*
  * 기구 일러스트 (자체 제작 SVG, 64×64).
@@ -219,6 +220,16 @@ const ICONS: Partial<Record<Exclude<Equipment, 'bodyweight'>, JSX.Element>> = {
 };
 
 export function EquipmentIcon({ id, size = 48 }: { id: Exclude<Equipment, 'bodyweight'>; size?: number }) {
+  const illustration = EQUIPMENT_ILLUSTRATIONS[id];
+  if (illustration) {
+    const [sheet, cell] = illustration;
+    return <span aria-hidden="true" className="equip-photo" style={{
+      width: size,
+      backgroundImage: `url(${import.meta.env.BASE_URL}equipment-illustrations/sheet-${sheet}.webp)`,
+      backgroundSize: sheet === 11 ? '200% 200%' : sheet === 10 ? '400% 200%' : '400% 300%',
+      backgroundPosition: sheet === 11 ? `${(cell % 2) * 100}% ${Math.floor(cell / 2) * 100}%` : `${(cell % 4) * 100 / 3}% ${Math.floor(cell / 4) * (sheet === 10 ? 100 : 50)}%`,
+    }} />;
+  }
   if (!ICONS[id]) return <span className="equip-illustration-pending" aria-label="기구 그림 준비 중">그림<br />준비 중</span>;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={{ display: 'block' }}>

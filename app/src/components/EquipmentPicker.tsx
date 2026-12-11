@@ -28,6 +28,7 @@ export function EquipmentPicker({ value, onChange, profile }: {
         <span className="small">할 수 있는 운동 <b className="num" style={{ color: 'var(--accent)' }}>{count}</b>개</span>
       </div>
       <p className="tiny muted">세부 기구는 직접 선택해 주세요. 추정·확인 필요 기구는 위의 보유 상태에서 확정한 후 선택할 수 있어요. 자료 검증이 끝나지 않은 기구는 자동 루틴에 반영되지 않아요.</p>
+      <p className="tiny muted">기구 이미지는 이해를 돕는 생성 이미지예요. 실제 기구의 모양과 조절 방식은 다를 수 있어요.</p>
       <input aria-label="기구 검색" placeholder="기구 이름 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
       {EQUIPMENT_GROUPS.filter((g) => g.items.some((q) => EQUIPMENT_INFO[q].name.toLowerCase().includes(query.trim().toLowerCase()))).map((g, index) => (
         <details key={g.name} open={query ? true : index < 5 ? true : undefined}>
@@ -46,7 +47,7 @@ export function EquipmentPicker({ value, onChange, profile }: {
               return (
                 <button key={q} className={`equip-card ${on ? 'on' : ''}`} aria-pressed={on} disabled={locked(q)} onClick={() => toggle(q)}>
                   {on && <span className="equip-check">✓</span>}
-                  <EquipmentIcon id={q} size={76} />
+                  <EquipmentIcon id={q} size={96} />
                   <b className="small">{EQUIPMENT_INFO[q].name}</b>
                   <span className="tiny muted">{EQUIPMENT_INFO[q].desc}</span>
                 </button>

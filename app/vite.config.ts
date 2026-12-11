@@ -14,7 +14,7 @@ export default defineConfig({
       srcDir: '.',
       filename: 'sw.ts',
       injectManifest: {
-        globPatterns: ['**/*.{js,mjs,wasm,css,html,ico,png,svg,mp4}', 'guide-poses/**/*.webp', 'motion/**/*.glb', 'licenses/**/*.{txt,md}'],
+        globPatterns: ['**/*.{js,mjs,wasm,css,html,ico,png,svg,mp4}', 'guide-poses/**/*.webp', 'equipment-illustrations/**/*.webp', 'motion/**/*.glb', 'licenses/**/*.{txt,md}'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         globIgnores: ['**/*.jsep*.wasm'],
       },
