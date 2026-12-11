@@ -1,3 +1,4 @@
+import { OwunMascot } from '../components/OwunMascot.tsx';
 import { useState } from 'react';
 import { EXERCISE_BY_ID, REGIONS, estimateSeconds, rankOf, startOfWeek, weekCleared, type Region } from '@core';
 import { useStore } from '../store.tsx';
@@ -46,6 +47,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
           <button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button>
         </header>
         <div className="day-overview">
+          <div className="mascot-hello"><div><b>오늘도 함께해요!</b><span>나만의 운동 친구 오운이</span></div><OwunMascot size={100} /></div>
           <div className="day-overview-top"><div><span className="day-eyebrow">MY DAILY LOG</span><h2>나의 하루</h2></div><span className="day-date">{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span></div>
           <div className="day-nutrition"><span>오늘 기록한 식단</span><strong>{meals.length ? mealTotal('kcal').toLocaleString() : '—'} <small>kcal</small></strong><span>{meals.length ? `${meals.length}개의 음식 기록 · 영양 정보는 추정치예요` : '식사를 기록하면 이곳에서 볼 수 있어요'}</span></div>
           {meals.length > 0 && <div className="macro-row" aria-label="기록된 영양소 합계"><span>탄수화물 <b>{mealTotal('carbs')}g</b></span><span>단백질 <b>{mealTotal('protein')}g</b></span><span>지방 <b>{mealTotal('fat')}g</b></span></div>}

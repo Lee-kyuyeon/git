@@ -747,3 +747,31 @@ a.btn { text-decoration: none; color: inherit; }
 .workout-set-progress span { padding: 5px 9px; border-radius: 9px; background: #f1f4f4; color: #758886; font-size: 11px; font-weight: 700; }
 .workout-set-progress .current { background: #d9f7f1; color: #087c73; }
 .workout-set-progress .done { background: #e8f1ef; color: #568a80; }
+
+/* Owun pastel theme: readable surfaces with a soft, consistent character. */
+:root { --bg:#faf7f7; --surface:#fff; --surface-2:#f2edf9; --ink:#433b4b; --line:#e9e0e8; --text:#302934; --muted:#766d7b; --accent:#b66785; --accent-ink:#fff; --accent-soft:#f9e8ed; --gold:#ffe9ab; --gold-ink:#51402e; --good:#288b73; --warn:#a35d19; --bad:#b83b4c; --body:#fbf8f7; --muscle-off:#e3dce5; --shadow:0 5px 18px #7d5b6c0d; --shadow-sm:0 3px 9px #7d5b6c0e; --radius:20px; --radius-sm:12px; color-scheme:light; }
+.card { border-width:1px; }
+.btn { border-width:1px; min-height:48px; }
+.btn.primary { border-color:#b66785; }
+input, textarea { border-width:1px; }
+.day-overview { background:#f8dce3; }
+.mascot-hello { display:flex; align-items:center; justify-content:space-between; padding:0 4px 4px; }
+.mascot-hello b,.mascot-hello span { display:block; }
+.mascot-hello b { color:#834e60; font-size:17px; }
+.mascot-hello span { margin-top:4px; font-size:12px; color:#8b6371; }
+.owun-mascot { flex:none; max-width:32%; height:auto; }
+.food-intro .owun-mascot { float:right; margin:-10px 0 -10px 8px; }
+.food-intro::after { content:''; display:block; clear:both; }
+.coach-greeting,.wellness-greeting { display:flex; align-items:center; gap:12px; padding:14px 18px; border-radius:22px; background:#e6f4ee; }
+.coach-greeting b,.wellness-greeting b { font-size:18px; }
+.coach-greeting p,.wellness-greeting p { margin-top:4px; color:#617d72; font-size:13px; }
+.wellness-greeting { justify-content:space-between; background:#ede8f8; }
+.wellness-greeting p { color:#766b85; }
+.coach-prompts { display:flex; gap:8px; flex-wrap:wrap; }
+.coach-prompts button { min-height:42px; border-radius:14px; padding:8px 12px; background:#f5edf6; color:#674c70; font-size:13px; font-weight:700; }
+.workout-light .workout-primary { background:#81cbbb; color:#153e37; }
+.workout-quick-actions button { background:#f4f0fa; border-color:#ebe4f4; color:#6c587c; }
+.food-preview { width:100%; max-height:230px; border-radius:16px; object-fit:contain; background:#f9f2f4; }
+.food-manual { padding:14px; border-radius:16px; background:#f7f3fa; }
+.food-nutrient-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.food-nutrient-grid label { font-size:12px; font-weight:700; }
