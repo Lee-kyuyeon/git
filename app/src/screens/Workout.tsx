@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  EXERCISE_BY_ID, GUIDES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
   type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
@@ -469,10 +469,18 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <button className="workout-header-icon" aria-label="운동 옵션" onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('menu'); }}>⋯</button>
         </header>
         {e && ex ? <>
+          <div className="workout-heading"><div><span>오늘의 운동 · {fi + 1} / {s.exercises.length}</span><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>무게 조정</button></div>
           <div className="workout-stage">
             <ExerciseCoach key={ex.id} id={ex.id} stage />
             {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} coachingCue={localCoach.cue} recentRpe={recentRpe} />}
           </div>
+          {GUIDES[ex.id] && <section className="workout-form-guide" aria-label="자세 핵심 안내">
+            <div className="row between"><b>자세 핵심</b><button onClick={openInfo}>자세히 보기 ›</button></div>
+            <p><span>준비</span>{GUIDES[ex.id]!.setup[0]}</p>
+            <p><span>동작</span>{GUIDES[ex.id]!.steps.join(' · ')}</p>
+            {GUIDES[ex.id]!.breath && <p><span>호흡</span>{GUIDES[ex.id]!.breath}</p>}
+            {GUIDES[ex.id]!.mistakes[0] && <p><span>주의</span>{GUIDES[ex.id]!.mistakes[0]} · 통증이 생기면 멈추세요.</p>}
+          </section>}
           <div className="workout-quick-actions" aria-label="운동 바로가기">
             <button onClick={openInfo}>운동 안내</button>
             <button disabled={!e.sets.some((set) => !set.done && !set.isWarmup)} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setSwapFor({ ei: fi, id: ex.id }); }}>운동 대체</button>
@@ -480,7 +488,6 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>
           <main className="workout-main">
             <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>취소</button></> : localCoach.status === 'ready' ? '로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리' : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
-            <div className="workout-name-row"><div><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>조정</button></div>
             <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '추천 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
             <div className="workout-rings" aria-label="현재 세트 목표">
               <div className="workout-ring-item"><div className="workout-ring"><strong>{cur?.reps ?? '—'}</strong></div><span>목표 횟수</span></div>
