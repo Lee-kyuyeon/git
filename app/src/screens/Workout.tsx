@@ -8,6 +8,7 @@ import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
 import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
+import { undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
 import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo } from '../logic.ts';
@@ -40,6 +41,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [adjustedOnce, setAdjustedOnce] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [discomfortFor, setDiscomfortFor] = useState<number | null>(null);
+  const [focusPanel, setFocusPanel] = useState<'menu' | 'adjust' | 'sets' | null>(null);
   const [howOpen, setHowOpen] = useState<Set<number>>(() => new Set());
   const [pop, setPop] = useState<{ k: number; text: string } | null>(null);
   const view = data.settings.workoutView ?? 'focus';
@@ -86,7 +88,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     unlockAudio();
     const e = s.exercises[ei]!;
     const st = e.sets[si]!;
-    if (st.done && rpe === undefined) { patchSet(ei, si, { done: false, rpe: undefined }); return; }
+    if (st.done && rpe === undefined) {
+      patch((x) => undoRecordedSet(x, ei, si));
+      return;
+    }
     const finalRpe = rpe ?? st.rpe;
     const ex = EXERCISE_BY_ID.get(e.exerciseId);
     if (ex && !st.isWarmup && !st.done) {
@@ -415,111 +420,80 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     const last = s.lastDone ? s.exercises[s.lastDone.ei]?.sets[s.lastDone.si] : undefined;
     // 휴식 뒤에 할 것: 지금 보고 있는 종목의 다음 세트
     const nextInfo = cur && ex
-      ? `${ex.nameKo} · ${cur.isWarmup ? '워밍업' : `${workIndex(ci)}세트`} · ${isBodyweightExercise(ex) && !cur.weightKg ? '' : `${fmtKg(cur.weightKg)}kg × `}${cur.reps}회`
+      ? `${ex.nameKo} · ${cur.isWarmup ? '워밍업' : `${workIndex(ci)}세트`} · ${isBodyweightExercise(ex) && !cur.weightKg ? '맨몸 · ' : cur.weightKg ? `${fmtKg(cur.weightKg)}${weightUnitLabel(ex)} × ` : '무게 미입력 · '}${cur.reps}회`
       : null;
     const go = (i: number) => patch((x) => ({ ...x, focusIndex: Math.max(0, Math.min(x.exercises.length - 1, i)) }));
 
+    const openInfo = () => { window.dispatchEvent(new Event('owun:pause-pace')); if (ex) setInfoFor({ ei: fi, id: ex.id }); };
+    const weightText = cur && ex ? (isBodyweightExercise(ex) && !cur.weightKg ? '맨몸' : cur.weightKg > 0 ? `${fmtKg(cur.weightKg)}${weightUnitLabel(ex)}` : '가벼운 무게부터') : '—';
+    const primaryAction = () => {
+      if (resting) patch((x) => ({ ...x, restEndsAt: undefined }));
+      else if (e?.discomfort) markDiscomfort(fi);
+      else if (cur) complete(fi, ci);
+      else if (fi < s.exercises.length - 1) go(fi + 1);
+      else setConfirmEnd(true);
+    };
+    const primaryLabel = resting ? '휴식 건너뛰기' : e?.discomfort ? '상태 확인' : cur ? `${cur.isWarmup ? '워밍업' : `${workIndex(ci)}세트`} 완료` : fi < s.exercises.length - 1 ? '다음 종목' : '운동 마치기';
+
     return (
-      <div className="screen no-tab workout-focus">
-        {top}
-        <div className="stack">
-          {coach}
-          <details className="exercise-order-menu"><summary>운동 순서 · {fi + 1} / {s.exercises.length}</summary><div className="ex-dots" role="tablist" aria-label="종목">
-            {s.exercises.map((y, i) => {
-              const all = y.sets.every((z) => z.done);
-              return <button key={i} role="tab" aria-selected={i === fi} aria-label={`${i + 1}번째 종목 ${EXERCISE_BY_ID.get(y.exerciseId)?.nameKo ?? ''}${all ? ' 완료' : ''}`}
-                className={`dot-btn ${i === fi ? 'on' : ''} ${all ? 'done' : ''}`} onClick={() => go(i)}>{y.skipped ? '–' : all ? '✓' : i + 1}</button>;
-            })}
-          </div></details>
-
-          {e && ex ? (
-            <div className="ex-card">
-              <div className="focus-heading">
-                <div className="tiny muted">{fi + 1} / {s.exercises.length} 종목</div>
-                <div className="row between"><button className="focus-title" onClick={() => setInfoFor({ ei: fi, id: ex.id })}>{ex.nameKo}</button><button className="focus-more" aria-label={`${ex.nameKo} 자세히`} onClick={() => setInfoFor({ ei: fi, id: ex.id })}>···</button></div>
-                <div className="small muted">주동근 · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>
-                {cur && !resting && <div className="workout-target" aria-label="현재 세트 목표"><span>{isBodyweightExercise(ex) && !cur.weightKg ? '맨몸' : cur.weightKg > 0 ? `${fmtKg(cur.weightKg)}${weightUnitLabel(ex)}` : '가벼운 무게로 시작'}</span><span>{cur.reps}회</span><span>휴식 {mmss(cur.isWarmup ? 60 : e.plan.restSec)}</span></div>}
-                {e.plan.caution && <div className="tiny" style={{ color: 'var(--warn)' }}>{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요</div>}
-              </div>
-              <ExerciseCoach key={ex.id} id={ex.id} compact />
-              {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice}
-                restLabel={mmss(cur.isWarmup ? 60 : e.plan.restSec)} completeLabel={cur.isWarmup ? '워밍업' : `${workIndex(ci)}세트`} onComplete={() => complete(fi, ci)} />}
-              <div className="mini-sets" aria-label="세트 목록">
-                {e.sets.map((x, si) => (
-                  <button key={si} className={`mini-set ${x.done ? 'done' : ''} ${si === ci && !resting ? 'cur' : ''}`}
-                    aria-label={`${x.isWarmup ? '워밍업' : `${workIndex(si)}세트`}${x.done ? ' 완료, 누르면 취소' : ''}`}
-                    onClick={() => (x.done ? complete(fi, si) : undefined)}>
-                    <span className="bold">{x.isWarmup ? '워밍업' : `${workIndex(si)}세트`}</span>
-                    <span className="num">{isBodyweightExercise(ex) && !x.weightKg ? '맨몸' : !x.weightKg ? '무게 미입력' : `${fmtKg(x.weightKg)}${weightUnitLabel(ex)}`} <span className="set-divider">/</span> {x.reps}회</span>
-                    <span>{x.done ? (x.isWarmup ? '✓' : RPE_OPTIONS.find((o) => o.rpe === x.rpe)?.label ?? '✓') : si === ci ? '진행' : ''}</span>
-                  </button>
-                ))}
-              </div>
-              {resting ? (
-                <div className="focus-box rest-box" role="timer">
-                  <div className="tiny muted bold">휴식</div>
-                  <div className="big-time num">{mmss(restLeft)}</div>
-                  <div className="rest-bar"><div style={{ width: `${Math.max(0, Math.min(100, (restLeft / (s.restTotal || 1)) * 100))}%` }} /></div>
-                  <div className="row" style={{ justifyContent: 'center', marginTop: 10 }}>
-                    <button className="btn sm" onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) - 15000 }))}>−15초</button>
-                    <button className="btn sm" onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) + 15000, restTotal: (x.restTotal ?? 0) + 15 }))}>+15초</button>
-                    <button className="btn sm primary" onClick={() => patch((x) => ({ ...x, restEndsAt: undefined }))}>바로 시작</button>
-                  </div>
-                  {last && s.lastDone && !last.isWarmup && (
-                    <>
-                      <div className="small bold" style={{ marginTop: 14 }}>방금 세트 어땠어요?</div>
-                      <div className="row" style={{ marginTop: 6, gap: 6 }}>
-                        {RPE_OPTIONS.map((o) => (
-                          <button key={o.rpe} className={`chip grow ${last.rpe === o.rpe ? 'on' : ''}`} style={{ padding: '8px 4px', textAlign: 'center' }}
-                            onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>
-                        ))}
-                      </div>
-                      <div className="tiny muted" style={{ marginTop: 4 }}>다음 운동의 추천 무게에 반영돼요</div>
-                    </>
-                  )}
-                  {nextInfo && <div className="small" style={{ marginTop: 12 }}>다음 ▶ <b>{nextInfo}</b></div>}
-                </div>
-              ) : cur ? (
-                <div className="focus-box">
-                  <div className="row between">
-                    <b className="h2">{cur.isWarmup ? '워밍업' : `세트 ${workIndex(ci)} / ${workCount}`}</b>
-                    {prevSame && <span className="small muted num">지난번 {fmtKg(prevSame.weightKg)}kg × {prevSame.reps}</span>}
-                  </div>
-                  {e.reason && <p className="tiny muted">{e.reason}</p>}
-                  {cur.isWarmup && <div className="tiny muted">본 세트 전에 가볍게 몸을 데우는 세트예요</div>}
-                  <details className="workout-adjust"><summary>무게·횟수 조정</summary><div className="stack" style={{ gap: 10, marginTop: 12 }}>
-                    <Stepper label="무게" unit={weightUnitLabel(ex)} decimal step={isBodyweightExercise(ex) ? 2.5 : incrementFor(ex)}
-                      value={cur.weightKg} placeholder={isBodyweightExercise(ex) ? '맨몸' : '0'} onChange={(n) => editValue(fi, ci, 'weightKg', n)} />
-                    <Stepper label="횟수" unit="회" step={1} min={1} value={cur.reps} onChange={(n) => editValue(fi, ci, 'reps', Math.round(n))} />
-                  </div></details>
-
-                </div>
-              ) : (
-                <div className="focus-box" style={{ textAlign: 'center' }}>
-                  <div style={{ fontSize: 36 }}>✅</div>
-                  <b>{e.skipped ? `${ex.nameKo} 건너뜀` : `${ex.nameKo} 완료!`}</b>
-                  {fi < s.exercises.length - 1
-                    ? <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => go(fi + 1)}>다음 종목 ▶</button>
-                    : <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => setConfirmEnd(true)}>🎉 운동 마치기</button>}
-                </div>
-              )}
-
-              <button className="btn block" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
-              {exHelp(fi, ex)}
-              <div className="ex-foot">
-                <button className="btn sm grow" onClick={() => addSet(fi)}>＋ 세트</button>
-                <button className="btn sm grow" onClick={() => setInfoFor({ ei: fi, id: ex.id })}>교체</button>
-                <button className="btn sm grow" onClick={() => { setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); }}>메모</button>
-              </div>
-            </div>
-          ) : <div className="empty">아래 버튼으로 종목을 추가하세요</div>}
-
-          <div className="row" style={{ gap: 8 }}>
-            <button className="btn grow" disabled={fi === 0} onClick={() => go(fi - 1)}>◀ 이전 종목</button>
-            <button className="btn grow" disabled={fi >= s.exercises.length - 1} onClick={() => go(fi + 1)}>다음 종목 ▶</button>
+      <div className="screen no-tab workout-focus workout-light">
+        <header className="workout-header">
+          <button className="workout-header-icon" aria-label="운동 최소화" onClick={onMinimize}>‹</button>
+          <div className="workout-header-center"><strong>{s.exercises.length ? fi + 1 : 0} / {s.exercises.length}</strong><span>오늘의 운동</span></div>
+          <span className="workout-elapsed num">{mmss(elapsed)}</span>
+          <button className="workout-header-icon" aria-label="운동 옵션" onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('menu'); }}>⋯</button>
+        </header>
+        {e && ex ? <>
+          <div className="workout-stage">
+            <ExerciseCoach key={ex.id} id={ex.id} stage />
+            <button className="stage-tool stage-info" aria-label={`${ex.nameKo} 자세히`} onClick={openInfo}>i</button>
+            {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} />}
           </div>
-          <button className="btn ghost block" onClick={() => setPicker(true)}>＋ 종목 추가</button>
-        </div>
+          <main className="workout-main">
+            <div className="workout-name-row"><div><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>조정</button></div>
+            <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '추천 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
+            <div className="workout-rings" aria-label="현재 세트 목표">
+              <div className="workout-ring-item"><div className="workout-ring"><strong>{cur?.reps ?? '—'}</strong></div><span>목표 횟수</span></div>
+              <div className="workout-ring-item"><div className={`workout-ring ${resting ? 'active' : ''}`} role={resting ? 'timer' : undefined}><strong>{mmss(resting ? restLeft : cur?.isWarmup ? 60 : e.plan.restSec)}</strong></div><span>{resting ? '남은 휴식' : '세트 후 휴식'}</span></div>
+              <div className="workout-ring-item"><div className="workout-ring"><strong>{cur ? (cur.isWarmup ? 'W' : workIndex(ci)) : workCount}<small> / {workCount}</small></strong></div><span>현재 세트</span></div>
+            </div>
+            {e.plan.caution && <p className="workout-caution">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요.</p>}
+            {e.reason && !resting && <p className="workout-reason">{e.reason}</p>}
+            {resting && <div className="workout-rest-controls">
+              <div className="workout-rest-buttons"><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) - 15000 }))}>−15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) + 15000, restTotal: (x.restTotal ?? 0) + 15 }))}>+15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: undefined }))}>바로 시작</button></div>
+              {nextInfo && <p>다음 · {nextInfo}</p>}
+              {last && s.lastDone && !last.isWarmup && <details><summary>방금 세트 난이도 기록</summary><div className="workout-rpe">{RPE_OPTIONS.map((o) => <button key={o.rpe} aria-pressed={last.rpe === o.rpe} onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>)}</div></details>}
+            </div>}
+            {e.discomfort && <p className="workout-caution" role="status">불편함을 기록했어요. 동작을 멈추고 상태를 확인하세요.</p>}
+            <button className="workout-pain" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
+          </main>
+        </> : <div className="empty">운동 옵션에서 종목을 추가하세요.</div>}
+        <nav className="workout-bottom" aria-label="운동 진행">
+          <button className="workout-nav" disabled={fi === 0 || !s.exercises.length} aria-label="이전 종목" onClick={() => go(fi - 1)}><span aria-hidden="true">‹</span><small>이전</small></button>
+          <button className="workout-primary" disabled={!e} onClick={primaryAction}>{primaryLabel}</button>
+          <button className="workout-nav" disabled={fi >= s.exercises.length - 1 || !s.exercises.length} aria-label="다음 종목" onClick={() => go(fi + 1)}><span aria-hidden="true">›</span><small>다음</small></button>
+        </nav>
+        <Sheet open={focusPanel !== null} onClose={() => setFocusPanel(null)} title={focusPanel === 'adjust' ? '무게·횟수 조정' : focusPanel === 'sets' ? '세트 목록' : '운동 옵션'}>
+          <div className="workout-menu stack">
+            {focusPanel === 'menu' && <>
+              <button className="workout-menu-row" disabled={!cur || !ex} onClick={() => setFocusPanel('adjust')}>무게·횟수 조정 <span>›</span></button>
+              <button className="workout-menu-row" disabled={!e} onClick={() => setFocusPanel('sets')}>세트 목록 <span>›</span></button>
+              <button className="workout-menu-row" disabled={!e} onClick={() => { if (e) addSet(fi); setFocusPanel(null); }}>세트 추가 <span>＋</span></button>
+              <button className="workout-menu-row" disabled={!ex} onClick={() => { setFocusPanel(null); openInfo(); }}>자세 안내 · 종목 교체 <span>›</span></button>
+              <button className="workout-menu-row" onClick={() => { setFocusPanel(null); setPicker(true); }}>운동 추가 <span>＋</span></button>
+              <button className="workout-menu-row" disabled={!ex} onClick={() => { if (ex) { setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); } setFocusPanel(null); }}>운동 메모 <span>›</span></button>
+              <button className="workout-menu-row" onClick={() => { setFocusPanel(null); update((d) => ({ ...d, settings: { ...d.settings, workoutView: 'list' } })); }}>전체 목록 보기 <span>›</span></button>
+              <button className="workout-menu-row danger" disabled={!e} onClick={() => { setFocusPanel(null); markDiscomfort(fi); }}>불편하거나 아파요 <span>›</span></button>
+              <button className="workout-menu-row" onClick={() => { setFocusPanel(null); setConfirmEnd(true); }}>운동 마치기 <span>›</span></button>
+            </>}
+            {focusPanel === 'adjust' && cur && ex && <><p className="small muted">{e?.reason ?? '오늘의 무게와 횟수를 조정할 수 있어요.'}</p>{prevSame && <p className="small muted">지난번 {fmtKg(prevSame.weightKg)}kg × {prevSame.reps}회</p>}
+              <Stepper label="무게" unit={weightUnitLabel(ex)} decimal step={isBodyweightExercise(ex) ? 2.5 : incrementFor(ex)} value={cur.weightKg} placeholder={isBodyweightExercise(ex) ? '맨몸' : '0'} onChange={(n) => editValue(fi, ci, 'weightKg', n)} />
+              <Stepper label="횟수" unit="회" step={1} min={1} value={cur.reps} onChange={(n) => editValue(fi, ci, 'reps', Math.round(n))} />
+              <button className="btn primary block" onClick={() => setFocusPanel(null)}>완료</button></>}
+            {focusPanel === 'sets' && e && ex && <><p className="small muted">완료한 세트를 누르면 완료를 취소할 수 있어요.</p>{e.sets.map((set, si) => <button key={si} className="workout-menu-row" onClick={() => { if (set.done) complete(fi, si); }}><span>{set.isWarmup ? '워밍업' : `${workIndex(si)}세트`} · {isBodyweightExercise(ex) && !set.weightKg ? '맨몸' : set.weightKg ? `${fmtKg(set.weightKg)}${weightUnitLabel(ex)}` : '무게 미입력'} × {set.reps}회</span><span>{set.done ? '완료 ✓' : '예정'}</span></button>)}</>}
+            {focusPanel !== 'menu' && <button className="btn block" onClick={() => setFocusPanel('menu')}>옵션으로 돌아가기</button>}
+          </div>
+        </Sheet>
         {sheets}
       </div>
     );

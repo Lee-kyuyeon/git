@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ALL_MUSCLES, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, alternativesFor, isAvailable,
+  ALL_MUSCLES, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, alternativesFor, isAvailable, isBodyweightExercise,
   type Muscle, type Profile,
 } from '@core';
 import { Chips, LineChart, Sheet } from './ui.tsx';
@@ -60,9 +60,8 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
   id: string | null; onClose: () => void; onSwap?: (newId: string) => void; onOpenMuscle?: (m: Muscle) => void;
 }) {
   const { data } = useStore();
-  const [tab, setTab] = useState<'guide' | 'history' | 'stats'>('guide');
-  const [section, setSection] = useState<'tip' | 'equipment' | 'how' | 'caution' | 'muscle'>('tip');
-  useEffect(() => { setTab('guide'); setSection('tip'); }, [id]);
+  const [tab, setTab] = useState<'info' | 'muscle' | 'history' | 'stats'>('info');
+  useEffect(() => { setTab('info'); }, [id]);
   const ex = id ? EXERCISE_BY_ID.get(id) : undefined;
   const g = id ? GUIDES[id] : undefined;
   const profile = data.profile;
@@ -73,39 +72,30 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
   const last = id ? lastTwo(sessions, id)[0] : [];
   const conflicts = ex?.stressedJoints.filter((j) => profile?.injuries.includes(j)) ?? [];
   const guideSource = id ? GUIDE_SOURCES[id] : undefined;
-  return (
-    <Sheet open={!!ex} onClose={onClose} variant="exercise">
-      {ex && g && <div className="exercise-detail">
-        <header className="exercise-detail-header"><button className="exercise-detail-close" onClick={onClose} aria-label="운동 상세 닫기">✕</button></header>
-        <ExerciseCoach key={ex.id} id={ex.id} hero />
-        <div className="exercise-detail-body">
-          <h2 className="exercise-detail-title">{ex.nameKo}</h2>
-          <p className="exercise-detail-subtitle">{ex.nameEn}</p>
-          <p className="exercise-detail-subtitle">주동근 · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}{ex.secondary.length ? ` / 보조 · ${ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}` : ''}</p>
-          {conflicts.length > 0 && <p className="detail-warning" role="status">⚠️ {conflicts.map((j) => JOINT_KO[j]).join('·')}에 부담이 갈 수 있어요. 통증 없는 범위에서 가볍게 진행하세요.</p>}
-          <div className="exercise-detail-tabs" role="tablist" aria-label="운동 상세 메뉴">
-            {([['guide', '설명'], ['history', '나의 기록'], ['stats', '통계']] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} className={tab === value ? 'on' : ''} onClick={() => setTab(value)}>{label}</button>)}
-          </div>
-          <div role="tabpanel">
-            {tab === 'guide' && <>
-              <div className="exercise-detail-chips" aria-label="설명 항목">
-                {([['tip', '팁'], ['equipment', '기구 준비'], ['how', '설명'], ['caution', '주의사항'], ['muscle', '사용 근육']] as const).map(([value, label]) => <button key={value} className={section === value ? 'on' : ''} aria-pressed={section === value} onClick={() => setSection(value)}>{label}</button>)}
-              </div>
-              {section === 'tip' && <section className="detail-section"><h3>팁</h3><p>{g.feel}</p>{ex.cues.length > 0 && <ul>{ex.cues.map((cue) => <li key={cue}>{cue}</li>)}</ul>}</section>}
-              {section === 'equipment' && <section className="detail-section"><h3>기구 준비</h3><p>{ex.equipment.filter((q) => q !== 'bodyweight').map((q) => EQUIPMENT_KO[q as Exclude<typeof q, 'bodyweight'>]).join(' · ') || '맨몸'}</p><ol>{g.setup.map((step) => <li key={step}>{step}</li>)}</ol><p className="tiny muted">모델별 조절 방법은 확인되지 않았어요. 실제 기구의 사용 지침을 확인해 주세요.</p></section>}
-              {section === 'how' && <section className="detail-section"><h3>준비 자세</h3><ul>{g.setup.map((step) => <li key={step}>{step}</li>)}</ul><h3>수행 방법</h3><ol>{g.steps.map((step) => <li key={step}>{step}</li>)}</ol><h3>호흡</h3><p>{g.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</p><h3>사용 기구</h3><p>{ex.equipment.filter((q) => q !== 'bodyweight').map((q) => EQUIPMENT_KO[q as Exclude<typeof q, 'bodyweight'>]).join(' · ') || '맨몸'}</p></section>}
-              {section === 'caution' && <section className="detail-section"><h3>주의사항</h3>{conflicts.length > 0 && <p>{conflicts.map((j) => JOINT_KO[j]).join('·')}에 부담이 갈 수 있어요.</p>}<ul>{g.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul><p>통증이 생기면 동작을 멈추세요.</p></section>}
-              {section === 'muscle' && <section className="detail-section"><h3>사용 근육</h3><BodyMap primary={ex.primary} secondary={ex.secondary} size={180} onTap={onOpenMuscle} /><p className="tiny muted">일반적인 위치를 나타낸 지도예요. 모형에 근육 활성도를 표시한 것은 아닙니다.</p><p><b>주동근</b> · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>{ex.secondary.length > 0 && <p><b>보조근</b> · {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>}</section>}
-              <div className="detail-source">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>와 대조했습니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'} 기구의 조절 방법은 실제 모델 지침을 확인하세요.</div>
-              {alts.length > 0 && onSwap && <details className="detail-alternatives"><summary>대체 운동 보기</summary>{alts.map((a) => <div key={a.id} className="list-row"><span className="grow small">{a.nameKo}</span><button className="btn sm" onClick={() => onSwap(a.id)}>바꾸기</button></div>)}</details>}
-            </>}
-            {tab === 'history' && <section className="detail-section"><h3>나의 기록</h3>{matching.length ? matching.map((session) => <div key={session.id} className="detail-history"><b>{fmtDate(session.startedAt)}</b>{session.exercises.filter((e) => e.exerciseId === id).map((e, i) => <p key={i}>{e.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</p>)}</div>) : <p>아직 이 운동을 기록하지 않았어요.</p>}</section>}
-            {tab === 'stats' && <section className="detail-section"><h3>운동 통계</h3><p>운동 기록 <b>{matching.length}회</b></p>{last.length > 0 && <p>최근 기록 · {last.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</p>}<h3>추정 1RM 변화</h3><LineChart points={hist} height={160} /><p className="tiny muted">입력한 무게와 반복 횟수를 기반으로 추정한 값이에요.</p></section>}
-          </div>
-        </div>
-      </div>}
-    </Sheet>
-  );
+  return <Sheet open={!!ex} onClose={onClose} variant="exercise">
+    {ex && g && <div className="exercise-detail light-detail">
+      <header className="detail-light-header"><button onClick={onClose} aria-label="운동 상세 닫기">‹</button><strong>운동 안내</strong><span /></header>
+      <div className="detail-light-tabs" role="tablist" aria-label="운동 상세 메뉴">
+        {([['info', '정보'], ['muscle', '근육'], ['history', '기록'], ['stats', '운동 성과']] as const).map(([value, label]) => <button key={value} role="tab" aria-selected={tab === value} className={tab === value ? 'on' : ''} onClick={() => setTab(value)}>{label}</button>)}
+      </div>
+      {tab === 'info' && <ExerciseCoach key={ex.id} id={ex.id} hero />}
+      <div className="detail-light-body" role="tabpanel">
+        <h2>{ex.nameKo}</h2><p className="detail-light-subtitle">{ex.nameEn}</p>
+        {conflicts.length > 0 && <p className="detail-light-warning" role="status">{conflicts.map((j) => JOINT_KO[j]).join('·')}에 부담이 갈 수 있어요. 통증이 생기면 멈추세요.</p>}
+        {tab === 'info' && <>
+          <section className="detail-light-section"><h3>준비 자세</h3><p className="detail-light-subtitle">기구 · {ex.equipment.filter((q) => q !== 'bodyweight').map((q) => EQUIPMENT_KO[q as Exclude<typeof q, 'bodyweight'>]).join(' · ') || '맨몸'}</p><ol className="detail-numbered">{g.setup.map((step, i) => <li key={`${i}-${step}`}><span>{i + 1}</span><p>{step}</p></li>)}</ol><p className="detail-light-subtitle">모델별 조절 방법은 실제 기구의 사용 지침을 확인하세요.</p></section>
+          <section className="detail-light-section"><h3>운동 방법</h3><ol className="detail-numbered">{g.steps.map((step, i) => <li key={`${i}-${step}`}><span>{i + 1}</span><p>{step}</p></li>)}</ol></section>
+          <section className="detail-light-section"><h3>힘주는 부위와 호흡</h3><p>{g.feel}</p><p>{g.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</p></section>
+          <section className="detail-light-section"><h3>주의사항</h3><ul>{g.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul><p>통증이 생기면 동작을 멈추세요.</p></section>
+          <p className="detail-light-source">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>와 대조했습니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'}</p>
+          {alts.length > 0 && onSwap && <details className="detail-alternatives"><summary>대체 운동 보기</summary>{alts.map((a) => <div key={a.id} className="list-row"><span className="grow small">{a.nameKo}</span><button className="btn sm" onClick={() => onSwap(a.id)}>바꾸기</button></div>)}</details>}
+        </>}
+        {tab === 'muscle' && <section className="detail-light-section"><h3>사용 근육</h3><BodyMap primary={ex.primary} secondary={ex.secondary} size={180} onTap={onOpenMuscle} /><p className="detail-light-subtitle">일반적인 위치를 나타낸 지도예요. 실제 근육 활성도를 측정한 결과는 아닙니다.</p><p><b>주동근</b> · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>{ex.secondary.length > 0 && <p><b>보조근</b> · {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>}</section>}
+        {tab === 'history' && <section className="detail-light-section"><h3>나의 기록</h3>{matching.length ? matching.map((session) => <div key={session.id} className="detail-history"><b>{fmtDate(session.startedAt)}</b>{session.exercises.filter((e) => e.exerciseId === id).map((e, i) => <p key={i}>{e.sets.filter((set) => set.done && !set.isWarmup).map((set) => `${set.weightKg ? `${fmtKg(set.weightKg)}kg` : isBodyweightExercise(ex) ? '맨몸' : '무게 미입력'} × ${set.reps}회`).join(' · ')}</p>)}</div>) : <p>아직 이 운동을 기록하지 않았어요.</p>}</section>}
+        {tab === 'stats' && <section className="detail-light-section"><h3>운동 성과</h3><p>운동 기록 <b>{matching.length}회</b></p>{last.length > 0 && <p>최근 기록 · {last.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</p>}<h3>추정 1RM 변화</h3><LineChart points={hist} height={160} /><p className="detail-light-subtitle">입력한 무게와 반복 횟수를 기반으로 추정한 값이에요.</p></section>}
+      </div>
+    </div>}
+  </Sheet>;
 }
 
 /** 근육 도감: 해부학 정보, 내 레벨, 이 근육을 쓰는 종목 */

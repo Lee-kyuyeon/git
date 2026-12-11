@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { paceFor } from '../data/paceProfiles.ts';
 
 /** A metronome, never a measurement of the user's repetitions. */
-export function PaceCoach({ exerciseId, target, voiceEnabled, restLabel, completeLabel, onComplete }: {
-  exerciseId: string; target: number; voiceEnabled: boolean; restLabel: string; completeLabel: string; onComplete: () => void;
+export function PaceCoach({ exerciseId, target, voiceEnabled }: {
+  exerciseId: string; target: number; voiceEnabled: boolean;
 }) {
   const profile = paceFor(exerciseId);
   const [seconds, setSeconds] = useState(profile.kind === 'reps' ? profile.seconds : 4);
@@ -32,9 +32,11 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, restLabel, complet
       }
     };
     const otherVoice = () => { if (runningRef.current) { stop(); setMessage('자세 음성 안내를 위해 박자를 일시정지했어요.'); } };
+    const pauseForPanel = () => { if (runningRef.current) { stop(); setMessage('안내 화면을 열어 박자를 일시정지했어요.'); } };
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('owun:guide-voice', otherVoice);
-    return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('owun:guide-voice', otherVoice); stop(); };
+    window.addEventListener('owun:pause-pace', pauseForPanel);
+    return () => { document.removeEventListener('visibilitychange', visibility); window.removeEventListener('owun:guide-voice', otherVoice); window.removeEventListener('owun:pause-pace', pauseForPanel); stop(); };
   }, [stop]);
 
   useEffect(() => { stop(); countRef.current = 0; setCount(0); setMessage(''); }, [target, stop]);
@@ -85,22 +87,19 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, restLabel, complet
     timer.current = window.setTimeout(tick, seconds * 1000);
   };
 
-  const actions = <div className="focus-action-bar">
-    <span className="focus-rest-label"><span>세트 후 휴식</span><b className="num">{restLabel}</b></span>
-    {profile.kind === 'reps' && <button className="btn pace-toggle" aria-label={`${running ? '음성 코칭 일시정지' : count > 0 && count < target ? '음성 코칭 이어 하기' : '음성 코칭 시작'} · 박자 ${count}/${target}`} onClick={running ? stop : start}><b aria-hidden="true">{running ? 'Ⅱ' : '▶'}</b><span>{count > 0 ? `${count}/${target}` : '코칭'}</span></button>}
-    <button className="btn primary grow" onClick={onComplete}>✓ {completeLabel} 완료</button>
-  </div>;
-  if (profile.kind === 'self') return <><section className="pace-coach" aria-label="운동 속도 안내"><b>자세와 호흡에 집중해요</b><p className="small">{profile.cue}</p></section>{actions}</>;
-  return <><section className="pace-coach" aria-label="박자 음성 안내">
-    <div className="row between"><b>음성 코칭</b><span className="pace-count num">{count} <small>/ {target}회</small></span></div>
-    <p className="small">{profile.cue}</p>
-    <p className="tiny muted">{profile.specific ? '동작을 통제하기 위한 시작 박자예요. 무게와 몸 상태에 맞게 조절하세요.' : '기본 박자예요. 편한 속도로 조절하세요.'} 실제 반복 횟수는 직접 확인해 주세요.</p>
-    <details><summary className="small">박자 조정 · {seconds}초</summary><div className="pace-actions">
-      <label className="small">한 회당 <select aria-label="박자 간격" value={seconds} onChange={(event) => { stop(); setSeconds(Number(event.target.value)); }}>
+  if (profile.kind === 'self') return <section className="stage-self-cue" aria-label="운동 속도 안내">{profile.cue}</section>;
+  return <section className="stage-pace" aria-label="박자 음성 안내">
+    <button className={`stage-tool stage-voice ${running ? 'on' : ''}`} aria-label={`${running ? '음성 코칭 일시정지' : count > 0 && count < target ? '음성 코칭 이어 하기' : '음성 코칭 시작'} · 박자 ${count}/${target}`} onClick={running ? stop : start}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg>
+    </button>
+    <details className="stage-pace-settings" onToggle={(event) => { if (event.currentTarget.open && runningRef.current) stop(); }}><summary className="stage-tool" aria-label="박자 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></summary><div className="stage-pace-popover">
+      <label>한 회당 <select aria-label="박자 간격" value={seconds} onChange={(event) => { stop(); setSeconds(Number(event.target.value)); }}>
         {[2, 3, 4, 5, 6, 7, 8].map((value) => <option key={value} value={value}>{value}초</option>)}
       </select></label>
-      <button className="btn sm" onClick={() => { stop(); countRef.current = 0; setCount(0); setMessage(''); }}>카운트 초기화</button>
+      <button onClick={() => { stop(); countRef.current = 0; setCount(0); setMessage(''); }}>카운트 초기화</button>
+      <p>{profile.specific ? '동작에 맞춘 시작 박자예요.' : '기본 박자예요.'} 몸 상태와 무게에 맞게 조절하세요.</p>
     </div></details>
-    {message && <p className="tiny" role="status">{message}</p>}
-  </section>{actions}</>;
+    {(count > 0 || running) && <div className="stage-count" aria-live="polite"><strong>{count}</strong><span> / {target}회</span><small>{profile.cue}<br />안내 박자 · 실제 반복은 직접 확인</small></div>}
+    {message && <p className="stage-notice" role="status">{message}</p>}
+  </section>;
 }
