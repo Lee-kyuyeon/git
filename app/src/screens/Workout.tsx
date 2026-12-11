@@ -439,7 +439,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                 <div className="small muted">주동근 · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>
                 {e.plan.caution && <div className="tiny" style={{ color: 'var(--warn)' }}>{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요</div>}
               </div>
-              {!resting && <ExerciseCoach key={ex.id} id={ex.id} compact />}
+              <ExerciseCoach key={ex.id} id={ex.id} compact />
               <div className="mini-sets" aria-label="세트 목록">
                 {e.sets.map((x, si) => (
                   <button key={si} className={`mini-set ${x.done ? 'done' : ''} ${si === ci && !resting ? 'cur' : ''}`}

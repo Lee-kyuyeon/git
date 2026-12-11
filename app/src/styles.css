@@ -525,6 +525,19 @@ a.btn { text-decoration: none; color: inherit; }
 .food-file-label { display: grid; gap: 6px; font-size: 13px; font-weight: 750; }
 .food-file-label input { font-size: 13px; }
 .food-confirm .option { margin: 0; }
+
+/* 운동 중에는 시범을 크게 보여 주고, 입력과 세트 기록은 그대로 유지합니다. */
+.workout-focus .exercise-coach.compact { padding: 14px; }
+.workout-focus .exercise-coach.compact .coach-visuals { display: block; }
+.workout-focus .exercise-coach.compact .coach-muscles { display: none; }
+.workout-focus .exercise-coach.compact .coach-demo .exercise-demo { width: 100%; height: clamp(190px, 37vh, 300px); min-height: 0; object-fit: contain; background: #fff; }
+.workout-focus .exercise-coach.compact .coach-demo .motion-canvas { height: clamp(190px, 37vh, 300px); }
+.workout-focus .exercise-coach.compact .pose-grid img { max-height: 250px; }
+.coach-quick-guide { display: grid; gap: 8px; }
+.coach-quick-guide p { display: grid; grid-template-columns: 38px 1fr; gap: 8px; font-size: 13px; line-height: 1.5; }
+.coach-quick-guide b { color: var(--accent); }
+.exercise-sheet .exercise-hero .coach-demo .exercise-demo { height: min(45vh, 360px); min-height: 220px; background: #fff; border-radius: 0; object-fit: contain; }
+.exercise-sheet .exercise-coach.exercise-hero > .exercise-attribution { display: block; order: 3; padding: 0 18px 12px; }
 @media (max-width: 360px) {
   .day-overview { padding: 17px; }
   .overview-grid button { padding-inline: 7px; }

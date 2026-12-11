@@ -65,7 +65,7 @@ test('review states cover all local exercises without changing personal override
   const { reviewStatus } = await import('../src/media/reviewStatus.ts');
   assert.equal(EXERCISES.length, 124);
   assert.equal(reviewStatus('db_pullover'), 'mismatch');
-  assert.equal(reviewStatus('side_plank'), 'service');
+  assert.equal(reviewStatus('side_plank'), 'mismatch');
   assert.equal(reviewStatus('unknown_exercise_for_test'), 'unchecked');
   assert.equal(mediaIdFor('bb_bench_press', {bb_bench_press:'CustomId'}), 'CustomId');
   assert.equal(mediaIdFor('bb_bench_press', {bb_bench_press:null}), undefined);
@@ -80,4 +80,49 @@ test('newly reviewed mappings use the verified exercise IDs', () => {
 
 test('the confirmed leg press mapping uses the reviewed sled exercise', () => {
   assert.equal(mediaIdFor('leg_press'), '10Z2DXU');
+});
+
+test('review notes describe the reviewed candidate, not a user replacement', async () => {
+  const { reviewFinding } = await import('../src/media/reviewFindings.ts');
+  assert.equal(reviewFinding('chest_supported_row', mediaIdFor('chest_supported_row'))?.candidateId, '7vG5o25');
+  assert.equal(reviewFinding('concentration_curl', mediaIdFor('concentration_curl'))?.candidateId, 'gvsWLQw');
+  assert.equal(reviewFinding('reverse_wrist_curl', mediaIdFor('reverse_wrist_curl'))?.candidateId, '3tAXPQ6');
+  assert.equal(reviewFinding('band_lat_pulldown', mediaIdFor('band_lat_pulldown'))?.candidateId, '4LoWllp');
+  assert.equal(reviewFinding('db_pullover', mediaIdFor('db_pullover'))?.candidateId, '9XjtHvS');
+  assert.equal(reviewFinding('wrist_curl', mediaIdFor('wrist_curl'))?.candidateId, 'D1xYJAU');
+  assert.equal(reviewFinding('rope_pushdown', mediaIdFor('rope_pushdown'))?.candidateId, 'dU605di');
+  assert.equal(reviewFinding('wood_chop', mediaIdFor('wood_chop'))?.candidateId, 'fhZQPlV');
+  assert.equal(reviewFinding('low_cable_fly', mediaIdFor('low_cable_fly'))?.candidateId, 'FVmZVhk');
+  assert.equal(reviewFinding('rope_hammer_curl', mediaIdFor('rope_hammer_curl'))?.candidateId, 'HPlPoQA');
+  assert.equal(reviewFinding('cable_rear_delt_fly', mediaIdFor('cable_rear_delt_fly'))?.candidateId, 'P5p0j8B');
+  assert.equal(reviewFinding('farmer_carry', mediaIdFor('farmer_carry'))?.candidateId, 'qPEzJjA');
+  assert.equal(reviewFinding('cable_crunch', mediaIdFor('cable_crunch'))?.candidateId, 'WW95auq');
+  assert.equal(reviewFinding('chin_up')?.outcome, 'uncertain');
+  assert.equal(reviewFinding('cable_lateral_raise', mediaIdFor('cable_lateral_raise'))?.candidateId, 'wEulIzp');
+  assert.equal(reviewFinding('single_leg_rdl')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('cable_kickback', mediaIdFor('cable_kickback'))?.candidateId, 'Kpajagk');
+  assert.equal(reviewFinding('dead_bug')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('side_plank')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('single_leg_bridge')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('single_arm_pulldown')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('single_arm_cable_row')?.outcome, 'mismatch');
+  assert.equal(mediaIdFor('single_arm_cable_row'), undefined);
+  assert.equal(mediaIdFor('single_arm_pulldown'), undefined);
+  assert.equal(mediaIdFor('side_plank'), undefined);
+  assert.equal(mediaIdFor('single_leg_bridge'), undefined);
+  assert.equal(mediaIdFor('dead_bug'), undefined);
+  assert.equal(mediaIdFor('single_leg_rdl'), undefined);
+  assert.equal(mediaIdFor('chin_up'), undefined);
+  assert.equal(reviewFinding('chest_supported_row', 'Other123'), undefined);
+  assert.equal(reviewFinding('front_squat')?.outcome, 'mismatch');
+  assert.equal(reviewFinding('lat_pulldown')?.candidateId, 'LEprlgG');
+  assert.equal(reviewFinding('db_kickback', mediaIdFor('db_kickback'))?.candidateId, 'UmpPAAe');
+  assert.equal(reviewFinding('crunch')?.candidateId, 'TFqbd8t');
+  assert.equal(reviewFinding('crunch')?.outcome, 'uncertain');
+  assert.equal(mediaIdFor('crunch'), undefined);
+  assert.equal(reviewFinding('db_row', mediaIdFor('db_row'))?.candidateId, 'C0MA9bC');
+  assert.equal(reviewFinding('incline_db_press')?.candidateId, 'B3Rxp6L');
+  assert.equal(mediaIdFor('incline_db_press'), undefined);
+  assert.equal(mediaIdFor('lat_pulldown'), undefined);
+  assert.equal(reviewFinding('front_squat')?.guideCheck, 'pending');
 });

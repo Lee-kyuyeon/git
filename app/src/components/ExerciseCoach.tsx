@@ -69,11 +69,12 @@ export function ExerciseCoach({ id, compact = false, hero = false }: { id: strin
       {ex.secondary.length > 0 && <div className="tiny muted">● 보조 {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</div>}
       <div className="tiny muted">색은 일반적인 참고 위치예요.</div>
     </div></div>
-    <div className="tiny muted">Exercise data &amp; animations provided by <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a>{mediaFailed && ' · 시범을 불러오지 못해 기존 안내를 표시해요.'}</div>
+    <div className="exercise-attribution tiny muted">Exercise data &amp; animations provided by <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a>{mediaFailed && ' · 시범을 불러오지 못해 기존 안내를 표시해요.'}</div>
     <div className="coach-cue"><span>동작 포인트</span><b>{ex.cues[0] ?? guide.steps[0]}</b></div>
+    {compact && <div className="coach-quick-guide"><p><b>준비</b><span>{guide.setup[0]}</span></p><p><b>동작</b><span>{guide.steps[0]}</span></p></div>}
     {message && <p className="small" role="status">{message}</p>}
     <details className="coach-details"><summary>준비 자세와 자세한 설명</summary>
-    <div className="tiny muted">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">ACE 안내</a>와 대조했습니다.</> : '이 종목의 설명은 공식 자료와 교차 검증 대기 중입니다.'} 기구 조절 방법은 모델별 사용 지침을 확인하세요.</div>
+    <div className="tiny muted">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 안내</a>와 대조했습니다.</> : '이 종목의 설명은 공식 자료와 교차 검증 대기 중입니다.'} 기구 조절 방법은 모델별 사용 지침을 확인하세요.</div>
     <div className="small"><b>준비</b> · {guide.setup.join(' ')} 본 세트 전에 가벼운 무게나 맨몸으로 동작을 연습하세요.</div>
     <div className="small"><b>동작</b><ol className="steps-list">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></div>
     <div className="small"><b>호흡</b> · {guide.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</div>
