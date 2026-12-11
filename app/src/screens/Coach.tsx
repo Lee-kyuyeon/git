@@ -82,7 +82,7 @@ export function Coach({ onBack }: { onBack: () => void }) {
   };
   return <div className="screen"><div className="stack">
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">로컬 AI 코치</div></div>
-    <div className="coach-greeting"><OwunMascot size={96} /><div><b>무엇을 도와드릴까요?</b><p>운동 기록을 함께 살펴봐요.</p></div></div>
+    <div className="coach-greeting"><OwunMascot size={96} mood="plan" /><div><b>무엇을 도와드릴까요?</b><p>운동 기록을 함께 살펴봐요.</p></div></div>
     <div className="coach-prompts" aria-label="추천 질문">{['오늘 운동 알려줘', '최근 운동 기록 보여줘'].map((question) => <button key={question} onClick={() => setInput(question)}>{question}</button>)}</div>
     <div className="card small"><b>이 기기에서 처리</b><p>프로필과 운동 기록은 기기 안에서만 처리합니다. 현재는 루틴 설명, 최근 기록, 운동 교체·제외와 세트 줄이기를 지원합니다. 의료 진단은 제공하지 않습니다.</p>
       <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>

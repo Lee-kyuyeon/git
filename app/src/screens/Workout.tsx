@@ -8,6 +8,7 @@ import { NumInput, Sheet, Stepper } from '../components/ui.tsx';
 import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
 import { ExerciseThumbnail } from '../components/ExerciseThumbnail.tsx';
+import { OwunMascot } from '../components/OwunMascot.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
 import { latestRecordedSets } from '../data/workoutHistory.ts';
@@ -287,7 +288,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <button className="icon-btn" aria-label="닫기" onClick={cancel}>✕</button>
           <span className="tag accent">미리보기</span>
         </div>
-        <div className="preview-heading"><span>나를 위한 오늘의 루틴</span><div className="title">{s.dayName}</div></div>
+        <div className="preview-intro"><div className="preview-heading"><span>나를 위한 오늘의 루틴</span><div className="title">{s.dayName}</div></div><OwunMascot size={76} mood="plan" /></div>
         {s.locationName && <div className="small muted">📍 {s.locationName}</div>}
         <div className="small muted num">약 {minutes}분 · {s.exercises.length}종목 · {totalWork}세트</div>
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
@@ -488,7 +489,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} coachingCue={localCoach.cue} recentRpe={recentRpe} />}
           </div>
           {GUIDES[ex.id] && <section className="workout-form-guide" aria-label="자세 핵심 안내">
-            <div className="row between"><b>자세 핵심</b><button onClick={openInfo}>자세히 보기 ›</button></div>
+            <div className="row between"><div className="owun-form-title"><OwunMascot size={42} mood="plan" /><b>오운의 자세 핵심</b></div><button onClick={openInfo}>자세히 보기 ›</button></div>
             <p><span>준비</span>{GUIDES[ex.id]!.setup[0]}</p>
             <p><span>동작</span>{GUIDES[ex.id]!.steps.join(' · ')}</p>
             {GUIDES[ex.id]!.breath && <p><span>호흡</span>{GUIDES[ex.id]!.breath}</p>}
@@ -511,6 +512,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             {e.plan.caution && <p className="workout-caution">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요.</p>}
             {e.reason && !resting && <p className="workout-reason">{e.reason}</p>}
             {resting && <div className="workout-rest-controls">
+              <div className="owun-rest"><OwunMascot size={64} mood="rest" /><div><b>잠깐 쉬어가요</b><p>호흡을 고르고 편하게 쉬어요.</p></div></div>
               <div className="workout-rest-buttons"><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) - 15000 }))}>−15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) + 15000, restTotal: (x.restTotal ?? 0) + 15 }))}>+15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: undefined }))}>바로 시작</button></div>
               {nextInfo && <p>다음 · {nextInfo}</p>}
               {last && s.lastDone && !last.isWarmup && <details><summary>방금 세트 난이도 기록</summary><div className="workout-rpe">{RPE_OPTIONS.map((o) => <button key={o.rpe} aria-pressed={last.rpe === o.rpe} onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>)}</div></details>}

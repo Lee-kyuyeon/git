@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ALL_MUSCLES, EXERCISE_BY_ID, isBodyweightExercise, levelFromXp, muscleXp, type Muscle } from '@core';
 import { BodyMap } from '../components/BodyMap.tsx';
+import { OwunMascot } from '../components/OwunMascot.tsx';
 import { useStore, type Session } from '../store.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { completedSessions, personalRecords, sessionStats } from '../logic.ts';
@@ -42,6 +43,8 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
     <div className="screen no-tab">
       <div className="stack">
         <div className="card hero" style={{ textAlign: 'center' }}>
+          <OwunMascot size={108} mood="celebrate" />
+          <div className="small bold">오늘도 함께해서 좋았어요!</div>
           <div className="section-label" style={{ margin: 0, color: 'inherit', opacity: .8 }}>운동 완료</div>
           <div className="title" style={{ marginTop: 4 }}>{s.dayName}</div>
           <div className="h2 num" style={{ marginTop: 8 }}>{st.minutes}분 · {st.sets}세트 · {st.reps}회</div>

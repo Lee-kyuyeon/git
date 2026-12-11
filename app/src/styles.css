@@ -884,3 +884,13 @@ input, textarea { border-width:1px; }
 .storage-error p { margin:0 0 8px; }
 .storage-error div { display:flex; flex-wrap:wrap; gap:8px; }
 .storage-error button { min-height:40px; padding:8px; border-radius:8px; background:#f6dde1; color:#702937; font-weight:700; }
+
+/* 오운: 상황별로 바뀌는 고양이 트레이너 */
+.owun-mascot { display:inline-block; flex:none; max-width:32%; aspect-ratio:1; background-repeat:no-repeat; vertical-align:middle; }
+.preview-intro { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.preview-intro .preview-heading { flex:1; min-width:0; }
+.owun-rest { display:flex; align-items:center; gap:10px; margin:-3px 0 10px; }
+.owun-rest b { display:block; color:#714b60; font-size:13px; }
+.workout-rest-controls .owun-rest p { margin:2px 0 0; color:#786a75; font-size:12px; }
+.owun-empty { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.owun-form-title { display:flex; align-items:center; gap:7px; min-width:0; }

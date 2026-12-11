@@ -39,7 +39,7 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   };
   return <div className="screen"><div className="stack">
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">나의 하루</div></div>
-    <div className="wellness-greeting"><div><b>차곡차곡, 나의 하루</b><p>오늘의 기분부터 운동까지 함께 기록해요.</p></div><OwunMascot size={88} /></div>
+    <div className="wellness-greeting"><div><b>차곡차곡, 나의 하루</b><p>오늘의 기분부터 운동까지 함께 기록해요.</p></div><OwunMascot size={88} mood="rest" /></div>
     <div className="wellness-tabs">{([['diary','스티커 일기'], ['report','주간 리포트'], ['fast','단식 기록']] as const).map(([id,label]) => <button className={`chip ${page === id ? 'on' : ''}`} key={id} onClick={() => setPage(id)}>{label}</button>)}</div>
     {page === 'diary' && <div className="card stack">
       <div><b>오늘은 어떤 하루였나요?</b><p className="small muted">기분과 컨디션을 선택해 기록해요. 입력은 모두 선택 사항입니다.</p></div>

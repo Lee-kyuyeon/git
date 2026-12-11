@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { OwunMascot } from '../components/OwunMascot.tsx';
 import { EXERCISE_BY_ID } from '@core';
 import { useStore, type Session } from '../store.tsx';
 import { LineChart, Sheet } from '../components/ui.tsx';
@@ -58,7 +59,7 @@ export function History() {
         )}
 
         <div className="section-label">지난 운동</div>
-        {sessions.length === 0 && <div className="empty">아직 기록이 없어요. 첫 운동을 시작해 보세요!</div>}
+        {sessions.length === 0 && <div className="empty owun-empty"><OwunMascot size={100} mood="plan" /><p>아직 기록이 없어요.<br />오운과 함께 첫 운동을 시작해 봐요!</p></div>}
         <div className="card" style={{ padding: '4px 16px' }} hidden={sessions.length === 0}>
           {[...sessions].reverse().map((s) => {
             const st = sessionStats(s);
