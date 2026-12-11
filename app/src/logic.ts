@@ -53,12 +53,14 @@ export function nextDayIndex(d: AppData): number {
 
 export function startSession(d: AppData, dayIndex: number | null): Session {
   const done = completedSessions(d);
+  const location = d.locations?.find((item) => item.id === d.activeLocationId);
+  const place = location ? { locationId: location.id, locationName: location.name } : {};
   if (dayIndex === null || !d.program) {
-    return { id: uid(), startedAt: Date.now(), dayIndex: null, dayName: '자유 운동', exercises: [] };
+    return { id: uid(), startedAt: Date.now(), dayIndex: null, dayName: '자유 운동', exercises: [], ...place };
   }
   const day = d.program.days[dayIndex]!;
   return {
-    id: uid(), startedAt: Date.now(), dayIndex, dayName: day.name, begun: false,
+    id: uid(), startedAt: Date.now(), dayIndex, dayName: day.name, begun: false, ...place,
     exercises: day.exercises.map((p) => buildExercise(p, done, d.profile)),
   };
 }

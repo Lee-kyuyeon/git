@@ -1,6 +1,6 @@
 # ExerciseDB 운동별 검토 상태
 
-전체 124종: 기본 연결 86, 검색 서비스 오류 11, 검색 후보 확인 필요 12, 확인한 후보 불일치 15, 아직 조회하지 않음 0. 숫자는 사용자 설정을 제외한 기본 상태입니다.
+전체 133종: 기본 연결 97, 검색 서비스 오류 11, 검색 후보 확인 필요 12, 확인한 후보 불일치 13, 아직 조회하지 않음 0. 숫자는 사용자 설정을 제외한 기본 상태입니다.
 
 '기존 검토'는 이전에 시범과 이름·기구·주동근을 대조해 연결한 상태이며, 이번 작업에서 모든 운동의 근거를 다시 확인했다는 뜻이 아닙니다. 구체적인 관찰을 기록한 항목의 원본 API 정보와 공식 운동 지침 대조 여부를 구분합니다. 자료 접근이 차단되거나 출처를 직접 확인하지 못하면 지침 대조는 대기로 남깁니다.
 
@@ -12,14 +12,14 @@
 
 - 바벨 벤치프레스 (Barbell Bench Press; `bb_bench_press`) — 연결 EIeI8Vf (기존 검토)
 - 덤벨 벤치프레스 (Dumbbell Bench Press; `db_bench_press`) — 연결 SpYC0Kp (기존 검토)
-- 인클라인 덤벨 프레스 (Incline Dumbbell Press; `incline_db_press`) — 확인한 후보 불일치 · 재검색 필요 · 후보 [B3Rxp6L](https://oss.exercisedb.dev/api/v1/exercises/B3Rxp6L): API 이름은 프레스지만 GIF는 덤벨 플라이를 보여 연결하지 않음. 다른 후보 [ns0SIbU](https://oss.exercisedb.dev/api/v1/exercises/ns0SIbU)는 프레스지만 API의 벤치 각도가 앱의 15~30°와 달라 추가 확인 필요. 공식 운동 지침 대조 대기.
+- 인클라인 덤벨 프레스 (Incline Dumbbell Press; `incline_db_press`) — 연결 ns0SIbU · [시범 정보](https://oss.exercisedb.dev/api/v1/exercises/ns0SIbU): 인클라인 벤치에서 덤벨을 가슴 옆으로 내렸다 미는 동작 확인. 영상과 안내의 벤치 각도 차이는 운동 화면에 표시. 이전 후보 B3Rxp6L은 플라이로 제외. 공식 운동 지침 대조 대기.
 - 머신 체스트프레스 (Machine Chest Press; `machine_chest_press`) — 연결 DOoWcnA (기존 검토)
 - 푸시업 (Push-up; `push_up`) — 연결 I4hDWkc (기존 검토)
 - 케이블 플라이 (Cable Fly; `cable_fly`) — 연결 xLYSdtg (기존 검토)
 - 덤벨 플라이 (Dumbbell Fly; `db_fly`) — 연결 yz9nUhF (기존 검토)
 - 밴드 체스트프레스 (Band Chest Press; `band_chest_press`) — 검색 후보 · 자세 확인 필요
 - 풀업 (Pull-up; `pull_up`) — 연결 lBDjFxJ (기존 검토)
-- 랫 풀다운 (Lat Pulldown; `lat_pulldown`) — 확인한 후보 불일치 · 재검색 필요 · 후보 [LEprlgG](https://oss.exercisedb.dev/api/v1/exercises/LEprlgG): API 설명은 앉아서 바를 당기는 랫 풀다운이지만 GIF는 선 자세의 양손 케이블 동작을 보여 연결하지 않음. 다른 후보 [0MlxeMn](https://oss.exercisedb.dev/api/v1/exercises/0MlxeMn)은 GIF 요청이 404로 실패했고, [qdRxqCj](https://oss.exercisedb.dev/api/v1/exercises/qdRxqCj)는 목 뒤로 당기는 동작을 보여 기존 안내와 다름. 공식 운동 지침 대조 대기.
+- 랫 풀다운 (Lat Pulldown; `lat_pulldown`) — 연결 RVwzP10 · [시범 정보](https://oss.exercisedb.dev/api/v1/exercises/RVwzP10): 앉아 바를 가슴 앞쪽으로 당기는 동작 확인. 시범에서 무릎 패드가 보이지 않는 차이는 운동 화면에 표시. 이전 LEprlgG 및 qdRxqCj 후보는 동작 불일치, 0MlxeMn은 404. 공식 운동 지침 대조 대기.
 - 밴드 랫 풀다운 (Band Lat Pulldown; `band_lat_pulldown`) — 연결 4LoWllp · 후보 [4LoWllp](https://oss.exercisedb.dev/api/v1/exercises/4LoWllp): 높은 곳에 고정한 밴드를 앉은 자세에서 아래로 당기는 장면과 API의 밴드 기구·광배근 정보를 확인함. 공식 운동 지침 대조 대기.
 - 덤벨 풀오버 (Dumbbell Pullover; `db_pullover`) — 연결 9XjtHvS · 후보 [9XjtHvS](https://oss.exercisedb.dev/api/v1/exercises/9XjtHvS): 벤치에 누워 덤벨 하나를 양손으로 잡고 머리 뒤로 내렸다 가슴 위로 되돌리는 동작을 확인함. 앱은 광배근을 주동근으로, API는 가슴을 주동근·광배근을 보조근으로 분류하므로 자극 비중은 확정할 수 없음. 공식 운동 지침 대조 대기.
 - 스트레이트 암 풀다운 (Straight-arm Pulldown; `straight_arm_pulldown`) — 연결 x69MAlq (기존 검토)
@@ -44,7 +44,7 @@
 - 인클라인 덤벨 컬 (Incline Dumbbell Curl; `incline_db_curl`) — 연결 ae9UoXQ (기존 검토)
 - 해머 컬 (Hammer Curl; `hammer_curl`) — 연결 2NpxjC1 (기존 검토)
 - 케이블 컬 (Cable Curl; `cable_curl`) — 연결 G08RZcQ (기존 검토)
-- 밴드 컬 (Band Curl; `band_curl`) — 검색 후보 · 자세 확인 필요
+- 밴드 컬 (Band Curl; `band_curl`) — 연결 3omWx6P · [시범 정보](https://oss.exercisedb.dev/api/v1/exercises/3omWx6P): 밴드를 밟고 팔꿈치를 굽히는 시범. 양팔을 번갈아 수행하는 차이는 운동 화면에 표시. 공식 운동 지침 대조 대기.
 - 트라이셉스 푸시다운 (Triceps Pushdown; `triceps_pushdown`) — 연결 3ZflifB (기존 검토)
 - 오버헤드 케이블 익스텐션 (Overhead Cable Extension; `overhead_cable_ext`) — 연결 2IxROQ1 (기존 검토)
 - 덤벨 오버헤드 익스텐션 (Dumbbell Overhead Extension; `db_overhead_ext`) — 연결 JhYSVwT (기존 검토)
@@ -63,7 +63,7 @@
 - 루마니안 데드리프트 (Romanian Deadlift; `rdl`) — 연결 wQ2c4XD (기존 검토)
 - 덤벨 루마니안 데드리프트 (Dumbbell RDL; `db_rdl`) — 연결 rR0LJzx (기존 검토)
 - 싱글 레그 루마니안 데드리프트 (Single-leg RDL; `single_leg_rdl`) — 확인한 후보 불일치 · 재검색 필요 · 후보 [gKozT8X](https://oss.exercisedb.dev/api/v1/exercises/gKozT8X): 싱글 레그 힙힌지지만 덤벨을 사용하므로 맨몸 운동인 앱 항목에 연결하지 않음. 공식 운동 지침 대조 대기.
-- 시티드 레그 컬 (Seated Leg Curl; `seated_leg_curl`) — 확인한 후보 불일치 · 재검색 필요
+- 시티드 레그 컬 (Seated Leg Curl; `seated_leg_curl`) — 연결 Zg3XY7P · [시범 정보](https://oss.exercisedb.dev/api/v1/exercises/Zg3XY7P): 앉아 허벅지 고정 패드와 발목 뒤 패드를 사용해 무릎을 굽히는 동작을 확인. 공식 운동 지침 대조 대기.
 - 라잉 레그 컬 (Lying Leg Curl; `leg_curl`) — 연결 17lJ1kr (기존 검토)
 - 밴드 굿모닝 (Band Good Morning; `band_good_morning`) — 검색 서비스 오류 · 재검토 필요
 - 글루트 브릿지 (Glute Bridge; `glute_bridge`) — 연결 u0cNiij (기존 검토)
@@ -134,3 +134,15 @@
 - 케이블 우드찹 (Cable Wood Chop; `wood_chop`) — 연결 fhZQPlV · 후보 [fhZQPlV](https://oss.exercisedb.dev/api/v1/exercises/fhZQPlV): 높은 케이블을 양손으로 잡고 몸통을 돌려 반대쪽 무릎 방향으로 대각선으로 당기는 동작을 확인함. 공식 운동 지침 대조 대기.
 - 덤벨 리스트 컬 (Dumbbell Wrist Curl; `wrist_curl`) — 연결 D1xYJAU · 후보 [D1xYJAU](https://oss.exercisedb.dev/api/v1/exercises/D1xYJAU): 벤치 앞에서 무릎을 꿇고 손바닥을 위로 향해 덤벨을 잡아 손목을 움직이는 시범을 확인함. API의 앉은 자세 설명은 영상과 다름. 이전 후보 7AnZtSv의 GIF는 404로 확인 불가. 공식 운동 지침 대조 대기.
 - 리버스 리스트 컬 (Reverse Wrist Curl; `reverse_wrist_curl`) — 연결 3tAXPQ6 · 후보 [3tAXPQ6](https://oss.exercisedb.dev/api/v1/exercises/3tAXPQ6): 벤치 앞에 무릎을 꿇고 손등이 위를 향하도록 덤벨을 잡아 팔뚝을 벤치에 지지하고 손목을 움직이는 GIF 확인. API의 앉은 자세 설명과 영상은 서로 다름. 공식 운동 지침 대조 대기.
+
+## 추가 기구 운동
+
+- 스미스 머신 스쿼트 (`smith_squat`) — 연결 jFtipLl · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 스미스 머신 벤치프레스 (`smith_bench_press`) — 연결 trqKQv2 · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 시티드 로우 머신 (`machine_seated_row`) — 연결 7I6LNUG · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 레터럴 레이즈 머신 (`machine_lateral_raise`) — 연결 dRTfGZT · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 인클라인 체스트 프레스 머신 (`machine_incline_press`) — 후보 o17Jfkt는 실제 영상이 당기는 운동이라 미연결.
+- 어시스트 풀업 (`assisted_pull_up`) — 후보 5ipN0iE GIF 404, 자세 확인 대기.
+- 프리처 컬 머신 (`machine_preacher_curl`) — 연결 b6hQYMb · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 크런치 머신 (`machine_crunch`) — 연결 Wgaz7pm · 시범 동작 확인, 공식 운동 지침 대조 대기.
+- 어시스트 딥스 (`assisted_dip`) — 연결 J60bN17 · 시범 동작 확인, 공식 운동 지침 대조 대기.

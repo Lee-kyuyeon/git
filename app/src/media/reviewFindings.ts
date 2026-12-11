@@ -3,11 +3,32 @@ export interface MediaReviewFinding {
   candidateId: string;
   outcome: 'matched' | 'mismatch' | 'uncertain';
   observation: string;
+  displayNote?: string;
   guideCheck: 'pending' | 'partial';
   guideSource?: { name: string; url: string; scope: string };
 }
 
 export const MEDIA_REVIEW_FINDINGS: Readonly<Record<string, MediaReviewFinding>> = {
+  machine_preacher_curl: { candidateId: 'b6hQYMb', outcome: 'matched', observation: '팔 패드에 위팔을 지지하고 머신 손잡이를 당기는 시범을 확인했습니다.', guideCheck: 'pending' },
+  machine_crunch: { candidateId: 'Wgaz7pm', outcome: 'matched', observation: '머신에 앉아 몸통을 말아 내리는 시범을 확인했습니다.', guideCheck: 'pending' },
+  assisted_dip: { candidateId: 'J60bN17', outcome: 'matched', observation: '무릎을 보조 패드에 두고 손잡이를 밀어 딥스를 수행하는 시범을 확인했습니다.', guideCheck: 'pending' },
+  smith_squat: { candidateId: 'jFtipLl', outcome: 'matched', observation: '스미스 머신에서 바를 어깨 뒤에 두고 스쿼트하는 시범을 확인했습니다.', guideCheck: 'pending' },
+  smith_bench_press: { candidateId: 'trqKQv2', outcome: 'matched', observation: '벤치에 누워 스미스 머신 바를 가슴 방향으로 내렸다 미는 시범을 확인했습니다.', guideCheck: 'pending' },
+  machine_seated_row: { candidateId: '7I6LNUG', outcome: 'matched', observation: '앉아서 로우 머신 손잡이를 몸통 방향으로 당기는 시범을 확인했습니다.', guideCheck: 'pending' },
+  machine_lateral_raise: { candidateId: 'dRTfGZT', outcome: 'matched', observation: '앉아서 머신의 팔 패드를 옆으로 들어 올리는 시범을 확인했습니다.', guideCheck: 'pending' },
+  machine_incline_press: { candidateId: 'o17Jfkt', outcome: 'mismatch', observation: 'API 이름은 인클라인 체스트 프레스지만 영상은 위에서 아래로 당기는 머신을 보여 연결하지 않았습니다.', guideCheck: 'pending' },
+  assisted_pull_up: { candidateId: '5ipN0iE', outcome: 'uncertain', observation: 'API의 보조 풀업 후보 GIF가 404를 반환해 자세를 확인하지 못했습니다.', guideCheck: 'pending' },
+  band_curl: {
+    candidateId: '3omWx6P', outcome: 'matched',
+    observation: '밴드를 발로 밟고 팔꿈치를 몸 옆에 두어 굽히는 동작을 확인했습니다. 시범은 양팔을 번갈아 수행합니다.',
+    displayNote: '영상은 양팔을 번갈아 수행해요.',
+    guideCheck: 'pending',
+  },
+  seated_leg_curl: {
+    candidateId: 'Zg3XY7P', outcome: 'matched',
+    observation: '앉아서 허벅지를 패드로 고정하고 발목 뒤의 패드를 무릎을 굽히며 당기는 동작을 확인했습니다. API의 햄스트링 분류도 앱 운동과 부합합니다.',
+    guideCheck: 'pending',
+  },
   single_arm_cable_row: {
     candidateId: 'vpp9Ku2', outcome: 'mismatch',
     observation: 'GIF는 벤치에 앉아 발을 바닥에 두고 케이블을 당기는 변형입니다. 앱은 발판을 사용하는 시티드 로우를 안내하므로 연결하지 않았습니다.',
@@ -129,13 +150,15 @@ export const MEDIA_REVIEW_FINDINGS: Readonly<Record<string, MediaReviewFinding>>
     guideCheck: 'pending',
   },
   incline_db_press: {
-    candidateId: 'B3Rxp6L', outcome: 'mismatch',
-    observation: 'API 이름은 인클라인 덤벨 프레스지만 GIF는 팔을 넓게 벌렸다 모으는 인클라인 덤벨 플라이를 보여 연결하지 않았습니다. 다른 후보 ns0SIbU는 프레스지만 API가 안내하는 벤치 각도는 앱의 15~30°와 달라 추가 확인이 필요합니다.',
+    candidateId: 'ns0SIbU', outcome: 'matched',
+    observation: '인클라인 벤치에서 덤벨 두 개를 가슴 옆으로 내렸다 위로 미는 동작을 확인했습니다. 시범 벤치의 각도는 앱 안내와 다를 수 있습니다.',
+    displayNote: '영상의 벤치 각도는 예시예요. 앱 안내에 따라 각도를 조절하세요.',
     guideCheck: 'pending',
   },
   lat_pulldown: {
-    candidateId: 'LEprlgG', outcome: 'mismatch',
-    observation: 'API 설명은 앉아서 바를 당기는 랫 풀다운이지만 GIF는 선 자세의 양손 케이블 동작을 보여 주어 연결하지 않았습니다. 다른 후보 0MlxeMn은 GIF가 404였고, qdRxqCj는 목 뒤로 당기는 동작을 보여 기존 안내와 달랐습니다.',
+    candidateId: 'RVwzP10', outcome: 'matched',
+    observation: '앉아서 케이블 바를 가슴 앞쪽으로 당기는 동작과 광배근 자극 정보를 확인했습니다. 영상에서는 무릎 패드가 보이지 않습니다.',
+    displayNote: '영상 기구에는 무릎 패드가 보이지 않아요. 사용하는 기구에 패드가 있다면 몸에 맞게 조절하세요.',
     guideCheck: 'pending',
   },
   db_kickback: {

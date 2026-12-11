@@ -3,16 +3,16 @@ import {
   ALL_MUSCLES, PAIN_DISCLAIMER, PROVIDED_GYM, applyProvidedGym, setGymEquipmentStatus, generateProgram, weeklyQuests,
   type EquipmentStatus, type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
 } from '@core';
-import { useStore } from '../store.tsx';
+import { migrate, saveLocation, useStore } from '../store.tsx';
 import { Chips } from '../components/ui.tsx';
-import { EQUIPMENT_INFO, EXPERIENCE_KO, GOAL_KO, GYM_PRESET, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
+import { EQUIPMENT_INFO, EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
 import { EquipmentPicker } from '../components/EquipmentPicker.tsx';
 import { CLASS_INFO } from '../game.ts';
 import { underCovered } from '../logic.ts';
 
 const DEFAULT: Profile = {
   goal: 'hypertrophy', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 60,
-  equipment: GYM_PRESET, injuries: [], workActivity: 'sedentary', shiftWork: false, focusMuscles: [],
+  equipment: [], injuries: [], workActivity: 'sedentary', shiftWork: false, focusMuscles: [],
 };
 
 const ZERO = Object.fromEntries(ALL_MUSCLES.map((m) => [m, 0])) as Record<Muscle, number>;
@@ -167,7 +167,11 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
 
   const last = step === screens.length - 1;
   const finish = () => {
-    update((d) => ({ ...d, profile: p, program: generateProgram(p) }));
+    update((d) => {
+      const next = migrate({ ...d, profile: p, program: generateProgram(p) });
+      const location = next.locations!.find((item) => item.id === next.activeLocationId)!;
+      return saveLocation(next, { ...location, equipment: [...p.equipment], equipmentStatus: p.equipmentStatus });
+    });
     onDone();
   };
   const s = screens[step]!;

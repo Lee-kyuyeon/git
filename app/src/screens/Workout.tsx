@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, adjustSession, estimateSeconds, incrementFor, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  EXERCISE_BY_ID, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
   type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
@@ -263,6 +263,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <span className="tag accent">미리보기</span>
         </div>
         <div className="title" style={{ marginTop: 12 }}>{s.dayName}</div>
+        {s.locationName && <div className="small muted">📍 {s.locationName}</div>}
         <div className="small muted num">약 {minutes}분 · {s.exercises.length}종목 · {totalWork}세트</div>
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
           {muscles.map((m) => <span key={m} className="tag">{MUSCLE_KO[m]}</span>)}
@@ -301,6 +302,11 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                   <div className="tiny muted" style={{ marginTop: 5 }}>휴식 {Math.round(e.plan.restSec / 60 * 10) / 10}분 · 목표 RPE {e.plan.targetRpe}</div>
                   {prevByEx.get(e.exerciseId)?.length ? <div className="tiny muted" style={{ marginTop: 4 }}>지난 운동: {prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}</div> : <div className="tiny muted" style={{ marginTop: 4 }}>기록 없음 · 가벼운 무게로 자세부터 확인해요</div>}
                   {e.reason && <div className="tiny muted" style={{ marginTop: 4 }}>{e.reason}</div>}
+                  {data.profile && !isAvailable(ex, data.profile) && <div className="small" style={{ marginTop: 8 }}>
+                    <b>이 장소에서 이용하기 어려운 운동이에요.</b>
+                    {alternativesFor(ex.id, data.profile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} className="btn sm" style={{ margin: '6px 4px 0 0' }} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
+                    {!alternativesFor(ex.id, data.profile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
+                  </div>}
                   {e.plan.caution && <span className="tag warn" style={{ marginTop: 4 }}>가볍게</span>}
                   {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <div className="small" style={{ color: 'var(--bad)', marginTop: 4 }}>선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</div>}
                   {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}

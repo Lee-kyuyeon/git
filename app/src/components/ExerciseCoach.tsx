@@ -8,6 +8,7 @@ import { BodyMap } from './BodyMap.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { useStore } from '../store.tsx';
 import { getMedia, mediaIdFor, type MediaItem } from '../media/exerciseDb.ts';
+import { reviewFinding } from '../media/reviewFindings.ts';
 import { isKnownMismatch } from '../media/mediaEligibility.ts';
 const MotionViewer = lazy(() => import('./MotionViewer.tsx'));
 
@@ -86,6 +87,7 @@ export function ExerciseCoach({ id, compact = false, hero = false, stage = false
         : poses && !poseError ? 'AI 제작 참고 그림' : '시범 준비 중'}
       {mismatch ? ' · 불일치가 확인된 시범은 표시하지 않아요.' : mediaFailed ? ' · 시범을 불러오지 못해 기존 안내를 표시해요.' : ''}
     </div>
+    {activeMedia && !mediaFailed && reviewFinding(id, activeMedia.id)?.displayNote && <p className="tiny muted">{reviewFinding(id, activeMedia.id)?.displayNote}</p>}
     {!stage && <><div className="coach-cue"><span>동작 포인트</span><b>{ex.cues[0] ?? guide.steps[0]}</b></div>
     {compact && <div className="coach-quick-guide"><p><b>준비</b><span>{guide.setup[0]}</span></p><p><b>동작</b><span>{guide.steps[0]}</span></p></div>}
     {message && <p className="small" role="status">{message}</p>}

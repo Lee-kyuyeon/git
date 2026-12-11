@@ -1,4 +1,4 @@
-import { ALL_MUSCLES, EXERCISE_BY_ID, estimateSeconds } from '@core';
+import { ALL_MUSCLES, EXERCISE_BY_ID, estimateSeconds, isAvailable } from '@core';
 import { useStore } from '../store.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { GOAL_KO, MUSCLE_KO } from '../labels.ts';
@@ -17,7 +17,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
       <div className="stack">
         <div className="row between">
           <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">전체 루틴</div></div>
-          <button className="btn sm" onClick={editProfile}>다시 짜기</button>
+          <button className="btn sm" disabled={!!data.active} onClick={editProfile}>다시 짜기</button>
         </div>
         <div className="small muted">
           {GOAL_KO[profile.goal].label} · 주 {profile.daysPerWeek}회 · {profile.minutesPerSession}분
@@ -43,7 +43,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
                 const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
                 return (
                   <button key={e.exerciseId} className="list-row" style={{ padding: '8px 0' }} onClick={() => guide.openExercise(e.exerciseId)}>
-                    <span className="grow">{ex.nameKo} <span className="muted small">ⓘ</span> {e.caution && <span className="tag warn">가볍게</span>}</span>
+                    <span className="grow">{ex.nameKo} <span className="muted small">ⓘ</span> {!isAvailable(ex, profile) && <span className="tag warn">장소에서 이용 불가 · 대체 확인</span>} {e.caution && <span className="tag warn">가볍게</span>}</span>
                     <span className="small muted num">{e.sets}세트 · {e.repMin}-{e.repMax}회</span>
                   </button>
                 );

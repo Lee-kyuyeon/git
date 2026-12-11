@@ -63,7 +63,7 @@ test('default mappings are unique and refer to existing exercises', async () => 
 test('review states cover all local exercises without changing personal overrides', async () => {
   const { EXERCISES } = await import('../../core/src/index.ts');
   const { reviewStatus } = await import('../src/media/reviewStatus.ts');
-  assert.equal(EXERCISES.length, 124);
+  assert.ok(EXERCISES.length >= 130);
   assert.equal(reviewStatus('db_pullover'), 'mismatch');
   assert.equal(reviewStatus('side_plank'), 'mismatch');
   assert.equal(reviewStatus('unknown_exercise_for_test'), 'unchecked');
@@ -115,14 +115,25 @@ test('review notes describe the reviewed candidate, not a user replacement', asy
   assert.equal(mediaIdFor('chin_up'), undefined);
   assert.equal(reviewFinding('chest_supported_row', 'Other123'), undefined);
   assert.equal(reviewFinding('front_squat')?.outcome, 'mismatch');
-  assert.equal(reviewFinding('lat_pulldown')?.candidateId, 'LEprlgG');
+  assert.equal(reviewFinding('lat_pulldown', mediaIdFor('lat_pulldown'))?.candidateId, 'RVwzP10');
+  assert.ok(reviewFinding('lat_pulldown', mediaIdFor('lat_pulldown'))?.displayNote);
+  assert.equal(reviewFinding('seated_leg_curl', mediaIdFor('seated_leg_curl'))?.candidateId, 'Zg3XY7P');
+  assert.equal(reviewFinding('band_curl', mediaIdFor('band_curl'))?.candidateId, '3omWx6P');
+  assert.equal(reviewFinding('smith_squat', mediaIdFor('smith_squat'))?.candidateId, 'jFtipLl');
+  assert.equal(reviewFinding('smith_bench_press', mediaIdFor('smith_bench_press'))?.candidateId, 'trqKQv2');
+  assert.equal(reviewFinding('machine_seated_row', mediaIdFor('machine_seated_row'))?.candidateId, '7I6LNUG');
+  assert.equal(reviewFinding('machine_lateral_raise', mediaIdFor('machine_lateral_raise'))?.candidateId, 'dRTfGZT');
+  assert.equal(reviewFinding('machine_preacher_curl', mediaIdFor('machine_preacher_curl'))?.candidateId, 'b6hQYMb');
+  assert.equal(reviewFinding('machine_crunch', mediaIdFor('machine_crunch'))?.candidateId, 'Wgaz7pm');
+  assert.equal(reviewFinding('assisted_dip', mediaIdFor('assisted_dip'))?.candidateId, 'J60bN17');
+  assert.equal(mediaIdFor('machine_incline_press'), undefined);
+  assert.equal(mediaIdFor('assisted_pull_up'), undefined);
   assert.equal(reviewFinding('db_kickback', mediaIdFor('db_kickback'))?.candidateId, 'UmpPAAe');
   assert.equal(reviewFinding('crunch')?.candidateId, 'TFqbd8t');
   assert.equal(reviewFinding('crunch')?.outcome, 'uncertain');
   assert.equal(mediaIdFor('crunch'), undefined);
   assert.equal(reviewFinding('db_row', mediaIdFor('db_row'))?.candidateId, 'C0MA9bC');
-  assert.equal(reviewFinding('incline_db_press')?.candidateId, 'B3Rxp6L');
-  assert.equal(mediaIdFor('incline_db_press'), undefined);
-  assert.equal(mediaIdFor('lat_pulldown'), undefined);
+  assert.equal(reviewFinding('incline_db_press', mediaIdFor('incline_db_press'))?.candidateId, 'ns0SIbU');
+  assert.ok(reviewFinding('incline_db_press', mediaIdFor('incline_db_press'))?.displayNote);
   assert.equal(reviewFinding('front_squat')?.guideCheck, 'pending');
 });

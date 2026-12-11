@@ -1,4 +1,5 @@
 import { EXTRA_GUIDES } from './exercisesExtraGuides.ts';
+import { GYM_GUIDES } from './gymExercises.ts';
 
 /**
  * 종목별 수행 가이드. 일반적으로 통용되는 운동 지도 요령을 정리한 것이며 의료 조언이 아닙니다.
@@ -438,4 +439,4 @@ const BASE_GUIDES: Record<string, ExerciseGuide> = {
   },
 };
 
-export const GUIDES: Record<string, ExerciseGuide> = { ...BASE_GUIDES, ...EXTRA_GUIDES };
+export const GUIDES: Record<string, ExerciseGuide> = { ...BASE_GUIDES, ...EXTRA_GUIDES, ...GYM_GUIDES };

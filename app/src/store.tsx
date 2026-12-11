@@ -28,6 +28,8 @@ export interface Session {
   /** 프로그램의 몇 번째 날인지. 자유 운동이면 null */
   dayIndex: number | null;
   dayName: string;
+  locationId?: string;
+  locationName?: string;
   exercises: SessionExercise[];
   feeling?: 'easy' | 'ok' | 'hard';
   readiness?: 'good' | 'tired' | 'uncomfortable';
@@ -61,6 +63,8 @@ export interface AppData {
   version: 1;
   profile?: Profile;
   program?: Program;
+  locations?: WorkoutLocation[];
+  activeLocationId?: string;
   sessions: Session[];
   meals?: Array<{ id: string; at: number; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; source: string }>;
   diary?: Array<{ date: string; mood?: string; sleepHours?: number; tags: string[]; note: string }>;
@@ -71,6 +75,28 @@ export interface AppData {
   /** 종목별 메모 (다음 운동 때 그대로 보임) */
   notes: Record<string, string>;
   settings: Settings;
+}
+
+export interface WorkoutLocation {
+  id: string;
+  name: string;
+  equipment: Equipment[];
+  equipmentStatus?: Profile['equipmentStatus'];
+}
+
+/** 장소가 기구 정보의 기준이며 프로필 기구 필드는 기존 엔진을 위한 투영이다. */
+export function selectLocation(d: AppData, id: string): AppData {
+  const location = d.locations?.find((item) => item.id === id);
+  if (!location || !d.profile || d.active) return d;
+  return { ...d, activeLocationId: id, profile: { ...d.profile, equipment: [...location.equipment], equipmentStatus: location.equipmentStatus ? { ...location.equipmentStatus } : undefined } };
+}
+
+export function saveLocation(d: AppData, location: WorkoutLocation): AppData {
+  const locations = (d.locations ?? []).some((item) => item.id === location.id)
+    ? d.locations!.map((item) => item.id === location.id ? location : item)
+    : [...(d.locations ?? []), location];
+  const next = { ...d, locations };
+  return !d.active && (!d.activeLocationId || d.activeLocationId === location.id) ? selectLocation(next, location.id) : next;
 }
 
 export const EMPTY: AppData = { version: 1, sessions: [], notes: {}, settings: { sound: true, voice: true } };
@@ -139,8 +165,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // 대기 중인 이전 데이터 저장이 덮어쓰지 않도록 취소
     window.clearTimeout(timer.current);
     pending.current = null;
-    setData(d);
-    set(KEY, d).catch(() => {});
+    const normalized = migrate(d);
+    setData(normalized);
+    set(KEY, normalized).catch(() => {});
   }, []);
 
   return <Ctx.Provider value={{ data, loaded, update, replaceAll }}>{children}</Ctx.Provider>;
@@ -148,15 +175,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
 /** 예전 기구 체계('machine' 하나)로 저장된 설정을 개별 기구로 변환 */
 export function migrate(input: AppData): AppData {
-  const d = input;
+  let d = input;
   const eq = d.profile?.equipment as string[] | undefined;
-  if (!d.profile || !eq || !eq.includes('machine')) return d;
-  const next = new Set<string>(eq.filter((q) => q !== 'machine'));
-  MACHINES.forEach((m) => next.add(m));
-  if (eq.includes('barbell')) next.add('squatRack');
-  if (eq.includes('cable')) next.add('latPulldown');
-  if (eq.includes('pullupBar')) next.add('dipStation');
-  return { ...d, profile: { ...d.profile, equipment: [...next] as Equipment[] } };
+  if (d.profile && eq?.includes('machine')) {
+    const next = new Set<string>(eq.filter((q) => q !== 'machine'));
+    MACHINES.forEach((m) => next.add(m));
+    if (eq.includes('barbell')) next.add('squatRack');
+    if (eq.includes('cable')) next.add('latPulldown');
+    if (eq.includes('pullupBar')) next.add('dipStation');
+    d = { ...d, profile: { ...d.profile, equipment: [...next] as Equipment[] } };
+  }
+  if (!d.profile) return d;
+  if (!d.locations?.length) {
+    const location: WorkoutLocation = { id: 'legacy', name: '기존 장소', equipment: [...d.profile.equipment], equipmentStatus: d.profile.equipmentStatus };
+    d = { ...d, locations: [location], activeLocationId: location.id };
+  }
+  const location = d.locations!.find((item) => item.id === d.activeLocationId) ?? d.locations![0]!;
+  return { ...d, activeLocationId: location.id, profile: { ...d.profile!, equipment: [...location.equipment], equipmentStatus: location.equipmentStatus } };
 }
 
 export function useStore(): Store {

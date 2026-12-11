@@ -6,6 +6,7 @@ import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { nextDayIndex, recovery, startSession } from '../logic.ts';
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
+import { Locations } from '../components/Locations.tsx';
 
 export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellness }: { openWorkout: () => void; openRoutine: () => void; openCoach: () => void; openFood: () => void; openWellness: () => void }) {
   const { data, update } = useStore();
@@ -54,6 +55,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
             <button onClick={openWellness}><span>나의 컨디션</span><b>하루 일기</b><em>기록하기</em></button>
           </div>
         </div>
+        <Locations />
         {/* 오늘의 미션 */}
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>

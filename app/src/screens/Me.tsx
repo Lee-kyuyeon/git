@@ -5,6 +5,7 @@ import { Toggle } from '../components/ui.tsx';
 import { EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
 import { completedSessions, fmtDate } from '../logic.ts';
 import { CLASS_INFO, achievements, playerProgress } from '../game.ts';
+import { Locations } from '../components/Locations.tsx';
 
 export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () => void; openRoutine: () => void; openMedia: () => void }) {
   const { data, update, replaceAll } = useStore();
@@ -79,8 +80,9 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
         <button className="btn block" onClick={openMedia}>🎞️ 운동 시범 연결 · 미연결 확인</button>
         <button className="btn block" onClick={openRoutine}>📋 전체 루틴 · 이번 주 부위별 운동량</button>
 
+        <Locations />
         <div className="card">
-          <div className="row between" style={{ marginBottom: 6 }}><b>내 정보</b><button className="btn sm" onClick={editProfile}>수정</button></div>
+          <div className="row between" style={{ marginBottom: 6 }}><b>내 정보</b><button className="btn sm" disabled={!!data.active} onClick={editProfile}>수정</button></div>
           {row('클래스', `${CLASS_INFO[p.goal].name} (${GOAL_KO[p.goal].label})`)}
           {row('경력', EXPERIENCE_KO[p.experience].label)}
           {row('빈도', `주 ${p.daysPerWeek}회 · ${p.minutesPerSession}분`)}
