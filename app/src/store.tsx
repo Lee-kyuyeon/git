@@ -105,6 +105,7 @@ export function saveLocation(d: AppData, location: WorkoutLocation): AppData {
 export const EMPTY: AppData = { version: 1, sessions: [], notes: {}, settings: { sound: true, voice: true } };
 
 const KEY = 'liftlog-data';
+const JOURNAL_KEY = 'liftlog-pending-write';
 
 interface Store {
   data: AppData;
@@ -118,12 +119,21 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData>(EMPTY);
   const [loaded, setLoaded] = useState(false);
-  const pending = useRef<AppData | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const writeQueue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     get<AppData>(KEY)
-      .then((d) => { if (d) setData(migrate({ ...EMPTY, ...d, settings: { ...EMPTY.settings, ...d.settings } })); })
+      .catch(() => undefined)
+      .then((d) => {
+        // A synchronous journal survives a reload while the asynchronous IndexedDB write is pending.
+        let journal: AppData | undefined;
+        try { const raw = localStorage.getItem(JOURNAL_KEY); if (raw) journal = JSON.parse(raw) as AppData; } catch { /* IndexedDB remains available */ }
+        const restored = journal ?? d;
+        if (restored) {
+          setData(migrate({ ...EMPTY, ...restored, settings: { ...EMPTY.settings, ...restored.settings } }));
+          if (journal) { const raw = JSON.stringify(journal); const recovery = journal; writeQueue.current = writeQueue.current.catch(() => {}).then(() => set(KEY, recovery)).then(() => { try { if (localStorage.getItem(JOURNAL_KEY) === raw) localStorage.removeItem(JOURNAL_KEY); } catch {} }).catch(() => {}); }
+        }
+      })
       .catch(() => {})
       .finally(() => setLoaded(true));
     // 없앤 '내 자세 영상' 기능이 남긴 영상 정리 (videos:<종목> 키)
@@ -132,29 +142,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     navigator.storage?.persist?.().catch(() => {});
   }, []);
 
-  const flush = useCallback(() => {
-    if (pending.current) {
-      set(KEY, pending.current).catch(() => {});
-      pending.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
-    document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('pagehide', flush);
-    return () => {
-      document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('pagehide', flush);
-    };
-  }, [flush]);
-
   const persist = useCallback((d: AppData) => {
-    pending.current = d;
-    window.clearTimeout(timer.current);
-    // 기록 손실을 막기 위해 짧게 모아서 즉시 저장
-    timer.current = window.setTimeout(flush, 250);
-  }, [flush]);
+    let raw: string | undefined;
+    try { raw = JSON.stringify(d); localStorage.setItem(JOURNAL_KEY, raw); } catch { /* IndexedDB remains the primary store */ }
+    const snapshot = raw;
+    writeQueue.current = writeQueue.current.catch(() => {}).then(() => set(KEY, d)).then(() => {
+      try { if (snapshot && localStorage.getItem(JOURNAL_KEY) === snapshot) localStorage.removeItem(JOURNAL_KEY); } catch {}
+    }).catch(() => {});
+  }, []);
 
   const update = useCallback((fn: (d: AppData) => AppData) => {
     setData((prev) => {
@@ -165,13 +160,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [persist]);
 
   const replaceAll = useCallback((d: AppData) => {
-    // 대기 중인 이전 데이터 저장이 덮어쓰지 않도록 취소
-    window.clearTimeout(timer.current);
-    pending.current = null;
     const normalized = migrate(d);
     setData(normalized);
-    set(KEY, normalized).catch(() => {});
-  }, []);
+    persist(normalized);
+  }, [persist]);
 
   return <Ctx.Provider value={{ data, loaded, update, replaceAll }}>{children}</Ctx.Provider>;
 }

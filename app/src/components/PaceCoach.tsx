@@ -12,11 +12,13 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
   const [seconds, setSeconds] = useState(() => initialPace(exerciseId, saved, recentRpe));
   const secondsRef = useRef(seconds);
   const tickRef = useRef<() => void>(() => {});
+  const introRef = useRef(false);
+  const introTimer = useRef<number>();
   const changeSpeed = (value: number) => {
     const next = Math.max(2, Math.min(8, value));
     secondsRef.current = next; setSeconds(next);
     update((d) => ({ ...d, settings: { ...d.settings, pacePreferences: { ...d.settings.pacePreferences, [exerciseId]: next } } }));
-    if (runningRef.current) { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => tickRef.current(), next * 1000); }
+    if (runningRef.current && !introRef.current) { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => tickRef.current(), next * 1000); }
   };
   const [count, setCount] = useState(0);
   const [running, setRunning] = useState(false);
@@ -28,6 +30,8 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
   const speechToken = useRef(0);
   const stop = useCallback(() => {
     window.clearTimeout(timer.current);
+    window.clearTimeout(introTimer.current);
+    introRef.current = false;
     runningRef.current = false;
     setRunning(false);
     speechToken.current += 1;
@@ -52,20 +56,20 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
 
   useEffect(() => { stop(); countRef.current = 0; setCount(0); setMessage(''); }, [target, stop]);
 
-  const announce = (text: string) => {
+  const announce = (text: string, finished?: () => void) => {
     if (!voiceEnabled) {
       setMessage('음성 안내가 꺼져 있어 화면에만 박자를 표시해요.');
-      return;
+      finished?.(); return;
     }
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       setMessage('이 기기에서는 음성을 사용할 수 없어 화면에만 박자를 표시해요.');
-      return;
+      finished?.(); return;
     }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     const token = ++speechToken.current;
-    u.onend = () => { if (speechToken.current === token) ownsSpeech.current = false; };
-    u.onerror = (event) => { if (speechToken.current === token) { ownsSpeech.current = false; if (event.error !== 'interrupted' && event.error !== 'canceled') setMessage('음성을 재생하지 못해 화면에만 박자를 표시해요.'); } };
+    u.onend = () => { if (speechToken.current === token) { ownsSpeech.current = false; finished?.(); } };
+    u.onerror = (event) => { if (speechToken.current === token) { ownsSpeech.current = false; if (event.error !== 'interrupted' && event.error !== 'canceled') { setMessage('음성을 재생하지 못해 화면에만 박자를 표시해요.'); finished?.(); } } };
     try {
       window.speechSynthesis.cancel();
       ownsSpeech.current = true;
@@ -73,6 +77,7 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
     } catch {
       ownsSpeech.current = false;
       setMessage('음성을 재생하지 못해 화면에만 박자를 표시해요.');
+      finished?.();
     }
   };
 
@@ -82,7 +87,6 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
     window.dispatchEvent(new Event('owun:pace-voice'));
     runningRef.current = true;
     setRunning(true);
-    announce(countRef.current ? '다시 시작' : `${profile.kind === 'reps' ? profile.cue : ''} ${coachingCue ?? ''} 시작`);
     const tick = () => {
       if (!runningRef.current) return;
       const next = countRef.current + 1;
@@ -96,7 +100,16 @@ export function PaceCoach({ exerciseId, target, voiceEnabled, coachingCue, recen
       } else timer.current = window.setTimeout(tick, secondsRef.current * 1000);
     };
     tickRef.current = tick;
-    timer.current = window.setTimeout(tick, secondsRef.current * 1000);
+    introRef.current = true;
+    const beginTicks = () => {
+      if (!introRef.current || !runningRef.current) return;
+      introRef.current = false;
+      window.clearTimeout(introTimer.current);
+      timer.current = window.setTimeout(tick, secondsRef.current * 1000);
+    };
+    // Some speech engines never emit an end event; do not leave the coach stuck.
+    introTimer.current = window.setTimeout(() => { if (ownsSpeech.current && 'speechSynthesis' in window) window.speechSynthesis.cancel(); beginTicks(); }, 12000);
+    announce(countRef.current ? '다시 시작' : `${profile.kind === 'reps' ? profile.cue : ''} ${coachingCue ?? ''} 시작`, beginTicks);
   };
 
   if (profile.kind === 'self') return <section className="stage-self-cue" aria-label="운동 속도 안내">{profile.cue}</section>;

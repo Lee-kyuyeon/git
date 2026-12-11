@@ -9,6 +9,7 @@ import { ExerciseCoach } from '../components/ExerciseCoach.tsx';
 import { ExerciseDbInline } from '../components/ExerciseDbInline.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
+import { latestRecordedSets } from '../data/workoutHistory.ts';
 import { undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
@@ -153,8 +154,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   };
   const cancel = () => { update((d) => ({ ...d, active: undefined })); onMinimize(); };
 
-  const swapExercise = (ei: number, newId: string) => patch((x) => ({
-    ...x, focusIndex: x.focusIndex === ei && x.exercises[ei]?.sets.some((st) => st.done) ? ei + 1 : x.focusIndex,
+  const swapExercise = (ei: number, newId: string) => patch((x) => {
+    if (!x.exercises[ei]?.sets.some((st) => !st.done && !st.isWarmup)) return x;
+    return {
+    ...x, focusIndex: (x.focusIndex ?? Math.max(0, x.exercises.findIndex((exercise) => exercise.sets.some((set) => !set.done)))) === ei && x.exercises[ei]?.sets.some((st) => st.done) ? ei + 1 : x.focusIndex,
     exercises: x.exercises.flatMap((y, i) => {
       if (i !== ei) return [y];
       const doneSets = y.sets.filter((st) => st.done);
@@ -163,7 +166,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       // 이미 끝낸 세트는 원래 종목에 남기고, 남은 세트만 새 종목으로 (기록 손실 방지)
       return doneSets.length ? [{ ...y, sets: doneSets }, next] : [next];
     }),
-  }));
+  }; });
   const addSet = (ei: number) => patch((x) => ({
     ...x, exercises: x.exercises.map((y, i) => {
       if (i !== ei) return y;
@@ -231,7 +234,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       </Sheet>
       <Sheet open={!!noteFor} onClose={() => setNoteFor(null)} title="기록 · 메모">
         <div className="stack">
-          <div><b>최근 운동 기록</b>{noteFor && lastTwo(done, noteFor)[0].length > 0 ? <p className="small muted">{lastTwo(done, noteFor)[0].map((set) => `${set.weightKg ? `${fmtKg(set.weightKg)}kg` : '맨몸 또는 무게 미입력'} × ${set.reps}회`).join(' · ')}</p> : <p className="small muted">아직 기록이 없어요.</p>}</div>
+          <div><b>최근 운동 기록</b>{noteFor && latestRecordedSets(done, noteFor).length > 0 ? <p className="small muted">{latestRecordedSets(done, noteFor).map((set) => `${set.weightKg ? `${fmtKg(set.weightKg)}kg` : '맨몸 또는 무게 미입력'} × ${set.reps}회`).join(' · ')}</p> : <p className="small muted">아직 기록이 없어요.</p>}</div>
           <label htmlFor="exercise-note"><b>운동 메모</b></label>
           <textarea id="exercise-note" rows={4} value={noteText} onChange={(ev) => setNoteText(ev.target.value)} placeholder="예: 팔꿈치 45도, 의자 높이 4번" />
           <p className="small muted">다음에 이 종목을 할 때 맨 위에 보여요.</p>
@@ -472,7 +475,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>
           <div className="workout-quick-actions" aria-label="운동 바로가기">
             <button onClick={openInfo}>운동 안내</button>
-            <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setSwapFor({ ei: fi, id: ex.id }); }}>운동 대체</button>
+            <button disabled={!e.sets.some((set) => !set.done && !set.isWarmup)} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setSwapFor({ ei: fi, id: ex.id }); }}>운동 대체</button>
             <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setNoteFor(ex.id); setNoteText(data.notes[ex.id] ?? ''); }}>기록 · 메모</button>
           </div>
           <main className="workout-main">
