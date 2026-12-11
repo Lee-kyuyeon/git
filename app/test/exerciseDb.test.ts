@@ -82,6 +82,19 @@ test('the confirmed leg press mapping uses the reviewed sled exercise', () => {
   assert.equal(mediaIdFor('leg_press'), '10Z2DXU');
 });
 
+test('pec deck uses the reviewed seated fly animation', async () => {
+  const { reviewFinding } = await import('../src/media/reviewFindings.ts');
+  assert.equal(mediaIdFor('pec_deck'), 'v3xmPAR');
+  assert.equal(reviewFinding('pec_deck', 'v3xmPAR')?.outcome, 'matched');
+  assert.equal(reviewFinding('pec_deck', 'other'), undefined);
+});
+
+test('parallel dip uses the visually reviewed parallel bar animation', async () => {
+  const { reviewFinding } = await import('../src/media/reviewFindings.ts');
+  assert.equal(mediaIdFor('parallel_dip'), 'X6C6i5Y');
+  assert.match(reviewFinding('parallel_dip', 'X6C6i5Y')!.observation, /평행봉/);
+});
+
 test('review notes describe the reviewed candidate, not a user replacement', async () => {
   const { reviewFinding } = await import('../src/media/reviewFindings.ts');
   assert.equal(reviewFinding('chest_supported_row', mediaIdFor('chest_supported_row'))?.candidateId, '7vG5o25');
@@ -127,7 +140,7 @@ test('review notes describe the reviewed candidate, not a user replacement', asy
   assert.equal(reviewFinding('machine_crunch', mediaIdFor('machine_crunch'))?.candidateId, 'Wgaz7pm');
   assert.equal(reviewFinding('assisted_dip', mediaIdFor('assisted_dip'))?.candidateId, 'J60bN17');
   assert.equal(mediaIdFor('machine_incline_press'), undefined);
-  assert.equal(mediaIdFor('assisted_pull_up'), undefined);
+  assert.equal(mediaIdFor('assisted_pull_up'), 'kiJ4Z2K');
   assert.equal(reviewFinding('db_kickback', mediaIdFor('db_kickback'))?.candidateId, 'UmpPAAe');
   assert.equal(reviewFinding('crunch')?.candidateId, 'TFqbd8t');
   assert.equal(reviewFinding('crunch')?.outcome, 'uncertain');

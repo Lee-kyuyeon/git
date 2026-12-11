@@ -9,6 +9,8 @@ export interface MediaReviewFinding {
 }
 
 export const MEDIA_REVIEW_FINDINGS: Readonly<Record<string, MediaReviewFinding>> = {
+  pec_deck: { candidateId: 'v3xmPAR', outcome: 'matched', observation: '앉아 양쪽 펙덱 손잡이를 가슴 앞에서 모으는 반복 동작과 가슴 근육 표시를 확인했습니다.', guideCheck: 'pending' },
+  parallel_dip: { candidateId: 'X6C6i5Y', outcome: 'matched', observation: 'GIF는 평행봉 손잡이를 잡고 몸을 내렸다 미는 맨몸 딥스입니다. 제공처 글 설명은 벤치 딥스로 실제 영상과 다릅니다.', displayNote: '영상은 평행봉 딥스예요. 어깨가 편안한 깊이까지만 내려가세요.', guideCheck: 'pending' },
   machine_preacher_curl: { candidateId: 'b6hQYMb', outcome: 'matched', observation: '팔 패드에 위팔을 지지하고 머신 손잡이를 당기는 시범을 확인했습니다.', guideCheck: 'pending' },
   machine_crunch: { candidateId: 'Wgaz7pm', outcome: 'matched', observation: '머신에 앉아 몸통을 말아 내리는 시범을 확인했습니다.', guideCheck: 'pending' },
   assisted_dip: { candidateId: 'J60bN17', outcome: 'matched', observation: '무릎을 보조 패드에 두고 손잡이를 밀어 딥스를 수행하는 시범을 확인했습니다.', guideCheck: 'pending' },
@@ -17,7 +19,7 @@ export const MEDIA_REVIEW_FINDINGS: Readonly<Record<string, MediaReviewFinding>>
   machine_seated_row: { candidateId: '7I6LNUG', outcome: 'matched', observation: '앉아서 로우 머신 손잡이를 몸통 방향으로 당기는 시범을 확인했습니다.', guideCheck: 'pending' },
   machine_lateral_raise: { candidateId: 'dRTfGZT', outcome: 'matched', observation: '앉아서 머신의 팔 패드를 옆으로 들어 올리는 시범을 확인했습니다.', guideCheck: 'pending' },
   machine_incline_press: { candidateId: 'o17Jfkt', outcome: 'mismatch', observation: 'API 이름은 인클라인 체스트 프레스지만 영상은 위에서 아래로 당기는 머신을 보여 연결하지 않았습니다.', guideCheck: 'pending' },
-  assisted_pull_up: { candidateId: '5ipN0iE', outcome: 'uncertain', observation: 'API의 보조 풀업 후보 GIF가 404를 반환해 자세를 확인하지 못했습니다.', guideCheck: 'pending' },
+  assisted_pull_up: { candidateId: 'kiJ4Z2K', outcome: 'matched', observation: '보조 머신 패드에 무릎을 대고 손잡이를 잡아 몸을 당긴 뒤 내려오는 시범과 등 근육 표시를 확인했습니다. 이전 후보 5ipN0iE는 GIF가 404였습니다.', guideCheck: 'pending' },
   band_curl: {
     candidateId: '3omWx6P', outcome: 'matched',
     observation: '밴드를 발로 밟고 팔꿈치를 몸 옆에 두어 굽히는 동작을 확인했습니다. 시범은 양팔을 번갈아 수행합니다.',

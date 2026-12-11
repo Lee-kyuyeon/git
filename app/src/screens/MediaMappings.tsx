@@ -5,6 +5,8 @@ import { getMedia, mediaIdFor, searchMedia, MediaError, type MediaItem, type Med
 import { matchEvidence } from '../media/matchEvidence.ts';
 import { reviewStatus, REVIEW_LABELS } from '../media/reviewStatus.ts';
 import { reviewFinding } from '../media/reviewFindings.ts';
+import { MOTIONS } from '../data/motion.ts';
+import { DEMOS } from '../data/demos.ts';
 
 export function MediaMappings({ onBack }: { onBack: () => void }) {
   const { data, update } = useStore();
@@ -20,6 +22,7 @@ export function MediaMappings({ onBack }: { onBack: () => void }) {
   const generation = useRef(0);
   useEffect(() => { setResults([]); setCandidate(undefined); setNotice(''); setState('idle'); setBroken(false); setImageLoaded(false); }, [selected?.id]);
   const mapped = EXERCISES.filter((e) => mediaIdFor(e.id, data.mediaMappings)).length;
+  const fallback = EXERCISES.filter((e) => !mediaIdFor(e.id, data.mediaMappings) && (MOTIONS[e.id] || DEMOS[e.id])).length;
   const open = (ex: Exercise) => { generation.current++; setSelected(ex); setQuery(ex.nameEn); };
   const search = async () => {
     setState('busy'); setResults([]); setCandidate(undefined); setImageLoaded(false); setNotice('');
@@ -37,8 +40,8 @@ export function MediaMappings({ onBack }: { onBack: () => void }) {
   return <div className="screen"><div className="stack">
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={() => { generation.current++; selected ? setSelected(undefined) : onBack(); }}>‹</button><div className="title">운동 시범 연결</div></div>
     <p className="small muted">운동 ID 또는 입력한 검색어가 ExerciseDB에 전달됩니다. 프로필과 운동 기록은 전송하지 않습니다. 출처: <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a></p>
-    {!selected ? <><div className="card"><b>연결 {mapped} / {EXERCISES.length}</b><p className="small muted">자동 연결은 확인된 운동만 제공합니다. 이름이 비슷해도 기구·자세·주동근을 확인해 주세요.</p><div className="row" style={{ marginTop: 10 }}><button className={`chip ${filter === 'missing' ? 'on' : ''}`} onClick={() => setFilter('missing')}>미연결</button><button className={`chip ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>전체</button></div></div>
-      <div className="stack">{EXERCISES.filter((e) => filter === 'all' || !mediaIdFor(e.id, data.mediaMappings)).map((e) => <button className="option" key={e.id} onClick={() => open(e)}><span className="grow"><b>{e.nameKo}</b><span className="small muted"> · {e.nameEn}</span></span><span className="tiny">{mediaIdFor(e.id, data.mediaMappings) ? '연결됨' : data.mediaMappings && Object.hasOwn(data.mediaMappings, e.id) ? '사용자 연결 해제' : REVIEW_LABELS[reviewStatus(e.id)]} ›</span></button>)}</div></> : <>
+    {!selected ? <><div className="card"><b>ExerciseDB GIF 연결 {mapped} / {EXERCISES.length}</b><p className="small muted">GIF가 없는 운동 중 {fallback}종은 별도의 3D 또는 영상 시범이 있어요. 자동 연결은 확인된 운동만 제공합니다. 이름이 비슷해도 기구·자세·주동근을 확인해 주세요.</p><div className="row" style={{ marginTop: 10 }}><button className={`chip ${filter === 'missing' ? 'on' : ''}`} onClick={() => setFilter('missing')}>GIF 미연결</button><button className={`chip ${filter === 'all' ? 'on' : ''}`} onClick={() => setFilter('all')}>전체</button></div></div>
+      <div className="stack">{EXERCISES.filter((e) => filter === 'all' || !mediaIdFor(e.id, data.mediaMappings)).map((e) => <button className="option" key={e.id} onClick={() => open(e)}><span className="grow"><b>{e.nameKo}</b><span className="small muted"> · {e.nameEn}</span></span><span className="tiny">{mediaIdFor(e.id, data.mediaMappings) ? 'GIF 연결됨' : MOTIONS[e.id] ? '3D 참고 시범' : DEMOS[e.id] ? '실사 영상 시범' : data.mediaMappings && Object.hasOwn(data.mediaMappings, e.id) ? '사용자 연결 해제' : REVIEW_LABELS[reviewStatus(e.id)]} ›</span></button>)}</div></> : <>
       <div className="card stack"><div><b>{selected.nameKo}</b>{!mediaIdFor(selected.id, data.mediaMappings) && <p className="small muted">검토 상태: {REVIEW_LABELS[reviewStatus(selected.id)]}</p>}<p className="small muted">{selected.nameEn} · {selected.equipment.join(', ')} · {selected.primary.join(', ')}</p></div>
       {(() => { const finding = reviewFinding(selected.id, mediaIdFor(selected.id, data.mediaMappings)); return finding ? <div className="small"><b>시범 검토 기록</b><p>{finding.observation}</p><p className="muted">{finding.guideSource ? <>공식 자료 일부 대조: <a href={finding.guideSource.url} target="_blank" rel="noopener noreferrer">{finding.guideSource.name}</a> · {finding.guideSource.scope}</> : '운동 설명의 공식 자료 대조: 확인 대기'} · <a href={`https://oss.exercisedb.dev/api/v1/exercises/${finding.candidateId}`} target="_blank" rel="noopener noreferrer">ExerciseDB 원본 정보</a></p></div> : null; })()}
       <label>영문 운동명 또는 동의어<input value={query} maxLength={100} onChange={(e) => setQuery(e.target.value)} /></label><button className="btn primary block" disabled={state === 'busy' || query.trim().length < 2} onClick={search}>ExerciseDB 검색</button>

@@ -17,6 +17,9 @@ function retryTime(response: Response): number {
   return Number.isFinite(date) ? Math.max(Date.now() + 1000, date) : Date.now() + 60_000;
 }
 export const DEFAULT_MEDIA_MAP: Readonly<Record<string, string>> = {
+  pec_deck: 'v3xmPAR',
+  parallel_dip: 'X6C6i5Y',
+  assisted_pull_up: 'kiJ4Z2K',
   bb_bench_press: 'EIeI8Vf',
   db_bench_press: 'SpYC0Kp',
   machine_chest_press: 'DOoWcnA',
