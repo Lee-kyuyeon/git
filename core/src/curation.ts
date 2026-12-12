@@ -2,11 +2,12 @@ import { EXERCISE_BY_ID, EXERCISES } from './exercises.ts';
 import { alternativesFor, estimateSeconds, generateProgram, isAvailable } from './routineGenerator.ts';
 import type { Goal, Muscle, Profile, Program, ProgramDay } from './types.ts';
 
-export type CurationKind = 'health' | 'beginner' | 'strength' | 'fatLoss' | 'upper' | 'lower' | 'arms' | 'shoulder';
+export type CurationKind = 'health' | 'beginner' | 'strength' | 'hypertrophy' | 'fatLoss' | 'upper' | 'lower' | 'arms' | 'shoulder';
 export const CURATIONS: ReadonlyArray<{ id: CurationKind; name: string; description: string; goal: Goal; focus: Muscle[] }> = [
   { id: 'health', name: '전신 건강', description: '전신을 균형 있게 움직이며 기초 체력을 기릅니다.', goal: 'health', focus: [] },
   { id: 'beginner', name: '운동 시작', description: '적은 세트와 여유 있는 강도로 자세를 익힙니다.', goal: 'health', focus: [] },
   { id: 'strength', name: '근력 향상', description: '기본 동작을 꾸준히 연습하며 근력을 기릅니다.', goal: 'strength', focus: [] },
+  { id: 'hypertrophy', name: '근육 발달', description: '전신 근육을 균형 있게 단련합니다.', goal: 'hypertrophy', focus: [] },
   { id: 'fatLoss', name: '체지방 관리', description: '전신 근력 운동을 꾸준히 이어가는 플랜입니다.', goal: 'fatLoss', focus: [] },
   { id: 'upper', name: '상체 집중', description: '등과 가슴을 우선하되 전신의 균형도 고려합니다.', goal: 'hypertrophy', focus: ['chest', 'lats'] },
   { id: 'arms', name: '팔 집중', description: '팔 앞뒤 근육을 우선하며 상체를 함께 단련합니다.', goal: 'hypertrophy', focus: ['biceps', 'triceps'] },
