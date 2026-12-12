@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FOOD_REFERENCES, nutritionFor, searchOnlineFoods, type FoodReference } from '../food.ts';
 import { uid, useStore } from '../store.tsx';
 import { todayWorkoutCalories } from '../nutrition.ts';
+import { localDay } from '../nutritionAdvice.ts';
 type Prediction = { label: string; score: number };
 export function Food({ onBack }: { onBack: () => void }) {
   const { data, update } = useStore();
@@ -21,6 +22,7 @@ export function Food({ onBack }: { onBack: () => void }) {
   const [manualFat, setManualFat] = useState('');
   const [preview, setPreview] = useState('');
   const [notice, setNotice] = useState('');
+  const [auditDay, setAuditDay] = useState(() => localDay(new Date()));
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState<FoodReference[]>([]);
   const [searchState, setSearchState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -62,6 +64,8 @@ export function Food({ onBack }: { onBack: () => void }) {
   const amount = Number(grams);
   const nutrition = reference && nutritionFor(reference, amount);
   const today = new Date().toDateString();
+  const todayKey = localDay(new Date());
+  const auditMeals = (data.meals ?? []).filter(m => localDay(new Date(m.at)) === auditDay);
   const recent = [...(data.meals ?? [])].reverse().filter((m, i, all) => m.grams > 0 && all.findIndex(x => x.name === m.name) === i).slice(0, 12).map(m => ({ label: `recent:${m.id}`, name: m.name, kcal: m.kcal * 100 / m.grams, protein: m.protein * 100 / m.grams, carbs: m.carbs * 100 / m.grams, fat: m.fat * 100 / m.grams, fdcId: 0, source: m.source }));
   const localResults = [...(data.favoriteFoods ?? []), ...recent, ...FOOD_REFERENCES].filter((f, i, all) => all.findIndex(x => x.label === f.label) === i).filter(f => !query.trim() || f.name.toLowerCase().includes(query.trim().toLowerCase()));
   const workout = todayWorkoutCalories(data.sessions, data.profile?.bodyWeightKg);
@@ -94,9 +98,10 @@ export function Food({ onBack }: { onBack: () => void }) {
       <label>실제 먹은 양 (g) <input type="number" min="1" max="5000" value={grams} onChange={(e) => { setGrams(e.target.value); setPortion('g'); }} /></label>
       {!manual && reference && <p className="small">출처: {reference.sourceUrl || reference.fdcId ? <a href={reference.sourceUrl || `https://fdc.nal.usda.gov/food-details/${reference.fdcId}/nutrients`} target="_blank" rel="noreferrer">{reference.source || `USDA FoodData Central #${reference.fdcId}`}</a> : <span>{reference.source || '이전 기록'}</span>} · 100g 기준 {reference.kcal}kcal</p>}
       {!manual && nutrition && <p>추정 {nutrition.kcal}kcal · 단백질 {nutrition.protein}g · 탄수화물 {nutrition.carbs}g · 지방 {nutrition.fat}g</p>}
-      {manual ? <button className="btn primary block" disabled={!manualValid} onClick={() => { if (!manualValid) return; update((d) => ({ ...d, meals: [...(d.meals ?? []), { id: uid(), at: Date.now(), name: manualName.trim(), grams: Number(grams), kcal: Number(manualKcal), protein: Number(manualProtein), carbs: Number(manualCarbs), fat: Number(manualFat), source: '사용자 직접 입력' }] })); setManualName(''); setManualKcal(''); setManualProtein(''); setManualCarbs(''); setManualFat(''); setGrams(''); setNotice('오늘 식단에 추가했어요.'); }}>확인 후 기록</button> : <button className="btn primary block" disabled={!reference || !nutrition} onClick={() => { if (!reference || !nutrition) return; update((d) => ({ ...d, meals: [...(d.meals ?? []), { id: uid(), at: Date.now(), name: reference.name, grams: amount, ...nutrition, source: reference.source || `USDA FDC ${reference.fdcId}` }] })); setGrams(''); setNotice('오늘 식단에 추가했어요.'); }}>확인 후 기록</button>}
+      {manual ? <button className="btn primary block" disabled={!manualValid} onClick={() => { if (!manualValid) return; update((d) => ({ ...d, mealDaysComplete: { ...d.mealDaysComplete, [todayKey]: false }, meals: [...(d.meals ?? []), { id: uid(), at: Date.now(), name: manualName.trim(), grams: Number(grams), kcal: Number(manualKcal), protein: Number(manualProtein), carbs: Number(manualCarbs), fat: Number(manualFat), source: '사용자 직접 입력' }] })); setManualName(''); setManualKcal(''); setManualProtein(''); setManualCarbs(''); setManualFat(''); setGrams(''); setNotice('오늘 식단에 추가했어요.'); }}>확인 후 기록</button> : <button className="btn primary block" disabled={!reference || !nutrition} onClick={() => { if (!reference || !nutrition) return; update((d) => ({ ...d, mealDaysComplete: { ...d.mealDaysComplete, [todayKey]: false }, meals: [...(d.meals ?? []), { id: uid(), at: Date.now(), name: reference.name, grams: amount, ...nutrition, source: reference.source || `USDA FDC ${reference.fdcId}` }] })); setGrams(''); setNotice('오늘 식단에 추가했어요.'); }}>확인 후 기록</button>}
       {notice && <p className="journey-success" role="status">✓ {notice}</p>}
     </div>
-    <div ref={logSection} className="card journey-section food-log"><b>오늘 기록 · {meals.length ? `${Math.round(meals.reduce((n, m) => n + m.kcal, 0))}kcal` : '아직 없어요'}</b><p className="tiny muted">기록된 음식의 추정 합계입니다. 기록하지 않은 음식은 포함되지 않습니다.</p>{meals.map((m) => <div className="row between small food-log-row" key={m.id}><span>{m.name} {m.grams}g · {m.kcal}kcal</span><button className="btn sm" aria-label={`${m.name} 기록 삭제`} onClick={() => update((d) => ({ ...d, meals: (d.meals ?? []).filter((x) => x.id !== m.id) }))}>삭제</button></div>)}</div>
+    <div className="card stack"><b>식단 기록 확인</b><p className="small muted">하루에 먹은 것을 모두 적었다면 표시해 주세요. 빠진 식사가 있으면 코치가 섭취 부족으로 판단하지 않아요.</p><label>확인할 날짜 <input type="date" max={todayKey} value={auditDay} onChange={e => setAuditDay(e.target.value)} /></label><p className="small muted">선택한 날짜에 {auditMeals.length}개 음식이 기록되어 있어요.</p><label className="coach-save-choice"><input type="checkbox" checked={!!data.mealDaysComplete?.[auditDay] && auditMeals.length > 0} disabled={!auditDay || auditDay > todayKey || !auditMeals.length} onChange={e => { const checked = e.target.checked; update(d => ({ ...d, mealDaysComplete: { ...d.mealDaysComplete, [auditDay]: checked } })); }} />이 날짜에 먹은 식사를 모두 기록했어요</label><p className="tiny muted">음식을 추가하거나 삭제하면 해당 날짜 확인은 해제됩니다.</p></div>
+    <div ref={logSection} className="card journey-section food-log"><b>오늘 기록 · {meals.length ? `${Math.round(meals.reduce((n, m) => n + m.kcal, 0))}kcal` : '아직 없어요'}</b><p className="tiny muted">기록된 음식의 추정 합계입니다. 기록하지 않은 음식은 포함되지 않습니다.</p>{meals.map((m) => <div className="row between small food-log-row" key={m.id}><span>{m.name} {m.grams}g · {m.kcal}kcal</span><button className="btn sm" aria-label={`${m.name} 기록 삭제`} onClick={() => update((d) => ({ ...d, mealDaysComplete: { ...d.mealDaysComplete, [localDay(new Date(m.at))]: false }, meals: (d.meals ?? []).filter((x) => x.id !== m.id) }))}>삭제</button></div>)}</div>
   </div></div>;
 }

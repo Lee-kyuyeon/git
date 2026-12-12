@@ -79,6 +79,8 @@ export interface AppData {
   activeLocationId?: string;
   sessions: Session[];
   favoriteFoods?: FoodReference[];
+  /** 날짜별로 사용자가 식사 기록을 완료했다고 확인한 상태 */
+  mealDaysComplete?: Record<string, boolean>;
   compositionRecords?: BodyComposition[];
   meals?: Array<{ id: string; at: number; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; source: string }>;
   diary?: Array<{ date: string; mood?: string; sleepHours?: number; tags: string[]; note: string }>;

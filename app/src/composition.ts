@@ -7,7 +7,8 @@ export interface BodyComposition {
   waterL?: number; note?: string;
 }
 export function analyzeComposition(data: AppData, now = Date.now()) {
-  const byDate = new Map((data.compositionRecords ?? []).filter(r => r.fatKg != null && r.muscleKg != null).map(r => [r.date, { date: r.date, fatKg: r.fatKg!, muscleKg: r.muscleKg!, weightKg: r.weightKg }]));
+  const today = new Date(now); const currentDay = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const byDate = new Map((data.compositionRecords ?? []).filter(r => r.date <= currentDay && r.fatKg != null && r.muscleKg != null).map(r => [r.date, { date: r.date, fatKg: r.fatKg!, muscleKg: r.muscleKg!, weightKg: r.weightKg }]));
   const records = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
   let trend = compositionTrend(records);
   if (records.length >= 3 && trend.status !== 'insufficient') {
@@ -35,14 +36,14 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
 
   if (performance) signals.push(performance);
   if (pain) signals.push('최근 운동 중 불편 기록이 있어 해당 동작을 중단하고 확인하세요.');
-  let proposal: { index: number; exerciseId: string; sets: number; description: string } | undefined;
-  if (!pain && tiring.length >= 2 && data.program && data.profile && !data.active) {
+  let proposal: { index: number; exerciseId: string; sets: number; description: string; reason: string } | undefined;
+  if (!pain && (tiring.length >= 2 || (trend.status === 'review' && tiring.length >= 1)) && data.program && data.profile && !data.active) {
     const index = nextDayIndex(data); const day = data.program.days[index];
     const candidate = day?.exercises.find(e => e.sets > 1);
     if (day && candidate) {
       const change = { action: 'reduce', exerciseId: candidate.exerciseId, sets: candidate.sets - 1 };
       const result = validateCoachChange(change, day, data.profile);
-      if (result.ok) proposal = { index, exerciseId: candidate.exerciseId, sets: change.sets, description: result.description };
+      if (result.ok) proposal = { index, exerciseId: candidate.exerciseId, sets: change.sets, description: result.description, reason: tiring.length >= 2 ? '최근 2주에 피로·힘듦 기록이 2회 이상입니다.' : '근육량 감소 가능성과 최근 피로 기록이 함께 있어 회복을 검토합니다.' };
     }
   }
   return { trend, signals, pain, proposal };

@@ -1,8 +1,9 @@
 import { OwunMascot } from '../components/OwunMascot.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { EXERCISE_BY_ID, validateCoachChange, type ProgramDay } from '@core';
+import { EXERCISE_BY_ID, validateCoachChange, type ProgramDay, type CoachChange } from '@core';
 import { setSelectedProgram, useStore } from '../store.tsx';
 import { coachContext, daySummary, parseCoachOutput } from '../coach.ts';
+import { personalCoachReport, personalCoachSnapshot } from '../personalCoach.ts';
 import { completedSessions, nextDayIndex } from '../logic.ts';
 
 type Message = { role: 'user' | 'assistant'; text: string };
@@ -15,6 +16,7 @@ export function Coach({ onBack }: { onBack: () => void }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'thinking' | 'error'>('idle');
   const [progress, setProgress] = useState('');
   const [pending, setPending] = useState<Pending>();
+  const [healthPending, setHealthPending] = useState<{ index: number; change: CoachChange; description: string; reason: string; snapshot: string }>();
   const worker = useRef<Worker>();
   const dataRef = useRef(data); dataRef.current = data;
   const querySnapshot = useRef<{ index: number; snapshot: string }>();
@@ -60,11 +62,18 @@ export function Coach({ onBack }: { onBack: () => void }) {
   };
   const send = () => {
     const text = input.trim().slice(0, 500);
-    if (!text || status !== 'ready' || !data.profile || !data.program) return;
-    setInput(''); setPending(undefined); append({ role: 'user', text });
+    if (!text || status === 'loading' || status === 'thinking' || !data.profile || !data.program) return;
+    setInput(''); setPending(undefined); setHealthPending(undefined); append({ role: 'user', text });
     if (/통증|아프|아파|저림|부상|어지|생리.*(이상|악화)/.test(text)) {
       append({ role: 'assistant', text: '통증이나 불편이 있는 동작은 중단하세요. 증상이 지속되거나 심하면 의료 전문가와 상담하세요. 이 코치는 진단하지 않습니다.' }); return;
     }
+    if (/인바디|체성분|체지방|근육량|식단|영양|단백질|먹|음식|칼로리|다이어트|섭취|피곤|피로|회복|컨디션|루틴.*(조정|변경|추천|바꿔)|운동.*(조정|추천|계획|변경|바꿔)/.test(text)) {
+      const report = personalCoachReport(data);
+      append({ role: 'assistant', text: report.text });
+      if (report.proposal) setHealthPending({ ...report.proposal, snapshot: personalCoachSnapshot(data) });
+      return;
+    }
+    if (status !== 'ready') { append({ role: 'assistant', text: '인바디·식단 분석은 바로 이용할 수 있어요. 그 밖의 자유 대화는 아래 모델을 먼저 실행해 주세요.' }); return; }
     const index = nextDayIndex(data);
     querySnapshot.current = { index, snapshot: JSON.stringify({ profile: data.profile, program: data.program, active: data.active }) };
     const selectedPlan = data.plans?.find((plan) => plan.id === data.selectedPlanId);
@@ -82,22 +91,41 @@ export function Coach({ onBack }: { onBack: () => void }) {
     update((d) => d.program ? setSelectedProgram(d, { ...d.program, days: d.program.days.map((day, i) => i === pending.index ? checked.day : day) }) : d);
     setPending(undefined); append({ role: 'assistant', text: '루틴 변경을 적용했습니다. 새 운동의 무게는 직접 확인해 주세요.' });
   };
+  const applyHealth = () => {
+    if (!healthPending) return;
+    const current = dataRef.current;
+    if (current.active || !current.profile || !current.program || personalCoachSnapshot(current) !== healthPending.snapshot) { setHealthPending(undefined); append({ role: 'assistant', text: '기록이나 루틴이 바뀌어 제안이 만료됐어요. 다시 분석해 주세요.' }); return; }
+    const fresh = personalCoachReport(current).proposal;
+    if (!fresh || fresh.index !== healthPending.index || JSON.stringify(fresh.change) !== JSON.stringify(healthPending.change)) { setHealthPending(undefined); append({ role: 'assistant', text: '현재 기록에 맞는 제안이 아니어서 적용하지 않았어요.' }); return; }
+    const change = fresh.change;
+    const checked = validateCoachChange(change, current.program.days[fresh.index]!, current.profile);
+    if (!checked.ok) { setHealthPending(undefined); append({ role: 'assistant', text: checked.reason }); return; }
+    const signature = healthPending.snapshot;
+    update(d => {
+      if (d.active || !d.profile || !d.program || personalCoachSnapshot(d) !== signature) return d;
+      const day = d.program.days[fresh.index]; if (!day) return d;
+      const result = validateCoachChange(change, day, d.profile); if (!result.ok) return d;
+      return setSelectedProgram(d, { ...d.program, days: d.program.days.map((item, i) => i === fresh.index ? result.day : item) });
+    });
+    setHealthPending(undefined); append({ role: 'assistant', text: '확인한 변경안을 선택된 운동 계획에 적용했어요.' });
+  };
   return <div className="screen"><div className="stack">
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">로컬 AI 코치</div></div>
     <div className="coach-greeting"><OwunMascot size={96} mood="plan" /><div><b>무엇을 도와드릴까요?</b><p>운동 기록을 함께 살펴봐요.</p></div></div>
-    <div className="coach-prompts" aria-label="추천 질문">{['오늘 운동 알려줘', '최근 운동 기록 보여줘'].map((question) => <button key={question} onClick={() => setInput(question)}>{question}</button>)}</div>
-    <div className="card small coach-settings"><b>이 기기에서 처리</b><p>프로필과 운동 기록은 기기 안에서만 처리합니다. 현재는 루틴 설명, 최근 기록, 운동 교체·제외와 세트 줄이기를 지원합니다. 의료 진단은 제공하지 않습니다.</p>
+    <div className="coach-prompts" aria-label="추천 질문">{['인바디와 식단 분석해줘', '루틴 조정 제안해줘', '오늘 운동 알려줘', '최근 운동 기록 보여줘'].map((question) => <button key={question} onClick={() => setInput(question)}>{question}</button>)}</div>
+    <div className="card small coach-settings"><b>이 기기에서 처리</b><p>인바디·식단 코칭은 저장된 기록을 기기에서 고정 규칙으로 분석하며 모델 다운로드 없이 이용할 수 있습니다. 다른 자유 대화는 로컬 모델을 사용합니다. 의료 진단은 제공하지 않습니다.</p>
       <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
       {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 다운로드 및 실행'}</button>}
       {status === 'loading' && <p aria-live="polite">{progress}</p>}
       {status === 'error' && <p role="alert">모델을 실행하지 못했습니다. 연결·저장 공간을 확인하세요. 기존 운동 기능은 계속 이용할 수 있습니다.</p>}
       {(status === 'ready' || status === 'thinking') && <p>모델 준비됨 · {status === 'thinking' ? '생각 중…' : '기기 내 실행'}</p>}
       <label className="coach-save-choice"><input type="checkbox" checked={saved} onChange={(e) => { const checked = e.target.checked; update((d) => ({ ...d, settings: { ...d.settings, saveCoachChat: checked }, coachMessages: checked ? messages : undefined })); }} /> 대화 기기에 저장 (백업에도 포함)</label>
-      <button className="btn sm" onClick={() => { setMessages([]); setPending(undefined); update((d) => ({ ...d, coachMessages: undefined })); }}>대화 지우기</button>
+      <button className="btn sm" onClick={() => { setMessages([]); setPending(undefined); setHealthPending(undefined); update((d) => ({ ...d, coachMessages: undefined })); }}>대화 지우기</button><p>단백질 참고: <a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noreferrer">ISSN 운동과 단백질 가이드라인</a>. 음식 기록과 추세는 추정치입니다.</p>
     </div>
-    <div className="coach-conversation" aria-live="polite">{messages.length === 0 && <p className="coach-empty">{status === 'ready' ? '궁금한 운동을 물어보세요.' : '모델을 실행하면 이곳에서 대화할 수 있어요.'}</p>}{messages.map((m, i) => <div className={`coach-message ${m.role}`} key={i}><b>{m.role === 'user' ? '나' : '오운 코치'}</b><div>{m.text}</div></div>)}</div>
+    <div className="coach-conversation" aria-live="polite">{messages.length === 0 && <p className="coach-empty">{status === 'ready' ? '궁금한 운동을 물어보세요.' : '인바디와 식단을 물어보세요. 다른 자유 대화는 모델을 실행한 뒤 이용할 수 있어요.'}</p>}{messages.map((m, i) => <div className={`coach-message ${m.role}`} key={i}><b>{m.role === 'user' ? '나' : '오운 코치'}</b><div>{m.text}</div></div>)}</div>
     {pending && <div className="card"><b>변경안 확인</b><p>{pending.description}</p><p className="small muted">기구와 근육군 조건을 검사했습니다. 목표·회복에 적합한지는 직접 확인하세요. 기존 프로그램의 다음 운동일이 변경됩니다.</p><button className="btn primary" onClick={apply}>이 변경 적용</button><button className="btn" onClick={() => setPending(undefined)}>취소</button></div>}
-    <label className="coach-input">코치에게 질문<textarea rows={3} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="예: 오늘 운동 설명해 줘" /></label>
-    <button className="btn primary block" disabled={status !== 'ready' || !input.trim()} onClick={send}>보내기</button>
+    {healthPending && <div className="card"><b>다음 운동 변경안</b><p>{healthPending.description}</p><p className="small muted">{healthPending.reason} 기록과 현재 계획을 다시 확인한 뒤 선택한 계획에만 적용합니다.</p><button className="btn primary" onClick={applyHealth}>이 변경 적용</button><button className="btn" onClick={() => setHealthPending(undefined)}>유지하기</button></div>}
+    <label className="coach-input">코치에게 질문<textarea rows={3} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="예: 인바디와 식단 분석해줘" /></label>
+    <button className="btn primary block" disabled={status === 'loading' || status === 'thinking' || !input.trim()} onClick={send}>보내기</button>
   </div></div>;
 }
