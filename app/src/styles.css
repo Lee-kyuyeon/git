@@ -1,50 +1,13 @@
-/* LiftQuest 디자인: 굵은 테두리 + 단단한 그림자의 게임 카드 스타일 (네오 브루탈리즘) */
+/* 오운 공통 테마: 차분한 파스텔과 읽기 쉬운 기본 대비 */
 :root {
-  --bg: #f3efe6;
-  --surface: #ffffff;
-  --surface-2: #ece6fb;
-  --ink: #1c1633;
-  --line: #1c1633;
-  --text: #1c1633;
-  --muted: #6d6787;
-  --accent: #6c4cff;
-  --accent-ink: #ffffff;
-  --accent-soft: #e6e0ff;
-  --gold: #ffb703;
-  --gold-ink: #1c1633;
-  --good: #19b97f;
-  --warn: #f29a1f;
-  --bad: #f04f4f;
-  --body: #f7f3ea;
-  --muscle-off: #ddd6ee;
-  --shadow: 3px 3px 0 var(--ink);
-  --shadow-sm: 2px 2px 0 var(--ink);
-  --radius: 14px;
-  --radius-sm: 10px;
-  --tab-h: 66px;
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151225;
-    --surface: #211c38;
-    --surface-2: #2c2650;
-    --ink: #0a0814;
-    --line: #3e3670;
-    --text: #f1eeff;
-    --muted: #a59ec8;
-    --accent: #8c73ff;
-    --accent-ink: #0d0a1c;
-    --accent-soft: #352a73;
-    --body: #2a2445;
-    --muscle-off: #3a3360;
-    --shadow: 3px 3px 0 #000;
-    --shadow-sm: 2px 2px 0 #000;
-    color-scheme: dark;
-  }
+  --bg:#faf7f7; --surface:#fff; --surface-2:#f2edf9; --ink:#433b4b;
+  --line:#e9e0e8; --text:#302934; --muted:#766d7b; --accent:#a44d70;
+  --accent-ink:#fff; --accent-soft:#f9e8ed; --gold:#ffe9ab; --gold-ink:#51402e;
+  --good:#288b73; --warn:#a35d19; --bad:#b83b4c; --body:#fbf8f7;
+  --muscle-off:#e3dce5; --shadow:0 5px 18px #7d5b6c0d; --shadow-sm:0 3px 9px #7d5b6c0e;
+  --radius:20px; --radius-sm:12px; --tab-h:66px;
+  --safe-b:env(safe-area-inset-bottom, 0px); --safe-t:env(safe-area-inset-top, 0px);
+  color-scheme:light;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -92,7 +55,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .card.tap:active, .btn:active:not(:disabled), .option:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* 버튼 */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 50px; padding: 0 18px; border-radius: 12px; font-weight: 850; background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow-sm); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 50px; padding: 0 18px; border-radius: 12px; font-weight: 700; background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow-sm); }
 a.btn { text-decoration: none; color: inherit; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.gold { background: var(--gold); color: var(--gold-ink); }
@@ -409,14 +372,6 @@ a.btn { text-decoration: none; color: inherit; }
 .wellness-stat { border-radius: 16px; padding: 14px; background: var(--surface-2); }
 
 /* 부드러운 일상 기록과 운동 코칭을 위한 공통 테마 */
-:root {
-  --bg: #f8f7fa; --surface: #fff; --surface-2: #f2f1f7;
-  --ink: #252331; --line: #e7e5ec; --text: #252331; --muted: #6e6a7a;
-  --accent: #6656d8; --accent-ink: #fff; --accent-soft: #efedff;
-  --gold: #f7d887; --gold-ink: #3c321b; --good: #358f77;
-  --shadow: 0 5px 20px rgba(48, 39, 68, .06); --shadow-sm: none;
-  --radius: 20px; --radius-sm: 14px;
-}
 .card { border: 1px solid var(--line); box-shadow: var(--shadow); }
 .card.hero { background: #e8e4ff; color: #38315e; }
 .card.hero .muted { color: #625b80; }
@@ -460,11 +415,6 @@ a.btn { text-decoration: none; color: inherit; }
 .focus-action-bar { background: linear-gradient(transparent, #f8f7fa 20%); }
 .focus-rest-label { background: #efedf5; color: #5143b9; }
 .focus-rest-label span { color: #625e6d; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #181721; --surface: #25232f; --surface-2: #32303d; --ink: #f2f0f8; --line: #45414f; --text: #f2f0f8; --muted: #bbb5c7; --accent: #aaa0ff; --accent-ink: #211b48; --accent-soft: #3e385b; --shadow: none; color-scheme: dark; }
-  .card.hero { background: #423b68; color: #fff; }
-  .card.hero .muted { color: #d5cee9; }
-}
 
 /* 오늘의 기록: 부드러운 색감과 읽기 쉬운 카드 중심 탐색 */
 .home-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 3px 3px; }
@@ -749,7 +699,6 @@ a.btn { text-decoration: none; color: inherit; }
 .workout-set-progress .done { background: #e8f1ef; color: #568a80; }
 
 /* Owun pastel theme: readable surfaces with a soft, consistent character. */
-:root { --bg:#faf7f7; --surface:#fff; --surface-2:#f2edf9; --ink:#433b4b; --line:#e9e0e8; --text:#302934; --muted:#766d7b; --accent:#b66785; --accent-ink:#fff; --accent-soft:#f9e8ed; --gold:#ffe9ab; --gold-ink:#51402e; --good:#288b73; --warn:#a35d19; --bad:#b83b4c; --body:#fbf8f7; --muscle-off:#e3dce5; --shadow:0 5px 18px #7d5b6c0d; --shadow-sm:0 3px 9px #7d5b6c0e; --radius:20px; --radius-sm:12px; color-scheme:light; }
 .card { border-width:1px; }
 .btn { border-width:1px; min-height:48px; }
 .btn.primary { border-color:#b66785; }
@@ -979,3 +928,52 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .daily-plan-item b { color:#a65979; }.daily-plan-item button { color:#9c5270; font-size:12px; font-weight:700; white-space:nowrap; }
 .daily-plan > .tiny { margin:6px 0 0; }
 .quick-meal-item { display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid var(--line); padding-top:10px; }.quick-meal-item p { margin:4px 0; }.quick-meal-item .btn { flex:none; }
+/* 차분한 정보 계층: 주요 행동을 먼저, 부가 정보는 필요한 곳에서 */
+.home-header { padding: 8px 2px 2px; }
+.home-header h1 { font-size:26px; font-weight:760; letter-spacing:-.035em; }
+.home-header p { color:#706873; }
+.home-location { background:#fff; border-color:#e9e2e7; }
+.home-location > summary { min-height:56px; font-size:13px; }
+.home-location > summary b { color:#3e3440; font-weight:750; }
+.today-workout { padding:20px; background:#fff; border-color:#eee3e9; box-shadow:0 10px 28px #66505e0d; }
+.today-workout .routine-name { margin-top:14px; font-size:23px; }
+.today-workout .btn.primary { background:#a44d70; border-color:#a44d70; min-height:54px; }
+.today-workout .home-exercise-list .list-row { min-height:50px; border-bottom:1px solid #f1eaf0; }
+.today-workout .home-exercise-list .list-row:last-child { border-bottom:0; }
+.daily-plan { background:#fff; }
+.daily-plan-item { grid-template-columns:38px minmax(0,1fr) auto; border-color:#f2ebef; }
+.day-overview { background:#f8eef2; border:1px solid #f0e2e9; }
+.day-nutrition strong { letter-spacing:-.03em; }
+.quick-actions:has(> :only-child) { grid-template-columns:1fr; }
+.food-intro { background:#f6ebf1; }
+.nutrition-summary { background:#fff; }
+.nutrition-cards > div { background:#f7f2f8; }
+.food-show-more { min-height:44px; color:#98516f; font-size:13px; font-weight:700; text-align:left; }
+.food-search .option { min-height:48px; }
+.coach-settings { display:block; }
+.coach-settings > summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; min-height:32px; }
+.coach-settings > summary::-webkit-details-marker { display:none; }
+.coach-settings > summary::after { content:'＋'; color:#a44d70; font-size:20px; }
+.coach-settings[open] > summary::after { content:'−'; }
+.coach-settings > :not(summary) { margin-top:10px; }
+.coach-greeting { background:#f1ebf7; }
+.coach-greeting p { color:#706474; }
+.coach-conversation { min-height:92px; }
+.workout-form-guide p { line-height:1.55; }
+.workout-preview .preview-exercise { border-color:#ede4e9; box-shadow:0 4px 14px #6b4c5c08; }
+@media (max-width:350px) { .today-workout { padding:16px; } .daily-plan-item { grid-template-columns:34px minmax(0,1fr); } .daily-plan-item button { grid-column:2; justify-self:start; } }
+.screen a:not(.btn) { color:#914864; text-underline-offset:3px; }
+.coach-composer { position:sticky; bottom:calc(var(--tab-h) + var(--safe-b)); z-index:10; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; padding:10px; margin:0 -2px; border:1px solid #eee1e9; border-radius:18px; background:#fffcfdf5; box-shadow:0 7px 22px #624a5714; backdrop-filter:blur(12px); }
+.coach-composer .coach-input { min-width:0; }
+.coach-composer textarea { resize:vertical; min-height:48px; max-height:150px; }
+.coach-composer .btn { min-width:64px; }
+@media (max-width:350px) { .coach-composer { gap:6px; padding:8px; }.coach-composer .btn { min-width:56px; padding-inline:10px; } }
+.food-confirm[hidden] { display:none; }
+.workout-current-summary { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 14px; margin:0 0 12px; border:1px solid #eadde6; border-radius:14px; background:#fff; color:#4b3945; font-size:13px; }
+.workout-current-summary span { color:#8b6377; font-weight:700; }.workout-current-summary b { text-align:right; font-variant-numeric:tabular-nums; }
+.home-recovery-note { margin:10px 0 0; padding:10px 12px; border-radius:12px; background:#f8f0e7; color:#775332; font-size:13px; line-height:1.5; }
+/* iPhone에서 작은 입력 글자로 인해 화면이 확대되지 않도록 합니다. */
+.screen input:not([type="checkbox"]):not([type="radio"]), .screen textarea, .screen select { font-size:16px; }
+/* 텍스트가 올라가는 강조색은 밝은 파스텔 배경과 구분해 대비를 확보합니다. */
+.workout-focus.workout-light, .workout-preview { --accent:#a44d70; }
+.workout-light .workout-primary, .workout-preview .btn.primary, .workout-preview .chip.on, .workout-preview .bottom-cta .btn.primary, .stage-voice.on, .workout-rpe button[aria-pressed="true"], .detail-light-tabs button.on { background:#a44d70; border-color:#a44d70; color:#fff; }

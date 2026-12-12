@@ -106,7 +106,15 @@ export function Coach({ onBack }: { onBack: () => void }) {
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">로컬 AI 코치</div></div>
     <div className="coach-greeting"><OwunMascot size={96} mood="plan" /><div><b>무엇을 도와드릴까요?</b><p>운동 기록을 함께 살펴봐요.</p></div></div>
     <div className="coach-prompts" aria-label="추천 질문">{['인바디와 식단 분석해줘', '루틴 조정 제안해줘', '오늘 운동 알려줘', '최근 운동 기록 보여줘'].map((question) => <button key={question} onClick={() => setInput(question)}>{question}</button>)}</div>
-    <div className="card small coach-settings"><b>이 기기에서 처리</b><p>인바디·식단 코칭은 저장된 기록을 기기에서 고정 규칙으로 분석하며 모델 다운로드 없이 이용할 수 있습니다. 다른 자유 대화는 로컬 모델을 사용합니다. 의료 진단은 제공하지 않습니다.</p>
+    <div className="coach-conversation" aria-live="polite">{messages.length === 0 && <p className="coach-empty">{status === 'ready' ? '궁금한 운동을 물어보세요.' : '인바디와 식단을 물어보세요. 다른 자유 대화는 모델을 실행한 뒤 이용할 수 있어요.'}</p>}{messages.map((m, i) => <div className={`coach-message ${m.role}`} key={i}><b>{m.role === 'user' ? '나' : '오운 코치'}</b><div>{m.text}</div></div>)}</div>
+    {pending && <div className="card"><b>변경안 확인</b><p>{pending.description}</p><p className="small muted">기구와 근육군 조건을 검사했습니다. 목표·회복에 적합한지는 직접 확인하세요. 기존 프로그램의 다음 운동일이 변경됩니다.</p><button className="btn primary" onClick={apply}>이 변경 적용</button><button className="btn" onClick={() => setPending(undefined)}>취소</button></div>}
+    {healthPending && <div className="card"><b>다음 운동 변경안</b><p>{healthPending.description}</p><p className="small muted">{healthPending.reason} 기록과 현재 계획을 다시 확인한 뒤 선택한 계획에만 적용합니다.</p><button className="btn primary" onClick={applyHealth}>이 변경 적용</button><button className="btn" onClick={() => setHealthPending(undefined)}>유지하기</button></div>}
+    <div className="coach-composer">
+    <label className="coach-input">코치에게 질문<textarea rows={2} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="예: 인바디와 식단 분석해줘" /></label>
+    <button className="btn primary block" disabled={status === 'loading' || status === 'thinking' || !input.trim()} onClick={send}>보내기</button>
+    </div>
+    {status === 'loading' && <p className="small muted" role="status">{progress}</p>}
+    <details className="card small coach-settings"><summary><b>기기 내 코칭과 모델 설정</b></summary><p>인바디·식단 코칭은 저장된 기록을 기기에서 고정 규칙으로 분석하며 모델 다운로드 없이 이용할 수 있습니다. 다른 자유 대화는 로컬 모델을 사용합니다. 의료 진단은 제공하지 않습니다.</p>
       <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 화면을 이동해도 준비가 계속됩니다. 이미 저장된 파일은 다시 사용하며, 기기의 저장 공간 관리로 파일이 삭제된 경우 다시 내려받을 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
       {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 준비 및 실행'}</button>}
 
@@ -115,12 +123,7 @@ export function Coach({ onBack }: { onBack: () => void }) {
       {(status === 'ready' || status === 'thinking') && <p>모델 준비됨 · {status === 'thinking' ? '생각 중…' : '기기 내 실행'}</p>}
       <label className="coach-save-choice"><input type="checkbox" checked={saved} onChange={(e) => { const checked = e.target.checked; update((d) => ({ ...d, settings: { ...d.settings, saveCoachChat: checked }, coachMessages: checked ? messages : undefined })); }} /> 대화 기기에 저장 (백업에도 포함)</label>
       <button className="btn sm" onClick={() => { setMessages([]); setPending(undefined); setHealthPending(undefined); update((d) => ({ ...d, coachMessages: undefined })); }}>대화 지우기</button><p>단백질 참고: <a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noreferrer">ISSN 운동과 단백질 가이드라인</a>. 음식 기록과 추세는 추정치입니다.</p>
-    </div>
-    <div className="coach-conversation" aria-live="polite">{messages.length === 0 && <p className="coach-empty">{status === 'ready' ? '궁금한 운동을 물어보세요.' : '인바디와 식단을 물어보세요. 다른 자유 대화는 모델을 실행한 뒤 이용할 수 있어요.'}</p>}{messages.map((m, i) => <div className={`coach-message ${m.role}`} key={i}><b>{m.role === 'user' ? '나' : '오운 코치'}</b><div>{m.text}</div></div>)}</div>
-    {pending && <div className="card"><b>변경안 확인</b><p>{pending.description}</p><p className="small muted">기구와 근육군 조건을 검사했습니다. 목표·회복에 적합한지는 직접 확인하세요. 기존 프로그램의 다음 운동일이 변경됩니다.</p><button className="btn primary" onClick={apply}>이 변경 적용</button><button className="btn" onClick={() => setPending(undefined)}>취소</button></div>}
-    {healthPending && <div className="card"><b>다음 운동 변경안</b><p>{healthPending.description}</p><p className="small muted">{healthPending.reason} 기록과 현재 계획을 다시 확인한 뒤 선택한 계획에만 적용합니다.</p><button className="btn primary" onClick={applyHealth}>이 변경 적용</button><button className="btn" onClick={() => setHealthPending(undefined)}>유지하기</button></div>}
-    <label className="coach-input">코치에게 질문<textarea rows={3} value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="예: 인바디와 식단 분석해줘" /></label>
-    <button className="btn primary block" disabled={status === 'loading' || status === 'thinking' || !input.trim()} onClick={send}>보내기</button>
+    </details>
   </div></div>;
 }
 

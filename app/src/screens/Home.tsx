@@ -58,11 +58,6 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
           <summary><span>오늘 운동 장소 <b>{currentLocation?.name ?? '장소 선택'}</b></span><span>변경 ›</span></summary>
           <Locations />
         </details>
-        <section className="card daily-plan" aria-label="오운의 오늘 계획"><div className="row between"><div><span className="home-section-kicker">TODAY WITH OWUN</span><h2 className="home-section-title">오운의 오늘 계획</h2></div><OwunMascot size={58} mood={concern ? 'rest' : 'plan'} /></div>
-          <div className="daily-plan-item"><b>운동</b><span>{data.active ? '진행 중인 운동을 이어갈 수 있어요.' : health.todaySessions ? `오늘 완료 ${health.todaySessions}회 · 충분히 회복해요.` : concern ? '기록한 컨디션을 보니 가볍게 움직이거나 휴식을 고려해요.' : schedule.scheduledToday === false ? `선택한 운동 요일은 아니에요. 다음 선택 요일까지 ${schedule.nextInDays}일 · 원하면 운동할 수 있어요.` : `${day.name} 미리보기에서 오늘 상태를 확인해요.`}</span></div>
-          <div className="daily-plan-item"><b>식사</b><span>{health.todayFood ? `오늘 음식 ${health.todayFood}개 기록 · 빠진 식사가 있는지 확인해요.` : '아직 기록이 없어요. 먹은 음식을 간편하게 적어봐요.'}</span><button onClick={openFood}>기록하기 ›</button></div>
-          <div className="daily-plan-item"><b>회복</b><span>{health.todayDiary ? `${health.todayDiary.sleepHours !== undefined ? `기록한 수면 ${health.todayDiary.sleepHours}시간` : '수면 시간 미입력'}${health.todayDiary.tags.length ? ` · ${health.todayDiary.tags.join(' · ')}` : ''}` : '오늘 컨디션 기록이 없어요.'}</span><button onClick={openWellness}>확인하기 ›</button></div>
-          <p className="tiny muted">현재 저장된 기록 기준의 안내예요. 기록이 없으면 추정하지 않아요.</p></section>
         {/* 오늘의 미션 */}
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>
@@ -80,27 +75,29 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
             <p className="small muted">나의 설정과 운동 기록을 바탕으로 준비했어요.</p>
             <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
               {(Object.keys(gain) as Region[]).filter((r) => (gain[r] ?? 0) >= 1).map((r) => (
-                <span key={r} className="tag accent">{REGIONS[r].name} +{Math.round(gain[r]!)}</span>
+                <span key={r} className="tag accent">{REGIONS[r].name}</span>
               ))}
             </div>
-            <div style={{ marginTop: 8 }}>
-              {day.exercises.slice(0, 4).map((e) => (
+            {concern && <p className="home-recovery-note">오늘 기록한 컨디션을 살펴 가벼운 운동이나 휴식도 고려해 주세요.</p>}
+            {!concern && schedule.scheduledToday === false && <p className="home-recovery-note">오늘은 선택한 운동 요일이 아니에요. 원할 때 운동할 수 있어요.</p>}
+            {tired.length > 0 && (
+              <p className="small" style={{ marginTop: 8, color: 'var(--warn)', fontWeight: 700 }}>
+                {tired.map((m) => `${MUSCLE_KO[m]} 회복 참고 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
+              </p>
+            )}
+            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>{health.todaySessions ? '다음 운동 미리보기' : '오늘 운동 확인하기'}</button>
+            <div className="home-exercise-list" style={{ marginTop: 8 }}>
+              {day.exercises.slice(0, 3).map((e) => (
                 <button key={e.exerciseId} className="list-row" style={{ padding: '8px 0' }} onClick={() => guide.openExercise(e.exerciseId)}>
                   <span className="exercise-order">{day.exercises.indexOf(e) + 1}</span><span className="grow small">{EXERCISE_BY_ID.get(e.exerciseId)!.nameKo} {e.caution && <span className="tag warn">가볍게</span>}</span>
                   <span className="tiny muted num">{e.sets}세트 · {e.repMin}-{e.repMax}회</span>
                   <span className="muted small">ⓘ</span>
                 </button>
               ))}
-              {day.exercises.length > 4 && (
-                <div className="small muted" style={{ padding: '8px 0 0' }}>외 {day.exercises.length - 4}종목 · 시작하면 미리보기에서 전부 보고 바꿀 수 있어요</div>
+              {day.exercises.length > 3 && (
+                <div className="small muted" style={{ padding: '8px 0 0' }}>외 {day.exercises.length - 3}종목 · 미리보기에서 모두 확인하고 바꿀 수 있어요</div>
               )}
             </div>
-            {tired.length > 0 && (
-              <p className="small" style={{ marginTop: 8, color: 'var(--warn)', fontWeight: 700 }}>
-                {tired.map((m) => `${MUSCLE_KO[m]} 추정 회복 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
-              </p>
-            )}
-            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>{health.todaySessions ? '다음 운동 미리보기' : '오늘 운동 확인하기'}</button>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 운동</button>
               <button className="btn sm grow" onClick={() => start(null)}>자유 운동</button>
@@ -109,8 +106,13 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
           </div>
         )}
 
+        <section className="card daily-plan" aria-label="오운의 오늘 계획"><div className="row between"><div><span className="home-section-kicker">TODAY WITH OWUN</span><h2 className="home-section-title">오운의 오늘 계획</h2></div><OwunMascot size={58} mood={concern ? 'rest' : 'plan'} /></div>
+          <div className="daily-plan-item"><b>운동</b><span>{data.active ? '진행 중인 운동을 이어갈 수 있어요.' : health.todaySessions ? `오늘 완료 ${health.todaySessions}회 · 충분히 회복해요.` : concern ? '기록한 컨디션을 보니 가볍게 움직이거나 휴식을 고려해요.' : schedule.scheduledToday === false ? `선택한 운동 요일은 아니에요. 다음 선택 요일까지 ${schedule.nextInDays}일 · 원하면 운동할 수 있어요.` : `${day.name} 미리보기에서 오늘 상태를 확인해요.`}</span></div>
+          <div className="daily-plan-item"><b>식사</b><span>{health.todayFood ? `오늘 음식 ${health.todayFood}개 기록 · 빠진 식사가 있는지 확인해요.` : '아직 기록이 없어요. 먹은 음식을 간편하게 적어봐요.'}</span><button onClick={openFood}>기록하기 ›</button></div>
+          <div className="daily-plan-item"><b>회복</b><span>{health.todayDiary ? `${health.todayDiary.sleepHours !== undefined ? `기록한 수면 ${health.todayDiary.sleepHours}시간` : '수면 시간 미입력'}${health.todayDiary.tags.length ? ` · ${health.todayDiary.tags.join(' · ')}` : ''}` : '오늘 컨디션 기록이 없어요.'}</span><button onClick={openWellness}>확인하기 ›</button></div>
+          <p className="tiny muted">현재 저장된 기록 기준의 안내예요. 기록이 없으면 추정하지 않아요.</p></section>
+
         <div className="day-overview">
-          <div className="mascot-hello"><div><b>오늘도 함께해요!</b><span>나만의 운동 친구 오운이</span></div><OwunMascot size={100} /></div>
           <div className="day-overview-top"><div><span className="day-eyebrow">MY DAILY LOG</span><h2>나의 하루</h2></div><span className="day-date">{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span></div>
           <div className="day-nutrition"><span>오늘 기록한 식단</span><strong>{meals.length ? mealTotal('kcal').toLocaleString() : '—'} <small>kcal</small></strong><span>{meals.length ? `${meals.length}개의 음식 기록 · 영양 정보는 추정치예요` : '식사를 기록하면 이곳에서 볼 수 있어요'}</span></div>
           {meals.length > 0 && <div className="macro-row" aria-label="기록된 영양소 합계"><span>탄수화물 <b>{mealTotal('carbs')}g</b></span><span>단백질 <b>{mealTotal('protein')}g</b></span><span>지방 <b>{mealTotal('fat')}g</b></span></div>}
@@ -122,9 +124,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
           </div>
         </div>
         <div className="quick-actions">
-          <button onClick={openFood}><span className="quick-icon peach">▣</span><span><b>식단 기록</b><small>음식 검색 · 사진</small></span><span aria-hidden="true">›</span></button>
           <button onClick={openCoach}><span className="quick-icon lilac">✦</span><span><b>AI 코치</b><small>오늘의 궁금한 점</small></span><span aria-hidden="true">›</span></button>
-          <button onClick={openWellness}><span className="quick-icon mint">☼</span><span><b>나의 컨디션</b><small>일기 · 주간 리포트</small></span><span aria-hidden="true">›</span></button>
         </div>
 
         {/* 플레이어 카드 */}

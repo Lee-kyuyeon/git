@@ -499,6 +499,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         </header>
         {e && ex ? <>
           <div className="workout-heading"><div><span>오늘의 운동 · {fi + 1} / {s.exercises.length}</span><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>무게 조정</button></div>
+          <div className="workout-current-summary" role="group" aria-label="현재 세트와 목표"><span>{resting ? '휴식 중' : cur ? (cur.isWarmup ? '워밍업' : `${workIndex(ci)} / ${workCount}세트`) : '이 종목 완료'}</span><b>{resting ? mmss(restLeft) : cur ? `${weightText} · 목표 ${cur.reps}회` : '다음 동작을 확인해요'}</b></div>
           <div className="workout-stage">
             <ExerciseCoach key={ex.id} id={ex.id} stage />
             {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} coachingCue={localCoach.cue} recentRpe={recentRpe} />}
@@ -506,7 +507,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           {GUIDES[ex.id] && <section className="workout-form-guide" aria-label="자세 핵심 안내">
             <div className="row between"><div className="owun-form-title"><OwunMascot size={42} mood="plan" /><b>오운의 자세 핵심</b></div><button onClick={openInfo}>자세히 보기 ›</button></div>
             <p><span>준비</span>{GUIDES[ex.id]!.setup[0]}</p>
-            <p><span>동작</span>{GUIDES[ex.id]!.steps.join(' · ')}</p>
+            <p><span>동작</span>{GUIDES[ex.id]!.steps[0]}</p>
             {GUIDES[ex.id]!.breath && <p><span>호흡</span>{GUIDES[ex.id]!.breath}</p>}
             {GUIDES[ex.id]!.mistakes[0] && <p><span>주의</span>{GUIDES[ex.id]!.mistakes[0]} · 통증이 생기면 멈추세요.</p>}
           </section>}
