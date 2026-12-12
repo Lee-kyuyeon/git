@@ -157,9 +157,9 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             ))}
           </div>
           {underCovered(program).length > 0 && (
-            <div className="card flat small">⏱️ 시간이 빠듯해 {underCovered(program).map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요. 시간이나 횟수를 늘리면 더 좋아요.</div>
+            <div className="card flat small">선택한 기구와 불편 부위를 고려하면 {underCovered(program).map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요. 운동 조건을 확인하고 통증이 지속되면 전문가와 상담해 주세요.</div>
           )}
-          <p className="tiny muted">퀘스트 목표 세트 수는 근육 성장 연구에서 권장하는 부위별 주간 볼륨으로 정했어요.</p>
+          <p className="tiny muted">목표 세트 수는 일반적인 출발점이며 개인의 안전이나 효과를 보장하지 않아요.</p>
         </div>
       ),
     },

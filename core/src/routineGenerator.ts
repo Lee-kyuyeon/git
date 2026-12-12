@@ -1,6 +1,6 @@
 import type { Equipment, Exercise, Goal, Muscle, PlannedExercise, Profile, Program, ProgramDay } from './types.ts';
 import { ALL_MUSCLES, MACHINES } from './types.ts';
-import { EXERCISES } from './exercises.ts';
+import { EXERCISES, NON_REP_EXERCISES } from './exercises.ts';
 
 /*
  * 볼륨 목표 기반 루틴 생성기 (근거: docs/05-anatomy-science-review.md)
@@ -33,9 +33,9 @@ const BASE_TARGET: Record<Goal, Record<Size, number>> = {
 
 const EXPERIENCE_FACTOR = { beginner: 0.75, intermediate: 1, advanced: 1.25 } as const;
 
-/** 세션당 부위별 상한. 이를 넘으면 근비대 추가 이득이 검출되지 않음 (Pelland 외, ~11 fractional) */
+/** 목표 계산에 쓰는 휴리스틱 상한. 개인별 효과나 실제 수행량의 상한을 보장하지 않음. */
 export const SESSION_CAP = 10;
-/** 주간 상한 (Pelland 외, ~31 fractional 이후 추가 이득 미검출) */
+/** 목표 계산의 주간 상한. */
 export const WEEKLY_CAP = 24;
 
 /** 사무직 목·어깨 통증 완화에 도움이 되는 부위 (Andersen 외 직장 내 근력훈련 RCT) */
@@ -101,7 +101,7 @@ const SCHEME: Record<Goal, { compound: Scheme; isolation: Scheme }> = {
     compound: { sets: 4, repMin: 3, repMax: 6, restSec: 180, targetRpe: 8 },
     isolation: { sets: 3, repMin: 6, repMax: 10, restSec: 90, targetRpe: 8 },
   },
-  // 근비대: 실패에 가까울수록 유리 (Robinson 외 2024) → 고립은 RPE 9
+  // 일반적인 시작점일 뿐 개인별 최적 강도로 검증된 처방은 아님.
   hypertrophy: {
     compound: { sets: 4, repMin: 6, repMax: 10, restSec: 120, targetRpe: 8 },
     isolation: { sets: 3, repMin: 10, repMax: 15, restSec: 75, targetRpe: 9 },
@@ -131,6 +131,7 @@ export function isAvailable(ex: Exercise, profile: Profile): boolean {
   const flatPress = ex.id === 'bb_bench_press' || ex.id === 'close_grip_bench' || ex.id === 'db_bench_press' || ex.id === 'db_fly';
   const hasRequired = (q: Equipment) => owned.has(q)
     || (q === 'bench' && flatPress && owned.has('flatBench'))
+    || (q === 'smithMachine' && ex.id === 'inverted_row' && owned.has('squatRack') && owned.has('barbell'))
     || (q === 'squatRack' && (ex.id === 'bb_bench_press' || ex.id === 'close_grip_bench') && owned.has('benchPressRack'));
   if (!ex.equipment.every(hasRequired)) return false;
   const maxDifficulty = profile.experience === 'beginner' ? 2 : 3;
@@ -172,7 +173,7 @@ export function generateProgram(profile: Profile, pool: Exercise[] = EXERCISES):
   const split = chooseSplit(profile.daysPerWeek);
   const templates = SPLITS[split];
   const dayTemplates = Array.from({ length: profile.daysPerWeek }, (_, d) => templates[d % templates.length]!);
-  const available = pool.filter((e) => !e.catalogOnly && isAvailable(e, profile));
+  const available = pool.filter((e) => !e.catalogOnly && isAvailable(e, profile) && jointConflicts(e, profile).length === 0);
   const targets = weeklyTargets(profile);
   const scheme = SCHEME[profile.goal];
   const budgetSec = profile.minutesPerSession * 60;
@@ -284,6 +285,6 @@ export function alternativesFor(exerciseId: string, profile: Profile, pool: Exer
     jointConflicts(e, profile).length * 8 +
     (e.lengthBias === 'lengthened' ? 1 : 0);
   return pool
-    .filter((e) => e.id !== exerciseId && isAvailable(e, profile) && e.primary.some((m) => target.primary.includes(m)))
-    .sort((a, b) => sim(b) - sim(a) || a.id.localeCompare(b.id));
+    .filter((e) => e.id !== exerciseId && !NON_REP_EXERCISES.has(e.id) && isAvailable(e, profile) && e.primary.some((m) => target.primary.includes(m)))
+    .sort((a, b) => jointConflicts(a, profile).length - jointConflicts(b, profile).length || sim(b) - sim(a) || a.id.localeCompare(b.id));
 }

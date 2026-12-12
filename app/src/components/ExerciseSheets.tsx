@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ALL_MUSCLES, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, alternativesFor, isAvailable, isBodyweightExercise,
+  ALL_MUSCLES, EXERCISES, EXERCISE_BY_ID, GUIDES, MUSCLE_INFO, NON_REP_EXERCISES, alternativesFor, isAvailable, isBodyweightExercise,
   type Muscle, type Profile,
 } from '@core';
 import { Chips, LineChart, Sheet } from './ui.tsx';
@@ -38,11 +38,12 @@ export function ExerciseList({ profile, onPick, action = '＋' }: { profile?: Pr
       <div className="card" style={{ padding: '4px 14px' }}>
         {list.map((e) => {
           const ok = profile ? isAvailable(e, profile) : true;
+          const conflict = profile ? e.stressedJoints.some((joint) => profile.injuries.includes(joint)) : false;
           return (
-            <button key={e.id} className="list-row" onClick={() => onPick(e.id)} style={{ opacity: ok ? 1 : 0.5 }}>
+            <button key={e.id} className="list-row" disabled={action === '＋' && (NON_REP_EXERCISES.has(e.id) || conflict)} onClick={() => onPick(e.id)} style={{ opacity: ok ? 1 : 0.5 }}>
               <span className="grow">
                 <b>{e.nameKo}</b>
-                <div className="small muted">{e.primary.map((x) => MUSCLE_KO[x]).join(', ')}{ok ? '' : ' · 기구 없음'}</div>
+                <div className="small muted">{e.primary.map((x) => MUSCLE_KO[x]).join(', ')}{ok ? '' : ' · 기구 또는 난이도 확인'}{action === '＋' && NON_REP_EXERCISES.has(e.id) ? ' · 시간·거리 기록 준비 중' : ''}{action === '＋' && conflict ? ' · 불편 부위 확인 필요' : ''}</div>
               </span>
               {e.lengthBias === 'lengthened' && <span className="tag">늘어난 위치</span>}
               <span className="muted bold">{action}</span>
@@ -67,7 +68,7 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
   const profile = data.profile;
   const sessions = completedSessions(data);
   const matching = id ? [...sessions].reverse().filter((s) => s.exercises.some((e) => e.exerciseId === id && e.sets.some((set) => set.done && !set.isWarmup))) : [];
-  const alts = id && profile ? alternativesFor(id, profile).slice(0, 6) : [];
+  const alts = id && profile ? alternativesFor(id, profile).filter((e) => !e.catalogOnly && !e.stressedJoints.some((j) => profile.injuries.includes(j))).slice(0, 6) : [];
   const hist = id ? e1rmHistory(sessions, id) : [];
   const last = id ? lastTwo(sessions, id)[0] : [];
   const conflicts = ex?.stressedJoints.filter((j) => profile?.injuries.includes(j)) ?? [];
@@ -87,7 +88,7 @@ export function ExerciseDetail({ id, onClose, onSwap, onOpenMuscle }: {
           <section className="detail-light-section"><h3>운동 방법</h3><ol className="detail-numbered">{g.steps.map((step, i) => <li key={`${i}-${step}`}><span>{i + 1}</span><p>{step}</p></li>)}</ol></section>
           <section className="detail-light-section"><h3>힘주는 부위와 호흡</h3><p>{g.feel}</p><p>{g.breath ?? '이 종목의 호흡 방법은 검증 대기 중이에요.'}</p></section>
           <section className="detail-light-section"><h3>주의사항</h3><ul>{g.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul><p>통증이 생기면 동작을 멈추세요.</p></section>
-          <p className="detail-light-source">{guideSource ? <>{guideSource.scope}는 <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>와 대조했습니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'}</p>
+          <p className="detail-light-source">{guideSource ? <>기존 부분 대조 기록: <a href={guideSource.url} target="_blank" rel="noopener noreferrer">{guideSource.name ?? 'ACE'} 자료</a>의 {guideSource.scope}. 개인별 안전성과 전체 설명을 검증한 것은 아닙니다.</> : '운동 설명의 공식 자료 교차 검증은 진행 중입니다.'}</p>
           {alts.length > 0 && onSwap && <details className="detail-alternatives"><summary>대체 운동 보기</summary>{alts.map((a) => <div key={a.id} className="list-row"><span className="grow small">{a.nameKo}</span><button className="btn sm" onClick={() => onSwap(a.id)}>바꾸기</button></div>)}</details>}
         </>}
         {tab === 'muscle' && <section className="detail-light-section"><h3>사용 근육</h3><BodyMap primary={ex.primary} secondary={ex.secondary} size={180} onTap={onOpenMuscle} /><p className="detail-light-subtitle">일반적인 위치를 나타낸 지도예요. 실제 근육 활성도를 측정한 결과는 아닙니다.</p><p><b>주동근</b> · {ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>{ex.secondary.length > 0 && <p><b>보조근</b> · {ex.secondary.map((m) => MUSCLE_KO[m]).join(' · ')}</p>}</section>}
