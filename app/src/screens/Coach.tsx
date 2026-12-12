@@ -5,6 +5,7 @@ import { setSelectedProgram, useStore } from '../store.tsx';
 import { coachContext, daySummary, parseCoachOutput } from '../coach.ts';
 import { personalCoachReport, personalCoachSnapshot } from '../personalCoach.ts';
 import { completedSessions, nextDayIndex } from '../logic.ts';
+import { localModelSession } from '../data/localModelSession.ts';
 
 type Message = { role: 'user' | 'assistant'; text: string };
 type Pending = { day: ProgramDay; description: string; snapshot: string; index: number; change: unknown };
@@ -13,15 +14,13 @@ export function Coach({ onBack }: { onBack: () => void }) {
   const { data, update } = useStore();
   const [messages, setMessages] = useState<Message[]>(() => data.settings.saveCoachChat ? (data.coachMessages ?? []) : []);
   const [input, setInput] = useState('');
-  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'thinking' | 'error'>('idle');
-  const [progress, setProgress] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'thinking' | 'error'>(() => localModelSession.getSnapshot().status);
+  const [progress, setProgress] = useState(() => localModelSession.getSnapshot().progress);
   const [pending, setPending] = useState<Pending>();
   const [healthPending, setHealthPending] = useState<{ index: number; change: CoachChange; description: string; reason: string; snapshot: string }>();
-  const worker = useRef<Worker>();
   const dataRef = useRef(data); dataRef.current = data;
   const querySnapshot = useRef<{ index: number; snapshot: string }>();
   const saved = data.settings.saveCoachChat ?? false;
-  useEffect(() => () => { worker.current?.terminate(); }, []);
   const append = (message: Message) => {
     setMessages((previous) => {
       const next = [...previous, message].slice(-40);
@@ -29,17 +28,12 @@ export function Coach({ onBack }: { onBack: () => void }) {
       return next;
     });
   };
-  const load = () => {
-    worker.current?.terminate();
-    const w = new Worker(new URL('../coach.worker.ts', import.meta.url), { type: 'module' });
-    worker.current = w;
-    setStatus('loading'); setProgress('모델을 불러오는 중입니다.');
-    w.onerror = () => { w.terminate(); worker.current = undefined; setStatus('error'); };
-    w.onmessage = (event: MessageEvent<{ type: string; text?: unknown; status?: string; progress?: number }>) => {
-      const message = event.data;
-      if (message.type === 'progress') { setProgress(message.progress === undefined ? '모델 파일을 준비하는 중입니다.' : `파일 다운로드 ${Math.round(message.progress)}%`); return; }
-      if (message.type === 'ready') { setStatus('ready'); return; }
-      if (message.type === 'error') { setStatus('error'); w.terminate(); worker.current = undefined; return; }
+  useEffect(() => localModelSession.subscribe((snapshot, message) => {
+    setProgress(snapshot.progress);
+    if (snapshot.status !== 'ready') setStatus(snapshot.status);
+    else if (!message || message.type === 'ready') setStatus('ready');
+    if (!message) return;
+    if (message.type === 'error' && message.phase === 'ask') { setStatus('ready'); append({ role: 'assistant', text: '응답을 생성하지 못했어요. 다시 시도해 주세요.' }); return; }
       if (message.type !== 'result') return;
       setStatus('ready');
       const answer = parseCoachOutput(message.text);
@@ -57,9 +51,8 @@ export function Coach({ onBack }: { onBack: () => void }) {
         if (!result.ok) append({ role: 'assistant', text: `변경안을 적용할 수 없습니다. ${result.reason} 운동 이름이나 원하는 변경을 구체적으로 알려 주세요.` });
         else { setPending({ ...result, snapshot: query.snapshot, index: query.index, change: { ...answer, action: answer.intent } }); append({ role: 'assistant', text: '확인할 수 있는 변경안을 준비했습니다. 아래에서 내용을 검토해 주세요.' }); }
       } else append({ role: 'assistant', text: '현재는 오늘의 루틴, 최근 운동 기록, 운동 교체·제외·세트 줄이기 요청을 지원합니다. 운동 이름과 함께 다시 말씀해 주세요.' });
-    };
-    w.postMessage({ type: 'load' });
-  };
+  }), []);
+  const load = () => localModelSession.load();
   const send = () => {
     const text = input.trim().slice(0, 500);
     if (!text || status === 'loading' || status === 'thinking' || !data.profile || !data.program) return;
@@ -80,7 +73,7 @@ export function Coach({ onBack }: { onBack: () => void }) {
     const coachProfile = selectedPlan ? { ...data.profile, goal: selectedPlan.goal, daysPerWeek: selectedPlan.program.days.length, minutesPerSession: selectedPlan.minutesPerSession } : data.profile;
     const context = coachContext(data.program.days[index]!, coachProfile, data.sessions);
     setStatus('thinking');
-    worker.current?.postMessage({ type: 'ask', prompt: JSON.stringify({ context, question: text }) });
+    if (!localModelSession.post({ type: 'ask', prompt: JSON.stringify({ context, question: text }) })) setStatus('error');
   };
   const apply = () => {
     if (!pending) return;
@@ -114,8 +107,9 @@ export function Coach({ onBack }: { onBack: () => void }) {
     <div className="coach-greeting"><OwunMascot size={96} mood="plan" /><div><b>무엇을 도와드릴까요?</b><p>운동 기록을 함께 살펴봐요.</p></div></div>
     <div className="coach-prompts" aria-label="추천 질문">{['인바디와 식단 분석해줘', '루틴 조정 제안해줘', '오늘 운동 알려줘', '최근 운동 기록 보여줘'].map((question) => <button key={question} onClick={() => setInput(question)}>{question}</button>)}</div>
     <div className="card small coach-settings"><b>이 기기에서 처리</b><p>인바디·식단 코칭은 저장된 기록을 기기에서 고정 규칙으로 분석하며 모델 다운로드 없이 이용할 수 있습니다. 다른 자유 대화는 로컬 모델을 사용합니다. 의료 진단은 제공하지 않습니다.</p>
-      <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
-      {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 다운로드 및 실행'}</button>}
+      <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 화면을 이동해도 준비가 계속됩니다. 이미 저장된 파일은 다시 사용하며, 기기의 저장 공간 관리로 파일이 삭제된 경우 다시 내려받을 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
+      {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 준비 및 실행'}</button>}
+
       {status === 'loading' && <p aria-live="polite">{progress}</p>}
       {status === 'error' && <p role="alert">모델을 실행하지 못했습니다. 연결·저장 공간을 확인하세요. 기존 운동 기능은 계속 이용할 수 있습니다.</p>}
       {(status === 'ready' || status === 'thinking') && <p>모델 준비됨 · {status === 'thinking' ? '생각 중…' : '기기 내 실행'}</p>}
@@ -129,3 +123,4 @@ export function Coach({ onBack }: { onBack: () => void }) {
     <button className="btn primary block" disabled={status === 'loading' || status === 'thinking' || !input.trim()} onClick={send}>보내기</button>
   </div></div>;
 }
+
