@@ -974,3 +974,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .owun-feedback-bubble p { margin:0 0 10px; font-size:13px; }.owun-feedback-bubble p:last-child { margin-bottom:0; }
 .owun-feedback-bubble strong { display:block; color:#a05878; font-size:12px; }
 .owun-feedback > .tiny { margin:9px 2px 0; }
+.daily-plan { background:#fff8fb; }.daily-plan .home-section-title { margin-bottom:4px; }
+.daily-plan-item { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:8px; align-items:start; padding:10px 0; border-top:1px solid #f0e5ed; font-size:13px; line-height:1.5; }
+.daily-plan-item b { color:#a65979; }.daily-plan-item button { color:#9c5270; font-size:12px; font-weight:700; white-space:nowrap; }
+.daily-plan > .tiny { margin:6px 0 0; }
+.quick-meal-item { display:flex; justify-content:space-between; gap:10px; align-items:center; border-top:1px solid var(--line); padding-top:10px; }.quick-meal-item p { margin:4px 0; }.quick-meal-item .btn { flex:none; }

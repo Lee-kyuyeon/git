@@ -2,6 +2,7 @@ import { OwunMascot } from '../components/OwunMascot.tsx';
 import { useRef, useState } from 'react';
 import { useStore } from '../store.tsx';
 import { useNow } from '../hooks.ts';
+import { healthInsights } from '../healthInsights.ts';
 type Page = 'diary' | 'report' | 'fast';
 const moods = ['😊', '🙂', '😐', '😣', '😴'];
 const tags = ['운동', '수면 부족', '피로', '근육통', '생리', '배변', '기타'];
@@ -12,6 +13,7 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   const { data, update } = useStore();
   const now = useNow(1000);
   const [page, setPage] = useState<Page>('diary');
+  const [reportDays, setReportDays] = useState<7 | 28>(7);
   const [date, setDate] = useState(localDate(new Date()));
   const [editing, setEditing] = useState(false);
   const [mood, setMood] = useState('');
@@ -24,12 +26,8 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   const [hours, setHours] = useState(() => data.fasting?.schedule?.[new Date().getDay()]?.toString() ?? '');
   const entry = (data.diary ?? []).find((e) => e.date === date);
   const fasting = data.fasting ?? { history: [] };
-  const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
-  const weekStart = new Date(startOfToday); weekStart.setDate(weekStart.getDate() - 6);
-  const since = weekStart.getTime();
-  const meals = (data.meals ?? []).filter((m) => m.at >= since && m.at <= now);
-  const sessions = data.sessions.filter((s) => s.endedAt && s.startedAt >= since && s.startedAt <= now);
-  const diaryCount = (data.diary ?? []).filter((e) => e.date >= localDate(weekStart) && e.date <= localDate(startOfToday)).length;
+  const health = healthInsights(data, new Date(now), reportDays);
+  const weeklyGoal = data.plans?.find(plan => plan.id === data.selectedPlanId)?.daysPerWeek ?? data.profile?.daysPerWeek;
   const startEdit = () => { originalEntry.current = JSON.stringify(entry ?? null); setDraftConflict(false); setMood(entry?.mood ?? ''); setSelected(entry?.tags ?? []); setSleep(entry?.sleepHours?.toString() ?? ''); setNote(entry?.note ?? ''); setEditing(true); };
   const saveEntry = () => {
     if (JSON.stringify(entry ?? null) !== originalEntry.current) { setDraftConflict(true); return; }
@@ -53,11 +51,14 @@ export function Wellness({ onBack }: { onBack: () => void }) {
         <div className="row"><button className="btn primary grow" disabled={!date || (sleep !== '' && (!Number.isFinite(Number(sleep)) || Number(sleep) < 0 || Number(sleep) > 24))} onClick={saveEntry}>저장</button><button className="btn" onClick={() => setEditing(false)}>취소</button></div>
       </>}
     </div>}
-    {page === 'report' && <div className="card stack"><div><b>최근 7일 기록</b><p className="small muted">{localDate(weekStart)} ~ {localDate(startOfToday)} · 저장된 기록만 집계</p></div>
-      <div className="overview-grid"><div className="wellness-stat"><span className="tiny">운동 완료</span><div className="h2">{sessions.length}회</div></div><div className="wellness-stat"><span className="tiny">식단 항목</span><div className="h2">{meals.length}개</div></div><div className="wellness-stat"><span className="tiny">일기 작성</span><div className="h2">{diaryCount}일</div></div></div>
-      <p className="small">{sessions.length ? `운동 본세트 ${sessions.reduce((n, s) => n + s.exercises.reduce((v, e) => v + e.sets.filter((x) => x.done && !x.isWarmup).length, 0), 0)}개를 기록했어요.` : '완료한 운동 기록이 아직 없어요.'}</p>
-      <p className="small">{meals.length ? `기록한 단백질 합계는 약 ${Math.round(meals.reduce((n, m) => n + m.protein, 0))}g입니다. 빠진 식사는 포함되지 않아요.` : '식단 기록이 아직 없어요.'}</p>
-      <p className="tiny muted">수치는 기록의 요약이며 AI 평가나 건강 점수가 아닙니다. 식단 열량과 영양소는 추정치예요.</p>
+    {page === 'report' && <div className="card stack"><div><b>나의 변화 살펴보기</b><p className="small muted">{health.startKey} ~ {health.endKey} · 저장된 기록 기준</p></div>
+      <div className="row wrap" aria-label="분석 기간">{([7,28] as const).map(n => <button key={n} className={`chip ${reportDays === n ? 'on' : ''}`} aria-pressed={reportDays === n} onClick={() => setReportDays(n)}>{n === 7 ? '최근 7일' : '최근 28일'}</button>)}</div>
+      <div className="overview-grid"><div className="wellness-stat"><span className="tiny">운동 완료</span><div className="h2">{health.sessions}회</div></div><div className="wellness-stat"><span className="tiny">완료 본세트</span><div className="h2">{health.sets}세트</div></div><div className="wellness-stat"><span className="tiny">식단 기록</span><div className="h2">{health.foodDays}일</div></div></div>
+      {reportDays === 7 && weeklyGoal !== undefined && <p className="small">최근 7일 완료 {health.sessions}회 · 선택한 계획의 주간 목표 {weeklyGoal}회. 놓친 운동은 무리해서 몰아 하지 않아도 돼요.</p>}
+      <p className="small">식단 전체를 기록했다고 확인한 날 {health.completeDays}일{health.proteinAverage !== null ? ` · 확인한 날 평균 단백질 약 ${health.proteinAverage}g` : ' · 3일 이상 확인하면 단백질 평균을 볼 수 있어요.'}</p>
+      <p className="small">{health.sleepAverage !== null ? `기록한 ${health.sleepDays}일의 평균 수면 ${health.sleepAverage}시간` : '수면 기록이 없어 평균을 계산하지 않았어요.'}</p>
+      <div className="health-composition"><b>체성분 측정값</b>{([['체지방량', health.changes.fat, 'kg'], ['골격근량', health.changes.muscle, 'kg'], ['체지방률', health.changes.fatPercent, '%p']] as const).map(([label, change, unit]) => <p className="small" key={label}>{label}: {change ? `${change.from.value} → ${change.to.value} (${change.delta > 0 ? '+' : ''}${change.delta}${unit}) · ${change.from.date} ~ ${change.to.date}` : '기간 내 비교할 측정값이 부족해요'}</p>)}</div>
+      <p className="tiny muted">체성분 차이는 선택한 기간의 측정값 비교이며, 수분과 측정 조건에 따라 변할 수 있어요. 수치만으로 건강이나 운동 효과를 단정하지 않아요. 추정 근력 그래프는 기록 탭에서 볼 수 있어요.</p>
     </div>}
     {page === 'fast' && <div className="card stack"><div><b>선택형 단식 기록</b><p className="small muted">단식을 권장하거나 자동으로 시작하지 않습니다. 필요할 때 시작과 종료를 직접 기록하세요. 어지러움 등 불편이 있으면 중단하세요.</p></div>
       {fasting.startedAt ? <><div className="wellness-stat"><div className="small">경과 시간</div><div className="title num">{duration(fasting.startedAt, now)}</div><div className="tiny muted">시작 {new Date(fasting.startedAt).toLocaleString('ko-KR')}</div></div><button className="btn primary block" onClick={() => update((d) => { const f = d.fasting; if (!f?.startedAt) return d; return { ...d, fasting: { ...f, startedAt: undefined, history: [...f.history, { startedAt: f.startedAt, endedAt: Date.now() }] } }; })}>단식 종료</button></> : <button className="btn block" onClick={() => update((d) => ({ ...d, fasting: { history: d.fasting?.history ?? [], schedule: d.fasting?.schedule, startedAt: Date.now() } }))}>단식 기록 시작</button>}

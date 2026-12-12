@@ -93,6 +93,7 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
           {row('집중 부위', p.focusMuscles?.length ? p.focusMuscles.map((m) => MUSCLE_KO[m]).join(', ') : '없음')}
         </div>
 
+        <div className="card"><b>운동하기 좋은 요일 (선택)</b><p className="small muted">선택한 요일은 오늘 계획에만 참고해요. 놓친 운동을 몰아서 배정하지 않으며 언제든 바꿀 수 있어요.</p><div className="row wrap" role="group" aria-label="운동 가능 요일" style={{ gap:6, marginTop:10 }}>{['일','월','화','수','목','금','토'].map((name,day) => <button key={day} aria-label={`${name}요일 운동 가능`} disabled={!!data.active} aria-pressed={(p.availableDays ?? []).includes(day)} className={`chip ${(p.availableDays ?? []).includes(day) ? 'on' : ''}`} onClick={() => update(d => { if (!d.profile || d.active) return d; const current=d.profile.availableDays ?? []; return { ...d, profile:{ ...d.profile, availableDays: current.includes(day) ? current.filter(x=>x!==day) : [...current,day].sort((a,b)=>a-b) } }; })}>{name}</button>)}</div>{(p.availableDays ?? []).length > 0 && <p className="tiny muted">선택 {(p.availableDays ?? []).length}일 · 설정한 주간 운동 {p.daysPerWeek}회. 요일은 자유롭게 조정할 수 있어요.</p>}</div>
         <div className="card">
           <b>운동 중 알림</b>
           <div className="row between" style={{ marginTop: 10 }}>

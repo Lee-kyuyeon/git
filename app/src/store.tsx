@@ -40,6 +40,9 @@ export interface Session {
   exercises: SessionExercise[];
   feeling?: 'easy' | 'ok' | 'hard';
   readiness?: 'good' | 'tired' | 'uncomfortable';
+  preSleepHours?: number;
+  soreness?: 'none' | 'mild' | 'high';
+  menstrualDiscomfort?: boolean;
   availableMinutes?: number;
   readinessJoints?: Joint[];
   discomfortEvents?: Array<{ exerciseId: string; at: number }>;

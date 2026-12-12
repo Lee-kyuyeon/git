@@ -76,6 +76,8 @@ export interface Profile {
   goal: Goal;
   experience: Experience;
   daysPerWeek: number; // 2~6
+  /** 선택한 운동 가능 요일: 일요일 0 ~ 토요일 6. 빈 목록은 미설정. */
+  availableDays?: number[];
   minutesPerSession: number; // 30~90
   equipment: Equipment[];
   /** 보유 상태가 기록된 기구만 별도로 판단. 오래된 프로필은 기존 선택을 유지한다. */

@@ -3,15 +3,28 @@ import { nextDayIndex } from './logic.ts';
 import { analyzeComposition } from './composition.ts';
 import { owunFeedback } from './owunFeedback.ts';
 import { nutritionAdvice, localDay } from './nutritionAdvice.ts';
+import { healthInsights } from './healthInsights.ts';
 import type { AppData } from './store.tsx';
 
 export function personalCoachSnapshot(d: AppData) {
-  return JSON.stringify({ profile: d.profile, program: d.program, selectedPlanId: d.selectedPlanId, active: d.active, sessions: d.sessions, compositionRecords: d.compositionRecords, meals: d.meals, mealDaysComplete: d.mealDaysComplete, locations: d.locations, activeLocationId: d.activeLocationId });
+  return JSON.stringify({ profile: d.profile, program: d.program, selectedPlanId: d.selectedPlanId, active: d.active, sessions: d.sessions, compositionRecords: d.compositionRecords, diary: d.diary, meals: d.meals, mealDaysComplete: d.mealDaysComplete, locations: d.locations, activeLocationId: d.activeLocationId });
 }
 /** Deterministic, bounded coaching based only on recorded data; no generative health advice. */
 export function personalCoachReport(data: AppData, now = new Date()) {
   const analysis = analyzeComposition(data, now.getTime());
   let proposal: { index: number; change: CoachChange; description: string; reason: string } | undefined = analysis.proposal ? { index: analysis.proposal.index, change: { action: 'reduce', exerciseId: analysis.proposal.exerciseId, sets: analysis.proposal.sets }, description: analysis.proposal.description, reason: analysis.proposal.reason } : undefined;
+  const wellbeing = healthInsights(data, now, 7);
+  const diary = (data.diary ?? []).filter(d => d.date >= wellbeing.startKey && d.date <= wellbeing.endKey);
+  const recoveryDays = diary.filter(d => d.tags.some(tag => ['피로','수면 부족','근육통'].includes(tag)) || (d.sleepHours !== undefined && d.sleepHours >= 0 && d.sleepHours < 5)).length;
+  if (!proposal && !analysis.pain && !data.active && recoveryDays >= 2 && data.program && data.profile) {
+    const index=nextDayIndex(data), day=data.program.days[index];
+    const planned=day?.exercises.find(item => { const ex=EXERCISE_BY_ID.get(item.exerciseId); return item.sets > 1 && ex && isAvailable(ex,data.profile!) && !ex.stressedJoints.some(j=>data.profile!.injuries.includes(j)); });
+    if (day && planned) {
+      const change: CoachChange={action:'reduce',exerciseId:planned.exerciseId,sets:planned.sets-1};
+      const check=validateCoachChange(change,day,data.profile);
+      if (check.ok) proposal={index,change,description:check.description,reason:`최근 7일 중 ${recoveryDays}일에 피로·수면 부족·근육통 또는 짧은 수면을 기록했어요.`};
+    }
+  }
   if (!proposal && !analysis.pain && !data.active && data.program && data.profile) {
     const index = nextDayIndex(data); const day = data.program.days[index];
     if (day) for (const exercise of day.exercises) {
@@ -44,6 +57,7 @@ export function personalCoachReport(data: AppData, now = new Date()) {
     latest ? `최근 체성분 (${latest.date}): ${measurements || '수치 없음'}` : '체성분 기록이 없어 인바디 변화는 판단할 수 없어요.',
     analysis.trend.message,
     `운동 기록: ${analysis.signals.join(' · ')}`,
+    wellbeing.sleepDays ? `최근 7일 수면: 기록한 ${wellbeing.sleepDays}일 평균 ${wellbeing.sleepAverage}시간 · 피로·불편 또는 5시간 미만 수면 기록 ${recoveryDays}일. 5시간은 앱의 보수적 참고 기준이에요.` : `최근 7일 수면 시간 기록은 없어요. 피로·불편 기록 ${recoveryDays}일이며, 입력되지 않은 상태는 추정하지 않아요.`,
     analysis.trend.status === 'review' ? '근육량 감소 가능성은 측정 조건·운동 수행·회복과 식사를 함께 검토하세요. 측정 한 번으로 단정하지 않아요.' : '체중만으로 성공 여부를 판단하거나 지방 변화가 멈췄다고 운동량을 무조건 늘리지 않아요.',
     '식단 확인', ...nutrition.messages,
     analysis.pain ? '불편한 동작을 멈추고 증상이 지속되거나 심하면 전문가와 상담하세요.' : '피로가 오래 지속되거나 생리 상태가 의미 있게 악화되면 감량 강화를 멈추고 전문가와 상담하세요.',

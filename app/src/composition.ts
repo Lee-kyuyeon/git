@@ -1,4 +1,4 @@
-import { EXERCISE_BY_ID, compositionTrend, validateCoachChange } from '@core';
+import { EXERCISE_BY_ID, compositionTrend, isAvailable, validateCoachChange } from '@core';
 import { nextDayIndex } from './logic.ts';
 import type { AppData } from './store.tsx';
 
@@ -39,7 +39,7 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
   let proposal: { index: number; exerciseId: string; sets: number; description: string; reason: string } | undefined;
   if (!pain && (tiring.length >= 2 || (trend.status === 'review' && tiring.length >= 1)) && data.program && data.profile && !data.active) {
     const index = nextDayIndex(data); const day = data.program.days[index];
-    const candidate = day?.exercises.find(e => e.sets > 1);
+    const candidate = day?.exercises.find(e => { const ex=EXERCISE_BY_ID.get(e.exerciseId); return e.sets > 1 && ex && isAvailable(ex, data.profile!) && !ex.stressedJoints.some(j => data.profile!.injuries.includes(j)); });
     if (day && candidate) {
       const change = { action: 'reduce', exerciseId: candidate.exerciseId, sets: candidate.sets - 1 };
       const result = validateCoachChange(change, day, data.profile);

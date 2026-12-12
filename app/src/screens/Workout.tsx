@@ -1,3 +1,4 @@
+import { recoveryConcern as needsRecovery } from '../readiness.ts';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
@@ -278,8 +279,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     const minutes = Math.round(s.exercises.reduce((a, e) => a + estimateSeconds(e.plan), 0) / 60);
     const muscles = [...new Set(s.exercises.flatMap((e) => EXERCISE_BY_ID.get(e.exerciseId)?.primary ?? []))] as Muscle[];
     const lastFinished = Math.max(0, ...done.map((session) => session.endedAt ?? 0));
+    const recoveryConcern = needsRecovery(s);
     const adjusted = adjustSession(s.exercises.map((e) => e.plan), {
-      minutes: s.availableMinutes, tired: s.readiness === 'tired',
+      minutes: s.availableMinutes, tired: recoveryConcern,
       painfulJoints: s.readiness === 'uncomfortable' ? s.readinessJoints : [],
       returnAfterBreak: lastFinished > 0 && Date.now() - lastFinished > 28 * 864e5,
     });
@@ -303,12 +305,18 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <div className="preview-readiness-content"><b>오늘 몸 상태는 어떤가요?</b>
           <div className="row wrap" style={{ marginTop: 8 }}>{([['good', '괜찮아요'], ['tired', '피곤해요'], ['uncomfortable', '불편한 곳이 있어요']] as const).map(([value, label]) => <button key={value} className={`chip ${s.readiness === value ? 'on' : ''}`} aria-pressed={s.readiness === value} onClick={() => patch((x) => ({ ...x, readiness: value }))}>{label}</button>)}</div>
           {s.readiness === 'uncomfortable' && <div style={{ marginTop: 10 }}><div className="small bold">불편한 곳을 선택해 주세요</div><div className="row wrap" style={{ marginTop: 6 }}>{(Object.keys(JOINT_KO) as Joint[]).map((joint) => <button key={joint} className={`chip ${(s.readinessJoints ?? []).includes(joint) ? 'on' : ''}`} aria-pressed={(s.readinessJoints ?? []).includes(joint)} onClick={() => patch((x) => ({ ...x, readinessJoints: (x.readinessJoints ?? []).includes(joint) ? (x.readinessJoints ?? []).filter((j) => j !== joint) : [...(x.readinessJoints ?? []), joint] }))}>{JOINT_KO[joint]}</button>)}</div></div>}
+          <label className="small" style={{ display: 'block', marginTop: 10 }}>최근 수면 시간 (시간, 선택)<input type="number" min="0" max="24" step="0.5" inputMode="decimal" value={s.preSleepHours ?? ''} onChange={(ev) => { const raw=ev.target.value; const value=Number(raw); patch((x) => ({ ...x, preSleepHours: raw !== '' && value >= 0 && value <= 24 ? value : undefined })); }} /></label>
+          <div className="small bold" style={{ marginTop: 10 }}>근육통 (선택)</div><div className="row wrap" style={{ marginTop: 6 }}>{([['none','없어요'],['mild','가벼워요'],['high','심해요']] as const).map(([value,label]) => <button key={value} className={`chip ${s.soreness === value ? 'on' : ''}`} aria-pressed={s.soreness === value} onClick={() => patch(x => ({ ...x, soreness: x.soreness === value ? undefined : value }))}>{label}</button>)}</div>
+          <label className="coach-save-choice"><input type="checkbox" checked={!!s.menstrualDiscomfort} onChange={ev => patch(x => ({ ...x, menstrualDiscomfort: ev.target.checked || undefined }))} />생리 관련 불편감이 있어요 (선택)</label>
+          {recoveryConcern && s.readiness !== 'tired' && <p className="small muted">입력한 수면·근육통·불편감을 바탕으로 가벼운 조정안을 제안해요. 수면 5시간 미만은 앱의 보수적인 참고 기준이며, 생리 여부만으로 운동을 제한하지 않아요.</p>}
           <label className="small" style={{ display: 'block', marginTop: 10 }}>오늘 가능한 시간 (분, 선택)<input type="number" min="1" max="180" inputMode="numeric" value={s.availableMinutes ?? ''} onChange={(ev) => { const value = Number(ev.target.value); patch((x) => ({ ...x, availableMinutes: value >= 1 && value <= 180 ? value : undefined })); }} /></label>
+          {(s.soreness === 'high' || s.readiness === 'uncomfortable') && <p className="small">불편이 심하면 운동을 쉬어도 좋아요. 통증이 지속되거나 심해지면 전문가와 상담하세요.</p>}
           {(s.readiness === 'tired' || s.readiness === 'uncomfortable') && <p className="small" style={{ marginTop: 8 }}>무리하지 말고 아래에서 종목을 교체하거나 빼세요. 통증이 있으면 해당 동작을 멈추세요.</p>}
           {s.availableMinutes !== undefined && s.availableMinutes < minutes && <p className="small" style={{ marginTop: 8 }}>예상 시간보다 짧아요. 아래에서 종목을 선택해 빼거나 계획을 바꿀 수 있어요.</p>}
           {adjusted.reasons.length > 0 && <div className="small" style={{ marginTop: 8 }}>
             {adjusted.reasons.map((reason) => <p key={reason}>{reason}</p>)}
-            <button className="btn sm" disabled={adjustedOnce} onClick={() => { setAdjustedOnce(true); patch((x) => ({ ...x, exercises: adjusted.plans.map((plan) => {
+            {adjusted.plans.length === 0 && <p>조건에 맞는 운동이 없어요. 휴식을 고려하거나 시간·불편 부위를 확인해 주세요.</p>}
+            <button className="btn sm" disabled={adjustedOnce || adjusted.plans.length === 0} onClick={() => { setAdjustedOnce(true); patch((x) => ({ ...x, exercises: adjusted.plans.map((plan) => {
               const original = x.exercises.find((e) => e.exerciseId === plan.exerciseId)!;
               return { ...original, plan, sets: [...original.sets.filter((set) => set.isWarmup), ...original.sets.filter((set) => !set.isWarmup).slice(0, plan.sets)], reason: adjusted.reasons.join(' ') };
             }) })); }}>조정안 적용 ({adjusted.plans.length}종목)</button>
