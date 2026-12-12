@@ -34,3 +34,19 @@ test('editing equipment updates only the matching active location', () => {
   assert.deepEqual(next.locations[0].equipment, ['cable']);
   assert.deepEqual(d.locations[0].equipment, ['dumbbell']);
 });
+
+test('legacy program migration preserves historical and active plan identity', () => {
+  const program = { split: 'fullBody', days: [{ name: 'day', focus: [], exercises: [] }], weeklyTargets: {} };
+  const input = { ...legacy, program, sessions: [{ id: 'old', dayIndex: 0 }, { id: 'free', dayIndex: null }], active: { id: 'active', dayIndex: 0 } };
+  const d = store.migrate(input);
+  assert.equal(d.plans[0].id, 'legacy-plan'); assert.equal(d.selectedPlanId, 'legacy-plan');
+  assert.equal(d.sessions[0].planId, 'legacy-plan'); assert.equal(d.sessions[1].planId, undefined); assert.equal(d.active.planId, 'legacy-plan');
+  assert.deepEqual(store.migrate(d), d);
+});
+test('plan selection is locked during a workout and projects the selected program', () => {
+  const d = store.migrate({ ...legacy, program: { split: 'fullBody', days: [{ name: 'one', focus: [], exercises: [] }], weeklyTargets: {} } });
+  const alternate = { ...d.plans[0], id: 'alt', name: 'other', program: { ...d.program, days: [{ name: 'different', focus: [], exercises: [] }] } };
+  const withPlans = { ...d, plans: [...d.plans, alternate] };
+  assert.equal(store.selectPlan(withPlans, 'alt').program.days[0].name, 'different');
+  assert.equal(store.selectPlan({ ...withPlans, active: { id: 'live' } }, 'alt').selectedPlanId, d.selectedPlanId);
+});

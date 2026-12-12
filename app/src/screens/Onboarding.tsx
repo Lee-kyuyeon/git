@@ -3,7 +3,7 @@ import {
   ALL_MUSCLES, PAIN_DISCLAIMER, PROVIDED_GYM, applyProvidedGym, setGymEquipmentStatus, generateProgram, weeklyQuests,
   type EquipmentStatus, type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
 } from '@core';
-import { migrate, saveLocation, useStore } from '../store.tsx';
+import { setSelectedProgram, saveLocation, useStore } from '../store.tsx';
 import { Chips } from '../components/ui.tsx';
 import { EQUIPMENT_INFO, EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
 import { EquipmentPicker } from '../components/EquipmentPicker.tsx';
@@ -168,7 +168,8 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
   const last = step === screens.length - 1;
   const finish = () => {
     update((d) => {
-      const next = migrate({ ...d, profile: p, program: generateProgram(p) });
+      const updated = setSelectedProgram({ ...d, profile: p }, generateProgram(p));
+      const next = { ...updated, plans: updated.plans?.map((plan) => plan.id === updated.selectedPlanId ? { ...plan, goal: p.goal, daysPerWeek: p.daysPerWeek, minutesPerSession: p.minutesPerSession } : plan) };
       const location = next.locations!.find((item) => item.id === next.activeLocationId)!;
       return saveLocation(next, { ...location, equipment: [...p.equipment], equipmentStatus: p.equipmentStatus });
     });

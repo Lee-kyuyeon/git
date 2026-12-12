@@ -52,6 +52,7 @@ export function Summary({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="small muted">획득 +{gained.total} XP</div>
         </div>
 
+        {s.cooldown && <div className="card small"><b>마무리운동</b><p>가볍게 걸으며 호흡을 편하게 가다듬고 무리 없는 범위로 천천히 움직여요.</p></div>}
         <div className="card">
           <b>오늘 한 운동</b>
           {s.exercises.map((exercise, index) => {

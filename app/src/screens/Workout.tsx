@@ -290,6 +290,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         </div>
         <div className="preview-intro"><div className="preview-heading"><span>나를 위한 오늘의 루틴</span><div className="title">{s.dayName}</div></div><OwunMascot size={76} mood="plan" /></div>
         {s.locationName && <div className="small muted">📍 {s.locationName}</div>}
+        {s.variant && <p className="small muted">이번 구성 · {s.variant}안</p>}
+        {s.warmup && <div className="card small"><b>준비운동</b><p>가벼운 걷기 등으로 몸을 데우고 첫 동작은 가벼운 무게로 연습하세요.</p></div>}
         <div className="small muted num">약 {minutes}분 · {s.exercises.length}종목 · {totalWork}세트</div>
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
           {muscles.map((m) => <span key={m} className="tag">{MUSCLE_KO[m]}</span>)}

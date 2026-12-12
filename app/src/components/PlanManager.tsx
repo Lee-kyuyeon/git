@@ -1,0 +1,71 @@
+import { lazy, Suspense, useState } from 'react';
+import { ALL_MUSCLES, CURATIONS, EXERCISE_BY_ID, curatedProgram, estimateSeconds, isAvailable, rotatedDay, weeklyTargets, type CurationKind, type Muscle, type Profile, type Program, type ProgramDay } from '@core';
+import { selectPlan, uid, useStore, type SavedPlan } from '../store.tsx';
+import { freePlan } from '../logic.ts';
+import { MUSCLE_KO } from '../labels.ts';
+
+const Picker = lazy(() => import('./ExerciseSheets.tsx').then((m) => ({ default: m.ExercisePicker })));
+type Draft = SavedPlan & { template?: CurationKind };
+function blankDay(index: number): ProgramDay { return { name: `Day ${index + 1}`, focus: [], exercises: [] }; }
+function blankProgram(profile: Profile): Program { return { split: 'fullBody', days: [blankDay(0)], weeklyTargets: weeklyTargets(profile) }; }
+export function PlanManager() {
+  const { data, update } = useStore();
+  const profile = data.profile!;
+  const [tab, setTab] = useState<'recommended' | 'saved'>((data.plans?.length ?? 0) > 1 ? 'saved' : 'recommended');
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [pickerDay, setPickerDay] = useState<number | null>(null);
+  const [error, setError] = useState('');
+  const [settingsDirty, setSettingsDirty] = useState(false);
+  const active = !!data.active;
+  const place = data.locations?.find((location) => location.id === data.activeLocationId);
+  const plans = data.plans ?? [];
+  const chosen = plans.find((plan) => plan.id === data.selectedPlanId);
+  const openRecommended = (kind: CurationKind) => {
+    const item = CURATIONS.find((entry) => entry.id === kind)!;
+    setSettingsDirty(false); setError(''); setDraft({ id: uid(), name: item.name, kind: 'recommended', goal: item.goal, daysPerWeek: profile.daysPerWeek, minutesPerSession: profile.minutesPerSession, program: curatedProgram(profile, kind), warmup: true, cooldown: true, rotate: true, template: kind });
+  };
+  const openCustom = () => { setError(''); setDraft({ id: uid(), name: '나의 플랜', kind: 'custom', goal: profile.goal, daysPerWeek: 1, minutesPerSession: profile.minutesPerSession, program: blankProgram(profile), warmup: true, cooldown: true, rotate: false }); };
+  const edit = (plan: SavedPlan, copy = false) => { setError(''); setDraft({ ...plan, id: copy ? uid() : plan.id, name: copy ? `${plan.name} 사본` : plan.name, program: structuredClone(plan.program), kind: copy ? 'custom' : plan.kind }); };
+  const patchDay = (i: number, fn: (day: ProgramDay) => ProgramDay) => setDraft((d) => d && ({ ...d, program: { ...d.program, days: d.program.days.map((day, index) => index === i ? fn(day) : day) } }));
+  const save = () => {
+    if (!draft || active) return;
+    if (draft.template && settingsDirty) { setError('바뀐 주간 횟수와 시간을 적용하려면 다시 구성을 눌러 주세요.'); return; }
+    const bad = draft.program.days.some((day) => !day.exercises.length || day.exercises.some((p) => !EXERCISE_BY_ID.has(p.exerciseId) || !Number.isInteger(p.sets) || p.sets < 1 || p.sets > 10 || !Number.isInteger(p.repMin) || !Number.isInteger(p.repMax) || p.repMin < 1 || p.repMax < p.repMin || p.repMax > 100 || !Number.isFinite(p.restSec) || p.restSec < 0 || p.restSec > 600));
+    if (!draft.name.trim() || bad) { setError('플랜 이름과 모든 날짜의 운동을 확인해 주세요. 세트는 1~10, 반복은 1~100, 휴식은 0~600초로 입력해요.'); return; }
+    const { template: _template, ...rest } = draft;
+    const saved: SavedPlan = { ...rest, name: draft.name.trim(), daysPerWeek: draft.program.days.length };
+    update((d) => { if (d.active) return d; const list = d.plans ?? []; const next = { ...d, plans: list.some((p) => p.id === saved.id) ? list.map((p) => p.id === saved.id ? saved : p) : [...list, saved] }; return selectPlan(next, saved.id); });
+    setDraft(null); setTab('saved');
+  };
+  if (draft) return <section className="plan-editor card stack" aria-label="플랜 설정">
+    <div className="row between"><h2>플랜 설정</h2><button className="btn sm" onClick={() => setDraft(null)}>닫기</button></div>
+    <label>플랜 이름 <input value={draft.name} maxLength={40} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
+    <p className="small muted">운동 장소 · {place?.name ?? '현재 선택 장소'} · 보유 기구와 불편 부위를 확인해 주세요.</p>
+    {draft.template && <div className="plan-settings"><label>주간 운동 횟수 <select value={draft.daysPerWeek} onChange={(event) => { setSettingsDirty(true); setDraft({ ...draft, daysPerWeek: Number(event.target.value) }); }}>{[2,3,4,5,6].map((n) => <option key={n} value={n}>{n}회</option>)}</select></label><label>운동 시간 <select value={draft.minutesPerSession} onChange={(event) => { setSettingsDirty(true); setDraft({ ...draft, minutesPerSession: Number(event.target.value) }); }}>{[20,30,45,60,75,90].map((n) => <option key={n} value={n}>{n}분</option>)}</select></label><button className="btn sm" onClick={() => { const nextProfile = { ...profile, daysPerWeek: draft.daysPerWeek, minutesPerSession: draft.minutesPerSession }; setDraft({ ...draft, program: curatedProgram(nextProfile, draft.template!) }); setSettingsDirty(false); setError(''); }}>설정으로 다시 구성</button><p className="tiny muted">다시 구성하면 이 화면에서 수정한 종목이 바뀝니다.</p></div>}
+    {!draft.template && <label>목표 운동 시간 <select value={draft.minutesPerSession} onChange={(event) => setDraft({ ...draft, minutesPerSession: Number(event.target.value) })}>{[20,30,45,60,75,90].map((n) => <option key={n} value={n}>{n}분</option>)}</select></label>}
+    <p className="tiny muted">예상 시간은 본운동 기준이며 준비·마무리 시간은 포함하지 않아요.</p>
+    <h3>운동 부위와 종목</h3>
+    {draft.program.days.map((day, i) => <div className="plan-day" key={i}>
+      <div className="row between"><strong>Day {i + 1} · {day.name}</strong><span className="small muted">약 {Math.round(day.exercises.reduce((sum, plan) => sum + estimateSeconds(plan), 0) / 60)}분</span></div>
+      <details><summary>운동 부위 표시 · {day.focus.map((m) => MUSCLE_KO[m]).join(' · ') || '미선택'}</summary><p className="tiny muted">부위 표시는 메모예요. 실제 종목은 아래에서 직접 바꿔 주세요.</p><div className="plan-muscles">{ALL_MUSCLES.map((m) => <button key={m} className={`chip ${day.focus.includes(m) ? 'on' : ''}`} aria-pressed={day.focus.includes(m)} onClick={() => patchDay(i, (old) => ({ ...old, focus: old.focus.includes(m) ? old.focus.filter((item) => item !== m) : [...old.focus, m] }))}>{MUSCLE_KO[m]}</button>)}</div></details>
+      {day.exercises.map((plan, index) => { const ex = EXERCISE_BY_ID.get(plan.exerciseId); return <div className="plan-exercise" key={`${plan.exerciseId}-${index}`}><div className="row between"><b>{ex?.nameKo ?? plan.exerciseId}</b><div className="row"><button disabled={index === 0} aria-label={`${ex?.nameKo} 위로`} onClick={() => patchDay(i, (old) => { const items = [...old.exercises]; [items[index - 1], items[index]] = [items[index]!, items[index - 1]!]; return { ...old, exercises: items }; })}>↑</button><button aria-label={`${ex?.nameKo} 삭제`} onClick={() => patchDay(i, (old) => ({ ...old, exercises: old.exercises.filter((_, n) => n !== index) }))}>✕</button></div></div>
+        {ex && (!isAvailable(ex, profile) || ex.stressedJoints.some((j) => profile.injuries.includes(j))) && <p className="small" role="status">현재 장소의 기구 또는 불편 부위를 확인해 주세요.</p>}
+        <div className="plan-values">{([['세트','sets'],['최소 횟수','repMin'],['최대 횟수','repMax'],['휴식 초','restSec']] as const).map(([label, key]) => <label key={key}>{label}<input aria-label={`Day ${i + 1} ${ex?.nameKo} ${label}`} type="number" min={key === 'restSec' ? 0 : 1} value={plan[key]} onChange={(event) => patchDay(i, (old) => ({ ...old, exercises: old.exercises.map((p, n) => n === index ? { ...p, [key]: Number(event.target.value) } : p) }))} /></label>)}</div>
+      </div>; })}
+      {!day.exercises.length && <p className="small muted">운동을 추가해 주세요.</p>}
+      <div className="row"><button className="btn sm" onClick={() => setPickerDay(i)}>＋ 운동 추가</button>{draft.program.days.length > 1 && <button className="btn sm" onClick={() => setDraft({ ...draft, program: { ...draft.program, days: draft.program.days.filter((_, n) => n !== i) } })}>이 날짜 삭제</button>}</div>
+      {draft.rotate && (rotatedDay(day, profile).changed ? <details><summary>다음 순환 B안 보기</summary><p className="tiny muted">핵심 운동은 유지하고 보조 운동을 바꿉니다.</p>{rotatedDay(day, profile).day.exercises.map((item, n) => <p className="small" key={`${item.exerciseId}-${n}`}>{EXERCISE_BY_ID.get(item.exerciseId)?.nameKo ?? item.exerciseId}{item.exerciseId !== day.exercises[n]?.exerciseId ? ' · 변경' : ''}</p>)}</details> : <p className="tiny muted">적절한 대체 보조 운동이 없어 이 구성을 유지해요.</p>)}
+    </div>)}
+    {draft.program.days.length < 6 && <button className="btn" onClick={() => setDraft({ ...draft, program: { ...draft.program, days: [...draft.program.days, blankDay(draft.program.days.length)] } })}>＋ 운동일 추가</button>}
+    <div className="plan-checks"><label><input type="checkbox" checked={draft.warmup} onChange={(e) => setDraft({ ...draft, warmup: e.target.checked })} /> 준비운동 안내</label><label><input type="checkbox" checked={draft.cooldown} onChange={(e) => setDraft({ ...draft, cooldown: e.target.checked })} /> 마무리운동 안내</label><label><input type="checkbox" checked={draft.rotate} onChange={(e) => setDraft({ ...draft, rotate: e.target.checked })} /> 보조 운동 A/B 순환</label></div>
+    {error && <p className="plan-error" role="alert">{error}</p>}
+    <button className="btn primary block" disabled={active} onClick={save}>저장하고 선택</button>
+    <Suspense fallback={null}><Picker open={pickerDay !== null} profile={profile} onClose={() => setPickerDay(null)} onPick={(id) => { if (pickerDay !== null) { const day = draft.program.days[pickerDay]!; if (day.exercises.some((p) => p.exerciseId === id)) { setError('같은 날에는 같은 운동을 한 번만 추가할 수 있어요.'); setPickerDay(null); return; } patchDay(pickerDay, (old) => ({ ...old, exercises: [...old.exercises, freePlan(id, profile)] })); } setPickerDay(null); }} /></Suspense>
+  </section>;
+  return <section className="plan-manager stack" aria-label="운동 플랜">
+    <div className="row between"><div><span className="plan-kicker">MY TRAINING PLANS</span><h2>나에게 맞는 플랜</h2></div><button className="btn sm" disabled={active} onClick={openCustom}>＋ 직접 만들기</button></div>
+    <p className="small muted">{active ? '진행 중인 운동을 마친 뒤 플랜을 변경할 수 있어요.' : '플랜을 여러 개 저장하고 하나를 선택해 운동해요.'}</p>
+    <div className="plan-tabs" role="tablist"><button role="tab" aria-selected={tab === 'recommended'} onClick={() => setTab('recommended')}>맞춤 추천</button><button role="tab" aria-selected={tab === 'saved'} onClick={() => setTab('saved')}>내 플랜 {plans.length}</button></div>
+    {tab === 'recommended' ? <div className="plan-list">{CURATIONS.map((item) => <button key={item.id} className="plan-card" disabled={active} onClick={() => openRecommended(item.id)}><span className="plan-badge">맞춤 추천</span><strong>{item.name}</strong><span>{item.description}</span><small>{place?.name ?? '현재 장소'} · 주 {profile.daysPerWeek}회 · {profile.minutesPerSession}분</small><em>자세히 보기 ›</em></button>)}</div> : <div className="plan-list">{plans.map((plan) => <div className="plan-card" key={plan.id}><span className="plan-badge">{plan.id === chosen?.id ? '✓ 선택된 플랜' : plan.kind === 'custom' ? '커스텀' : '저장된 플랜'}</span><strong>{plan.name}</strong><small>주 {plan.program.days.length}회 · 약 {plan.minutesPerSession}분</small><div className="row wrap"><button className="btn sm" disabled={active || plan.id === chosen?.id} onClick={() => update((d) => selectPlan(d, plan.id))}>선택</button><button className="btn sm" disabled={active} onClick={() => edit(plan)}>상세 · 수정</button><button className="btn sm" disabled={active} onClick={() => edit(plan, true)}>복사</button>{plans.length > 1 && plan.id !== chosen?.id && <button className="btn sm" disabled={active} onClick={() => { if (confirm(`‘${plan.name}’ 플랜을 삭제할까요? 운동 기록은 유지됩니다.`)) update((d) => d.active || d.selectedPlanId === plan.id ? d : { ...d, plans: d.plans?.filter((p) => p.id !== plan.id) }); }}>삭제</button>}</div></div>)}</div>}
+  </section>;
+}

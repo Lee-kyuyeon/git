@@ -1,6 +1,6 @@
 import {
   ALL_MUSCLES, EXERCISE_BY_ID, bestE1RM, incrementFor, recommendNext,
-  recoveryByMuscle, startOfWeek, warmupSets, weeklyStreak, weeklyVolume,
+  recoveryByMuscle, rotatedDay, startOfWeek, warmupSets, weeklyStreak, weeklyVolume,
   type Muscle, type PerformedSet, type PlannedExercise, type Profile, type Program,
 } from '@core';
 import type { AppData, LoggedSet, Session, SessionExercise } from './store.tsx';
@@ -47,7 +47,7 @@ export function freePlan(exerciseId: string, profile?: Profile): PlannedExercise
 
 export function nextDayIndex(d: AppData): number {
   if (!d.program) return 0;
-  const last = [...completedSessions(d)].reverse().find((s) => s.dayIndex !== null);
+  const last = [...completedSessions(d)].reverse().find((s) => s.dayIndex !== null && (!d.selectedPlanId || s.planId === d.selectedPlanId));
   return last ? ((last.dayIndex ?? -1) + 1) % d.program.days.length : 0;
 }
 
@@ -58,9 +58,13 @@ export function startSession(d: AppData, dayIndex: number | null): Session {
   if (dayIndex === null || !d.program) {
     return { id: uid(), startedAt: Date.now(), dayIndex: null, dayName: '자유 운동', exercises: [], ...place };
   }
-  const day = d.program.days[dayIndex]!;
+  const original = d.program.days[dayIndex]!;
+  const selected = d.plans?.find((item) => item.id === d.selectedPlanId);
+  const doneForDay = done.filter((session) => session.planId === d.selectedPlanId && session.dayIndex === dayIndex).length;
+  const rotated = selected?.rotate && d.profile && doneForDay % 2 === 1 ? rotatedDay(original, d.profile) : undefined;
+  const day = rotated?.day ?? original;
   return {
-    id: uid(), startedAt: Date.now(), dayIndex, dayName: day.name, begun: false, ...place,
+    id: uid(), startedAt: Date.now(), dayIndex, dayName: day.name, planId: selected?.id, variant: selected?.rotate ? (rotated?.changed ? 'B' : 'A') : undefined, warmup: selected?.warmup, cooldown: selected?.cooldown, begun: false, ...place,
     exercises: day.exercises.map((p) => buildExercise(p, done, d.profile)),
   };
 }

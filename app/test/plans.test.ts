@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { resolve } from 'node:path';
+import { curatedProgram, rotatedDay, type Profile } from '../../core/src/index.ts';
+const bundle = await build({ entryPoints: [resolve('src/logic.ts')], bundle: true, write: false, platform: 'browser', format: 'esm', alias: { '@core': resolve('../core/src/index.ts') } });
+const logic = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0]!.contents).toString('base64')}`);
+const profile: Profile = { goal: 'health', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 45, equipment: ['dumbbell', 'bench', 'band', 'cable'], injuries: [] };
+const program = curatedProgram(profile, 'health');
+const plan = { id: 'p1', name: 'test', kind: 'recommended', goal: 'health', daysPerWeek: 3, minutesPerSession: 45, program, rotate: true, warmup: true, cooldown: true };
+const session = (planId: string, dayIndex: number) => ({ id: `${planId}-${dayIndex}`, planId, dayIndex, startedAt: 1, endedAt: 2, exercises: [] });
+test('next day belongs to selected plan, not a different plan', () => {
+  const data = { profile, program, plans: [plan], selectedPlanId: 'p1', sessions: [session('p1', 0), session('other', 1)] };
+  assert.equal(logic.nextDayIndex(data), 1);
+});
+test('A/B rotation is based on completed sessions for the same plan and day', () => {
+  const dayIndex = program.days.findIndex((day) => rotatedDay(day, profile).changed);
+  assert.notEqual(dayIndex, -1);
+  const data = { profile, program, plans: [plan], selectedPlanId: 'p1', sessions: [session('p1', dayIndex), session('other', dayIndex)] };
+  const workout = logic.startSession(data, dayIndex);
+  assert.equal(workout.planId, 'p1'); assert.equal(workout.variant, 'B');
+  assert.deepEqual(workout.exercises.map((entry: { exerciseId: string }) => entry.exerciseId), rotatedDay(program.days[dayIndex]!, profile).day.exercises.map((entry) => entry.exerciseId));
+  assert.equal(logic.startSession({ ...data, sessions: [session('other', dayIndex)] }, dayIndex).variant, 'A');
+});

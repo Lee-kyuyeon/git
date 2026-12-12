@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { delMany, get, keys, set, update as updateKey } from 'idb-keyval';
 import { mergeChanges, SaveConflict } from './data/mergeChanges.ts';
-import { MACHINES, type Equipment, type Joint, type PlannedExercise, type Profile, type Program } from '@core';
+import { MACHINES, type Equipment, type Goal, type Joint, type PlannedExercise, type Profile, type Program } from '@core';
 
 export interface LoggedSet {
   weightKg: number;
@@ -29,6 +29,10 @@ export interface Session {
   /** 프로그램의 몇 번째 날인지. 자유 운동이면 null */
   dayIndex: number | null;
   dayName: string;
+  planId?: string;
+  variant?: 'A' | 'B';
+  warmup?: boolean;
+  cooldown?: boolean;
   locationId?: string;
   locationName?: string;
   exercises: SessionExercise[];
@@ -67,6 +71,8 @@ export interface AppData {
   version: 1;
   profile?: Profile;
   program?: Program;
+  plans?: SavedPlan[];
+  selectedPlanId?: string;
   locations?: WorkoutLocation[];
   activeLocationId?: string;
   sessions: Session[];
@@ -79,6 +85,27 @@ export interface AppData {
   /** 종목별 메모 (다음 운동 때 그대로 보임) */
   notes: Record<string, string>;
   settings: Settings;
+}
+
+export interface SavedPlan {
+  id: string;
+  name: string;
+  kind: 'recommended' | 'custom' | 'legacy';
+  goal: Goal;
+  daysPerWeek: number;
+  minutesPerSession: number;
+  program: Program;
+  warmup: boolean;
+  cooldown: boolean;
+  rotate: boolean;
+}
+export function selectPlan(d: AppData, id: string): AppData {
+  const plan = d.plans?.find((item) => item.id === id);
+  return d.active || !plan ? d : { ...d, selectedPlanId: id, program: plan.program };
+}
+export function setSelectedProgram(d: AppData, program: Program): AppData {
+  if (!d.plans?.length || !d.selectedPlanId) return migrate({ ...d, program });
+  return { ...d, program, plans: d.plans.map((plan) => plan.id === d.selectedPlanId ? { ...plan, program } : plan) };
 }
 
 export interface WorkoutLocation {
@@ -224,6 +251,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 /** 예전 기구 체계('machine' 하나)로 저장된 설정을 개별 기구로 변환 */
 export function migrate(input: AppData): AppData {
   let d = input;
+  if (d.program && !d.plans?.length) {
+    const legacy: SavedPlan = { id: 'legacy-plan', name: '기존 플랜', kind: 'legacy', goal: d.profile?.goal ?? 'health', daysPerWeek: d.program.days.length, minutesPerSession: d.profile?.minutesPerSession ?? 45, program: d.program, warmup: true, cooldown: true, rotate: false };
+    d = { ...d, plans: [legacy], selectedPlanId: legacy.id, sessions: d.sessions.map((session) => typeof session.dayIndex === 'number' && !session.planId ? { ...session, planId: legacy.id } : session), active: d.active && typeof d.active.dayIndex === 'number' && !d.active.planId ? { ...d.active, planId: legacy.id } : d.active };
+  }
+  const selected = d.plans?.find((plan) => plan.id === d.selectedPlanId) ?? d.plans?.[0];
+  if (selected) d = { ...d, selectedPlanId: selected.id, program: selected.program };
   const eq = d.profile?.equipment as string[] | undefined;
   if (d.profile && eq?.includes('machine')) {
     const next = new Set<string>(eq.filter((q) => q !== 'machine'));

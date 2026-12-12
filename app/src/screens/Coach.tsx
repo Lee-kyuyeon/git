@@ -1,7 +1,7 @@
 import { OwunMascot } from '../components/OwunMascot.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { EXERCISE_BY_ID, validateCoachChange, type ProgramDay } from '@core';
-import { useStore } from '../store.tsx';
+import { setSelectedProgram, useStore } from '../store.tsx';
 import { coachContext, daySummary, parseCoachOutput } from '../coach.ts';
 import { completedSessions, nextDayIndex } from '../logic.ts';
 
@@ -67,7 +67,9 @@ export function Coach({ onBack }: { onBack: () => void }) {
     }
     const index = nextDayIndex(data);
     querySnapshot.current = { index, snapshot: JSON.stringify({ profile: data.profile, program: data.program, active: data.active }) };
-    const context = coachContext(data.program.days[index]!, data.profile, data.sessions);
+    const selectedPlan = data.plans?.find((plan) => plan.id === data.selectedPlanId);
+    const coachProfile = selectedPlan ? { ...data.profile, goal: selectedPlan.goal, daysPerWeek: selectedPlan.program.days.length, minutesPerSession: selectedPlan.minutesPerSession } : data.profile;
+    const context = coachContext(data.program.days[index]!, coachProfile, data.sessions);
     setStatus('thinking');
     worker.current?.postMessage({ type: 'ask', prompt: JSON.stringify({ context, question: text }) });
   };
@@ -77,7 +79,7 @@ export function Coach({ onBack }: { onBack: () => void }) {
     if (!current.profile || !current.program || current.active || JSON.stringify({ profile: current.profile, program: current.program, active: current.active }) !== pending.snapshot) { setPending(undefined); append({ role: 'assistant', text: '루틴이나 프로필이 변경되어 제안이 만료됐습니다.' }); return; }
     const checked = validateCoachChange(pending.change, current.program.days[pending.index]!, current.profile);
     if (!checked.ok) { setPending(undefined); append({ role: 'assistant', text: checked.reason }); return; }
-    update((d) => ({ ...d, program: d.program ? { ...d.program, days: d.program.days.map((day, i) => i === pending.index ? checked.day : day) } : d.program }));
+    update((d) => d.program ? setSelectedProgram(d, { ...d.program, days: d.program.days.map((day, i) => i === pending.index ? checked.day : day) }) : d);
     setPending(undefined); append({ role: 'assistant', text: '루틴 변경을 적용했습니다. 새 운동의 무게는 직접 확인해 주세요.' });
   };
   return <div className="screen"><div className="stack">

@@ -96,7 +96,7 @@ function weekStats(dv: Derived, weekStart: number) {
 
 export function questsForWeek(d: AppData, weekStart = startOfWeek(new Date()).getTime()): Quest[] {
   if (!d.program || !d.profile) return [];
-  return weeklyQuests(d.program, d.profile.daysPerWeek, weekStats(derive(d), weekStart));
+  return weeklyQuests(d.program, d.program.days.length, weekStats(derive(d), weekStart));
 }
 
 /** 과거 모든 주의 클리어 여부 (오래된 순) */
