@@ -77,7 +77,7 @@ export function App() {
         </>
       )}
       {data.active && <MiniBar startedAt={data.active.startedAt} name={data.active.dayName} onOpen={() => setWorkoutOpen(true)} />}
-      <nav className="tabbar">
+      <nav className="tabbar" aria-label="주요 메뉴">
         {TABS.map((t) => (
           <button key={t.id} className={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'on' : ''} aria-current={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'page' : undefined} onClick={() => { setRoutineOpen(false); setCoachOpen(false); setFoodOpen(false); setWellnessOpen(false); setMediaOpen(false); setTab(t.id); }}>
             <TabIcon id={t.id} />{t.label}

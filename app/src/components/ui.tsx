@@ -1,20 +1,33 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ALL_MUSCLES, type Muscle } from '@core';
 import { MUSCLE_KO } from '../labels.ts';
 
 export function Sheet({ open, onClose, children, title, variant }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; variant?: 'exercise' }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = requestAnimationFrame(() => dialog.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab' || !dialog.current) return;
+      const items = [...dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex]:not([tabindex="-1"])')].filter((item) => item.getClientRects().length > 0);
+      if (!items.length) { e.preventDefault(); dialog.current.focus(); return; }
+      const first = items[0]!, last = items[items.length - 1]!;
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('keydown', onKey); previous?.focus(); };
+  }, [open]);
   if (!open) return null;
   return (
     <div className={`sheet-bg ${variant === 'exercise' ? 'exercise-sheet-bg' : ''}`} onClick={onClose}>
-      <div className={`sheet ${variant === 'exercise' ? 'exercise-sheet' : ''}`} role="dialog" aria-modal="true" aria-label={title ?? (variant === 'exercise' ? '운동 상세' : undefined)} onClick={(e) => e.stopPropagation()}>
+      <div ref={dialog} tabIndex={-1} className={`sheet ${variant === 'exercise' ? 'exercise-sheet' : ''}`} role="dialog" aria-modal="true" aria-label={title ?? (variant === 'exercise' ? '운동 상세' : '상세 화면')} onClick={(e) => e.stopPropagation()}>
         {variant !== 'exercise' && <div className="grabber" />}
-        {title && <div className="h2" style={{ marginBottom: 12 }}>{title}</div>}
+        {variant !== 'exercise' && <div className="sheet-heading">{title ? <div className="h2">{title}</div> : <span />}<button type="button" className="sheet-close" onClick={onClose} aria-label="닫기">✕</button></div>}
         {children}
       </div>
     </div>

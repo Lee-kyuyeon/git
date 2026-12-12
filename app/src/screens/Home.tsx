@@ -16,6 +16,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
   const guide = useGuide();
   const program = data.program!;
   const profile = data.profile!;
+  const currentLocation = data.locations?.find((item) => item.id === data.activeLocationId);
   const dayIdx = nextDayIndex(data);
   const day = program.days[dayIdx]!;
   const player = playerProgress(data);
@@ -44,20 +45,12 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
       <div className="stack">
         <header className="home-header">
           <div><span className="home-brand">OWUN</span><h1>오늘도 나답게<span> ✦</span></h1><p>작은 기록이 쌓여 나를 바꿔요</p></div>
-          <button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button>
+          <div className="home-header-side"><OwunMascot size={58} /><button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button></div>
         </header>
-        <div className="day-overview">
-          <div className="mascot-hello"><div><b>오늘도 함께해요!</b><span>나만의 운동 친구 오운이</span></div><OwunMascot size={100} /></div>
-          <div className="day-overview-top"><div><span className="day-eyebrow">MY DAILY LOG</span><h2>나의 하루</h2></div><span className="day-date">{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span></div>
-          <div className="day-nutrition"><span>오늘 기록한 식단</span><strong>{meals.length ? mealTotal('kcal').toLocaleString() : '—'} <small>kcal</small></strong><span>{meals.length ? `${meals.length}개의 음식 기록 · 영양 정보는 추정치예요` : '식사를 기록하면 이곳에서 볼 수 있어요'}</span></div>
-          {meals.length > 0 && <div className="macro-row" aria-label="기록된 영양소 합계"><span>탄수화물 <b>{mealTotal('carbs')}g</b></span><span>단백질 <b>{mealTotal('protein')}g</b></span><span>지방 <b>{mealTotal('fat')}g</b></span></div>}
-          <div className="overview-grid">
-            <button onClick={openFood}><span>식단 기록</span><b>{meals.length}개</b><em>사진 · 음식</em></button>
-            <button onClick={data.active ? openWorkout : openRoutine}><span>운동 기록</span><b>{todaySessions.length}회</b><em>{data.active ? '운동 중' : '나의 루틴'}</em></button>
-            <button onClick={openWellness}><span>나의 컨디션</span><b>하루 일기</b><em>기록하기</em></button>
-          </div>
-        </div>
-        <Locations />
+        <details className="home-location">
+          <summary><span>오늘 운동 장소 <b>{currentLocation?.name ?? '장소 선택'}</b></span><span>변경 ›</span></summary>
+          <Locations />
+        </details>
         {/* 오늘의 미션 */}
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>
@@ -95,7 +88,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
                 {tired.map((m) => `${MUSCLE_KO[m]} 추정 회복 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
               </p>
             )}
-            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>운동 미리보기</button>
+            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>오늘 운동 확인하기</button>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 운동</button>
               <button className="btn sm grow" onClick={() => start(null)}>자유 운동</button>
@@ -104,8 +97,19 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
           </div>
         )}
 
+        <div className="day-overview">
+          <div className="mascot-hello"><div><b>오늘도 함께해요!</b><span>나만의 운동 친구 오운이</span></div><OwunMascot size={100} /></div>
+          <div className="day-overview-top"><div><span className="day-eyebrow">MY DAILY LOG</span><h2>나의 하루</h2></div><span className="day-date">{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span></div>
+          <div className="day-nutrition"><span>오늘 기록한 식단</span><strong>{meals.length ? mealTotal('kcal').toLocaleString() : '—'} <small>kcal</small></strong><span>{meals.length ? `${meals.length}개의 음식 기록 · 영양 정보는 추정치예요` : '식사를 기록하면 이곳에서 볼 수 있어요'}</span></div>
+          {meals.length > 0 && <div className="macro-row" aria-label="기록된 영양소 합계"><span>탄수화물 <b>{mealTotal('carbs')}g</b></span><span>단백질 <b>{mealTotal('protein')}g</b></span><span>지방 <b>{mealTotal('fat')}g</b></span></div>}
+          <div className="overview-grid">
+            <button onClick={openFood}><span>식단 기록</span><b>{meals.length}개</b><em>사진 · 음식</em></button>
+            <button onClick={data.active ? openWorkout : openRoutine}><span>운동 기록</span><b>{todaySessions.length}회</b><em>{data.active ? '운동 중' : '나의 루틴'}</em></button>
+            <button onClick={openWellness}><span>나의 컨디션</span><b>하루 일기</b><em>기록하기</em></button>
+          </div>
+        </div>
         <div className="quick-actions">
-          <button onClick={openFood}><span className="quick-icon peach">▣</span><span><b>식단 기록</b><small>사진으로 간편하게</small></span><span aria-hidden="true">›</span></button>
+          <button onClick={openFood}><span className="quick-icon peach">▣</span><span><b>식단 기록</b><small>사진 후보 · 직접 입력</small></span><span aria-hidden="true">›</span></button>
           <button onClick={openCoach}><span className="quick-icon lilac">✦</span><span><b>AI 코치</b><small>오늘의 궁금한 점</small></span><span aria-hidden="true">›</span></button>
           <button onClick={openWellness}><span className="quick-icon mint">☼</span><span><b>나의 컨디션</b><small>일기 · 주간 리포트</small></span><span aria-hidden="true">›</span></button>
         </div>

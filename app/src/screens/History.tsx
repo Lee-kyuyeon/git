@@ -15,6 +15,7 @@ export function History() {
   const exerciseIds = useMemo(() => [...new Set(sessions.flatMap((s) => s.exercises.map((e) => e.exerciseId)))], [sessions]);
   const [chartEx, setChartEx] = useState<string>('');
   const chartId = chartEx || exerciseIds[0] || '';
+  const totalSets = useMemo(() => sessions.reduce((total, session) => total + sessionStats(session).sets, 0), [sessions]);
 
   const days = new Set(sessions.map((s) => { const d = new Date(s.startedAt); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }));
   const first = (month.getDay() + 6) % 7;
@@ -25,6 +26,12 @@ export function History() {
     <div className="screen">
       <div className="stack">
         <div className="title">기록</div>
+
+        {sessions.length > 0 && <div className="card history-overview" aria-label="운동 기록 요약">
+          <div><span className="small muted">완료한 운동</span><b>{sessions.length}<small>회</small></b></div>
+          <div><span className="small muted">완료한 본세트</span><b>{totalSets}<small>세트</small></b></div>
+          <p className="tiny muted">완료한 기록을 바탕으로 보여드려요.</p>
+        </div>}
 
         <div className="card">
           <div className="row between" style={{ marginBottom: 10 }}>

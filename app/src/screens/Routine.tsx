@@ -36,7 +36,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
               <button className="btn sm primary" disabled={!!data.active} onClick={() => {
                 update((x) => ({ ...x, active: startSession(x, i) }));
                 openWorkout();
-              }}>시작</button>
+              }}>미리보기</button>
             </div>
             <div style={{ marginTop: 6 }}>
               {d.exercises.map((e) => {
@@ -70,7 +70,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
               );
             })}
           </div>
-          <p className="tiny muted" style={{ marginTop: 10 }}>보조로 쓰인 부위는 0.5세트로 세요. 근육 성장에는 부위별 주간 세트 수가 가장 중요해요.</p>
+          <p className="tiny muted" style={{ marginTop: 10 }}>보조로 쓰인 부위는 편의상 0.5세트로 계산해요. 운동 강도와 회복 상태도 함께 살펴보세요.</p>
         </div>
       </div>
       {guide.layer}
