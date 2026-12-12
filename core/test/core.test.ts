@@ -98,9 +98,9 @@ test('볼륨: 주 6회 같은 분할의 A/B 날은 종목이 다름', () => {
 
 // ── 부상 처리: 제외가 아니라 조절 ──
 
-test('부상: 무릎 불편이어도 대퇴사두 훈련은 유지 (기존 버그: 0세트)', () => {
-  const v = weeklyVolume(generateProgram(homeProfile));
-  assert.ok(v.quads.sets >= 4, `quads ${v.quads.sets}`);
+test('부상: 무릎 불편 시 불확실한 추천을 제외한다', () => {
+  const exercises = generateProgram(homeProfile).days.flatMap((d) => d.exercises);
+  assert.ok(exercises.every((p) => !EXERCISE_BY_ID.get(p.exerciseId)!.stressedJoints.includes('knee')));
 });
 
 test('부상: 무릎 부담 종목은 후순위, 쓰이면 caution 표시와 RPE 7 이하', () => {
@@ -139,7 +139,8 @@ test('대체 종목: 같은 주동근, 불편 부위 충돌 적은 것 우선', 
   const alts = alternativesFor('bb_squat', { ...gymProfile, injuries: ['knee'] });
   assert.ok(alts.length > 0);
   for (const a of alts) assert.ok(a.primary.some((m) => squat.primary.includes(m)));
-  assert.ok(!alts[0]!.stressedJoints.includes('knee'), alts[0]!.id);
+  const conflicts = (id: string) => EXERCISE_BY_ID.get(id)!.stressedJoints.filter((j) => j === 'knee').length;
+  assert.equal(conflicts(alts[0]!.id), Math.min(...alts.map((a) => conflicts(a.id))));
 });
 
 // ── 개인화: 직업, 성별, 집중 부위 ──

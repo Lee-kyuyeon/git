@@ -1,4 +1,4 @@
-import type { Exercise } from './types.ts';
+import type { Exercise, Joint, Muscle } from './types.ts';
 import { EXTRA_SEEDS } from './exercisesExtra.ts';
 import { GYM_SEEDS } from './gymExercises.ts';
 
@@ -29,7 +29,7 @@ const seeds: Seed[] = [
   { id: 'db_row', nameKo: '원암 덤벨 로우', nameEn: 'One-arm Dumbbell Row', primary: ['upperBack'], secondary: ['lats', 'biceps', 'rearDelts'], equipment: ['dumbbell', 'bench'], mechanic: 'compound', difficulty: 1, stressedJoints: [], lengthBias: 'mid' },
   { id: 'seated_cable_row', nameKo: '시티드 케이블 로우', nameEn: 'Seated Cable Row', primary: ['upperBack'], secondary: ['lats', 'biceps', 'rearDelts'], equipment: ['cable'], mechanic: 'compound', difficulty: 1, stressedJoints: [], lengthBias: 'lengthened' },
   { id: 'band_row', nameKo: '밴드 로우', nameEn: 'Band Row', primary: ['upperBack'], secondary: ['lats', 'biceps', 'rearDelts'], equipment: ['band'], mechanic: 'compound', difficulty: 1, stressedJoints: [], lengthBias: 'shortened' },
-  { id: 'inverted_row', nameKo: '인버티드 로우', nameEn: 'Inverted Row', primary: ['upperBack'], secondary: ['lats', 'biceps', 'rearDelts'], equipment: ['bodyweight'], mechanic: 'compound', difficulty: 2, stressedJoints: [], lengthBias: 'mid' },
+  { id: 'inverted_row', nameKo: '인버티드 로우', nameEn: 'Inverted Row', primary: ['upperBack'], secondary: ['lats', 'biceps', 'rearDelts'], equipment: ['smithMachine'], mechanic: 'compound', difficulty: 2, stressedJoints: [], lengthBias: 'mid' },
   { id: 'db_shrug', nameKo: '덤벨 슈러그', nameEn: 'Dumbbell Shrug', primary: ['traps'], secondary: ['forearms'], equipment: ['dumbbell'], mechanic: 'isolation', difficulty: 1, stressedJoints: [], lengthBias: 'mid' },
 
   // 어깨
@@ -55,7 +55,7 @@ const seeds: Seed[] = [
   { id: 'overhead_cable_ext', nameKo: '오버헤드 케이블 익스텐션', nameEn: 'Overhead Cable Extension', primary: ['triceps'], secondary: [], equipment: ['cable'], mechanic: 'isolation', difficulty: 1, stressedJoints: ['elbow', 'shoulder'], lengthBias: 'lengthened' },
   { id: 'db_overhead_ext', nameKo: '덤벨 오버헤드 익스텐션', nameEn: 'Dumbbell Overhead Extension', primary: ['triceps'], secondary: [], equipment: ['dumbbell'], mechanic: 'isolation', difficulty: 1, stressedJoints: ['elbow', 'shoulder'], lengthBias: 'lengthened' },
   { id: 'close_grip_push_up', nameKo: '내로우 푸시업', nameEn: 'Close-grip Push-up', primary: ['triceps'], secondary: ['chest', 'frontDelts'], equipment: ['bodyweight'], mechanic: 'compound', difficulty: 1, stressedJoints: ['wrist'], lengthBias: 'mid' },
-  { id: 'bench_dip', nameKo: '벤치 딥스', nameEn: 'Bench Dip', primary: ['triceps'], secondary: ['chest', 'frontDelts'], equipment: ['bodyweight'], mechanic: 'compound', difficulty: 1, stressedJoints: ['shoulder', 'wrist'], lengthBias: 'mid' },
+  { id: 'bench_dip', nameKo: '벤치 딥스', nameEn: 'Bench Dip', primary: ['triceps'], secondary: ['chest', 'frontDelts'], equipment: ['bench'], mechanic: 'compound', difficulty: 1, stressedJoints: ['shoulder', 'wrist'], lengthBias: 'mid' },
   { id: 'band_pushdown', nameKo: '밴드 푸시다운', nameEn: 'Band Pushdown', primary: ['triceps'], secondary: [], equipment: ['band'], mechanic: 'isolation', difficulty: 1, stressedJoints: [], lengthBias: 'shortened' },
 
   // 대퇴사두
@@ -66,7 +66,7 @@ const seeds: Seed[] = [
   { id: 'db_lunge', nameKo: '덤벨 런지', nameEn: 'Dumbbell Lunge', primary: ['quads', 'glutes'], secondary: ['adductors', 'hamstrings'], equipment: ['dumbbell'], mechanic: 'compound', difficulty: 2, stressedJoints: ['knee'], lengthBias: 'lengthened' },
   { id: 'bw_squat', nameKo: '맨몸 스쿼트', nameEn: 'Bodyweight Squat', primary: ['quads', 'glutes'], secondary: ['adductors'], equipment: ['bodyweight'], mechanic: 'compound', difficulty: 1, stressedJoints: ['knee'], lengthBias: 'mid' },
   { id: 'box_squat', nameKo: '박스 스쿼트 (얕은 깊이)', nameEn: 'Box Squat (partial depth)', primary: ['quads', 'glutes'], secondary: [], equipment: ['bench'], mechanic: 'compound', difficulty: 1, stressedJoints: [], lengthBias: 'mid', cues: ['통증 없는 깊이의 박스/벤치를 쓴다', '앉았다가 천천히 일어선다'] },
-  { id: 'wall_sit', nameKo: '월 싯', nameEn: 'Wall Sit', primary: ['quads'], secondary: ['glutes'], equipment: ['bodyweight'], mechanic: 'isolation', difficulty: 1, stressedJoints: [], lengthBias: 'mid', cues: ['통증 없는 무릎 각도에서 버틴다', '반복 수 대신 초 단위 (반복 1회 = 3초)'] },
+  { id: 'wall_sit', nameKo: '월 싯', nameEn: 'Wall Sit', primary: ['quads'], secondary: ['glutes'], equipment: ['bodyweight'], mechanic: 'isolation', difficulty: 1, stressedJoints: [], lengthBias: 'mid', cues: ['통증 없는 무릎 각도에서 버틴다', '반복 수 대신 초 단위로 유지'] },
   { id: 'leg_extension', nameKo: '레그 익스텐션', nameEn: 'Leg Extension', primary: ['quads'], secondary: [], equipment: ['legExtension'], mechanic: 'isolation', difficulty: 1, stressedJoints: ['knee'], lengthBias: 'mid', cues: ['등받이를 뒤로 젖히면 대퇴직근이 더 늘어난다'] },
 
   // 햄스트링·둔근·내전근
@@ -90,8 +90,20 @@ const seeds: Seed[] = [
   { id: 'farmer_carry', nameKo: '파머스 워크', nameEn: "Farmer's Carry", primary: ['forearms', 'traps'], secondary: ['core'], equipment: ['dumbbell'], mechanic: 'compound', difficulty: 1, stressedJoints: [], lengthBias: 'mid' },
 ];
 
+/** Conservative screening hints, not medical assessment or proof of safety. */
+const JOINT_HINTS: Partial<Record<Muscle, Joint[]>> = {
+  chest: ['shoulder'], lats: ['shoulder'], upperBack: ['shoulder'],
+  frontDelts: ['shoulder'], sideDelts: ['shoulder'], rearDelts: ['shoulder'],
+  biceps: ['elbow'], triceps: ['elbow'], forearms: ['wrist'],
+  quads: ['knee', 'hip'], hamstrings: ['knee', 'hip'], glutes: ['hip'], adductors: ['hip'], core: ['lowerBack'],
+};
+/** Time or distance activities cannot be recorded safely in the repetitions-only schema. */
+export const NON_REP_EXERCISES = new Set(['plank', 'side_plank', 'copenhagen_plank', 'wall_sit', 'farmer_carry', 'band_monster_walk']);
+
 export const EXERCISES: Exercise[] = [...seeds, ...EXTRA_SEEDS, ...GYM_SEEDS].map((s) => ({
   ...s,
+  stressedJoints: [...new Set([...s.stressedJoints, ...[...s.primary, ...s.secondary].flatMap((m) => JOINT_HINTS[m] ?? [])])],
+  catalogOnly: s.catalogOnly || NON_REP_EXERCISES.has(s.id),
   cues: s.cues ?? [],
   lowerBody: s.primary.some((m) => LOWER.has(m)),
 }));

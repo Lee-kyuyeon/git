@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, GUIDES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
   type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
@@ -100,6 +100,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const complete = (ei: number, si: number, rpe?: number) => {
     unlockAudio();
     const e = s.exercises[ei]!;
+    // Old active sessions may predate the time/distance recording safeguard.
+    if (NON_REP_EXERCISES.has(e.exerciseId) && !e.sets[si]?.done) return;
     const st = e.sets[si]!;
     if (st.done && rpe === undefined) {
       patch((x) => undoRecordedSet(x, ei, si));
@@ -325,7 +327,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                 <div className="preview-exercise-top">
                   <button className="preview-media-button" aria-label={`${ex.nameKo} 운동 안내`} onClick={() => setInfoFor({ ei, id: ex.id })}><ExerciseThumbnail id={ex.id} /></button>
                   <button className="preview-exercise-name" onClick={() => setInfoFor({ ei, id: ex.id })}>
-                    <b>{ex.nameKo}</b><span>{work.length}세트 · {e.plan.repMin}–{e.plan.repMax}회 · {isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}</span>
+                    <b>{ex.nameKo}</b><span>{NON_REP_EXERCISES.has(ex.id) ? '시간·거리 기록 준비 중 · 운동을 빼거나 교체해 주세요' : `${work.length}세트 · ${e.plan.repMin}–${e.plan.repMax}회 · ${isBodyweightExercise(ex) ? '맨몸' : w > 0 ? `${fmtKg(w)}${weightUnitLabel(ex)}` : '무게 직접 선택'}`}</span>
                   </button>
                   <details className="preview-exercise-menu">
                     <summary aria-label={`${ex.nameKo} 편집과 기록`}>···</summary>
@@ -347,7 +349,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                   {alternativesFor(ex.id, data.profile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
                   {!alternativesFor(ex.id, data.profile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
                 </div>}
-                {e.plan.caution && <p className="preview-exercise-warning">불편한 부위에 주의하며 가볍게 진행해요.</p>}
+                {data.profile && ex.stressedJoints.some((j) => data.profile!.injuries.includes(j)) && <p className="preview-exercise-warning">저장된 불편 부위와 겹칠 수 있어요. 운동을 빼거나 교체하고, 통증이 지속되면 전문가와 상담해 주세요.</p>}
                 {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <p className="preview-exercise-warning">선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</p>}
                 {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
               </article>
@@ -357,7 +359,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         </div>
         <p className="preview-source">시범 이미지: <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a></p>
         <div className="bottom-cta">
-          <button className="btn primary block" disabled={s.exercises.length === 0}
+          {s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId)) && <p role="alert">기존 플랜에 시간·거리 운동이 있어요. 잘못된 횟수 안내를 막기 위해 해당 운동을 빼거나 교체한 뒤 시작해 주세요. 이전 기록은 유지됩니다.</p>}
+          {data.profile && s.exercises.some((item) => EXERCISE_BY_ID.get(item.exerciseId)?.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p role="alert">불편 부위와 겹칠 수 있는 운동이 있어요. 해당 운동을 빼거나 교체한 뒤 시작해 주세요.</p>}
+          <button className="btn primary block" disabled={s.exercises.length === 0 || s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId) || EXERCISE_BY_ID.get(item.exerciseId)?.stressedJoints.some((joint) => data.profile?.injuries.includes(joint)))}
             onClick={() => { unlockAudio(); patch((x) => ({ ...x, begun: true, startedAt: Date.now(), focusIndex: 0 })); }}>
             🔥 운동 시작
           </button>
@@ -369,6 +373,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
 
   const top = (
     <div className="player-top">
+      {s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId) && item.sets.some((set) => !set.done)) && <div role="alert"><p>기존 세션에 시간·거리 운동이 있어 횟수로 완료할 수 없어요. 해당 운동을 건너뛰거나 교체해 주세요. 과거 기록은 유지됩니다.</p><button className="btn sm" onClick={() => { const index = s.exercises.findIndex((item) => NON_REP_EXERCISES.has(item.exerciseId) && item.sets.some((set) => !set.done)); if (index >= 0) skipExercise(index); }}>시간·거리 운동 건너뛰기</button></div>}
       <div className="row between">
         <button className="icon-btn" aria-label="최소화" onClick={onMinimize}>⌄</button>
         <div style={{ textAlign: 'center' }}>

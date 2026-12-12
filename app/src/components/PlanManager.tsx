@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { ALL_MUSCLES, CURATIONS, EXERCISE_BY_ID, curatedProgram, estimateSeconds, isAvailable, rotatedDay, weeklyTargets, type CurationKind, type Muscle, type Profile, type Program, type ProgramDay } from '@core';
+import { ALL_MUSCLES, CURATIONS, EXERCISE_BY_ID, NON_REP_EXERCISES, curatedProgram, estimateSeconds, isAvailable, rotatedDay, weeklyTargets, type CurationKind, type Muscle, type Profile, type Program, type ProgramDay } from '@core';
 import { selectPlan, uid, useStore, type SavedPlan } from '../store.tsx';
 import { freePlan } from '../logic.ts';
 import { MUSCLE_KO } from '../labels.ts';
@@ -31,6 +31,7 @@ export function PlanManager() {
     if (!draft || active) return;
     if (draft.template && settingsDirty) { setError('바뀐 주간 횟수와 시간을 적용하려면 다시 구성을 눌러 주세요.'); return; }
     const bad = draft.program.days.some((day) => !day.exercises.length || day.exercises.some((p) => !EXERCISE_BY_ID.has(p.exerciseId) || !Number.isInteger(p.sets) || p.sets < 1 || p.sets > 10 || !Number.isInteger(p.repMin) || !Number.isInteger(p.repMax) || p.repMin < 1 || p.repMax < p.repMin || p.repMax > 100 || !Number.isFinite(p.restSec) || p.restSec < 0 || p.restSec > 600));
+    if (draft.program.days.some((day) => day.exercises.some((p) => NON_REP_EXERCISES.has(p.exerciseId)))) { setError('시간이나 거리로 기록하는 운동은 지원을 준비 중이에요. 해당 운동을 제외해 주세요.'); return; }
     if (!draft.name.trim() || bad) { setError('플랜 이름과 모든 날짜의 운동을 확인해 주세요. 세트는 1~10, 반복은 1~100, 휴식은 0~600초로 입력해요.'); return; }
     const { template: _template, ...rest } = draft;
     const saved: SavedPlan = { ...rest, name: draft.name.trim(), daysPerWeek: draft.program.days.length };
@@ -40,7 +41,8 @@ export function PlanManager() {
   if (draft) return <section className="plan-editor card stack" aria-label="플랜 설정">
     <div className="row between"><h2>플랜 설정</h2><button className="btn sm" onClick={() => setDraft(null)}>닫기</button></div>
     <label>플랜 이름 <input value={draft.name} maxLength={40} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
-    <p className="small muted">운동 장소 · {place?.name ?? '현재 선택 장소'} · 보유 기구와 불편 부위를 확인해 주세요.</p>
+    <p className="small muted">운동 장소 · {place?.name ?? '현재 선택 장소'} · 보유 기구와 불편 부위를 확인해 주세요. 추천은 진단이나 개인별 안전성 보장이 아니에요. 통증이 생기면 멈추세요.</p>
+    <p className="small muted">이 플랜은 근력 운동 중심이에요. 걷기 등 유산소 활동은 별도로 계획해 주세요. 예상 시간은 실제 수행 속도와 준비에 따라 달라집니다.</p>
     {draft.template && <div className="plan-settings"><label>주간 운동 횟수 <select value={draft.daysPerWeek} onChange={(event) => { setSettingsDirty(true); setDraft({ ...draft, daysPerWeek: Number(event.target.value) }); }}>{[2,3,4,5,6].map((n) => <option key={n} value={n}>{n}회</option>)}</select></label><label>운동 시간 <select value={draft.minutesPerSession} onChange={(event) => { setSettingsDirty(true); setDraft({ ...draft, minutesPerSession: Number(event.target.value) }); }}>{[20,30,45,60,75,90].map((n) => <option key={n} value={n}>{n}분</option>)}</select></label><button className="btn sm" onClick={() => { const nextProfile = { ...profile, daysPerWeek: draft.daysPerWeek, minutesPerSession: draft.minutesPerSession }; setDraft({ ...draft, program: curatedProgram(nextProfile, draft.template!) }); setSettingsDirty(false); setError(''); }}>설정으로 다시 구성</button><p className="tiny muted">다시 구성하면 이 화면에서 수정한 종목이 바뀝니다.</p></div>}
     {!draft.template && <label>목표 운동 시간 <select value={draft.minutesPerSession} onChange={(event) => setDraft({ ...draft, minutesPerSession: Number(event.target.value) })}>{[20,30,45,60,75,90].map((n) => <option key={n} value={n}>{n}분</option>)}</select></label>}
     <p className="tiny muted">예상 시간은 본운동 기준이며 준비·마무리 시간은 포함하지 않아요.</p>

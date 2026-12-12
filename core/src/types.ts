@@ -52,7 +52,7 @@ export interface Exercise {
   equipment: Equipment[];
   mechanic: 'compound' | 'isolation';
   difficulty: 1 | 2 | 3;
-  /** 부담이 큰 관절. 사용자의 불편 부위와 겹치면 후순위로 미루고 강도를 낮춤(제외하지 않음) */
+  /** 보수적인 불편 부위 선별 정보. 진단이나 안전성 보장이 아니며 빠진 관절이 있을 수 있음. */
   stressedJoints: Joint[];
   lengthBias: LengthBias;
   /** 하체 컴파운드처럼 증량 폭이 큰 종목 */
