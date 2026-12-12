@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Composition } from '../components/Composition.tsx';
 import { OwunMascot } from '../components/OwunMascot.tsx';
 import { EXERCISE_BY_ID } from '@core';
 import { useStore, type Session } from '../store.tsx';
@@ -26,6 +27,8 @@ export function History() {
     <div className="screen">
       <div className="stack">
         <div className="title">기록</div>
+
+        <Composition />
 
         {sessions.length > 0 && <div className="card history-overview" aria-label="운동 기록 요약">
           <div><span className="small muted">완료한 운동</span><b>{sessions.length}<small>회</small></b></div>

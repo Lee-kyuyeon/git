@@ -129,6 +129,7 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
             <li>3D 근육 이미지: BodyParts3D, Copyright © 2008 Life Science Integrated Database Center (DBCLS), CC BY-SA 2.1 JP 라이선스. 모델을 단순화·렌더링한 이미지도 같은 라이선스로 공개합니다.</li>
             <li>2D 근육 지도: react-native-body-highlighter © 2022 ELABBASSI Hicham, MIT 라이선스</li>
             <li>추가 종목 58개의 동작 설명: free-exercise-db (퍼블릭 도메인, Unlicense)를 번역·보강</li>
+            <li>사진 문자 인식: <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer">Tesseract.js</a> · <a href={`${import.meta.env.BASE_URL}licenses/tesseract-apache-2.0.txt`} target="_blank" rel="noopener noreferrer">Apache-2.0 라이선스</a></li>
             <li>그 밖의 종목 설명·근육 정보·루틴 로직: 오운 자체 작성</li>
           </ul>
         </details>

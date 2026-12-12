@@ -958,3 +958,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .portion-picks { display: grid; gap: 8px; }
 .portion-picks .row { gap: 6px; }
 .day-exercise-calories { margin: 12px 0; text-align: center; }
+.composition-hero { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:20px; border-radius:22px; background:#f5eaf7; }
+.composition-hero h2 { margin:6px 0; font-size:20px; }.composition-hero p { color:var(--muted); font-size:13px; margin:0; }
+.composition-form > summary { cursor:pointer; min-height:28px; }.composition-form > .stack { margin-top:16px; }
+.composition-preview { display:block; width:100%; max-height:360px; object-fit:contain; background:#f8f5f8; border-radius:14px; }
+.composition-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.composition-grid label { font-size:13px; }
+.composition-record { border-top:1px solid var(--line); padding-top:12px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }.composition-record p { margin:5px 0; }
+.composition-proposal { padding:14px; background:#f4edf8; border-radius:14px; }.composition-proposal p { margin:8px 0; }
