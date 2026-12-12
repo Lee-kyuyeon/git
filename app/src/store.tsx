@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { delMany, get, keys, set, update as updateKey } from 'idb-keyval';
 import { mergeChanges, SaveConflict } from './data/mergeChanges.ts';
+import type { FoodReference } from './food.ts';
 import { MACHINES, type Equipment, type Goal, type Joint, type PlannedExercise, type Profile, type Program } from '@core';
 
 export interface LoggedSet {
@@ -76,6 +77,7 @@ export interface AppData {
   locations?: WorkoutLocation[];
   activeLocationId?: string;
   sessions: Session[];
+  favoriteFoods?: FoodReference[];
   meals?: Array<{ id: string; at: number; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; source: string }>;
   diary?: Array<{ date: string; mood?: string; sleepHours?: number; tags: string[]; note: string }>;
   fasting?: { startedAt?: number; schedule?: Partial<Record<number, number>>; history: Array<{ startedAt: number; endedAt: number }> };
