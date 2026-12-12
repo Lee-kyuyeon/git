@@ -965,3 +965,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .composition-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }.composition-grid label { font-size:13px; }
 .composition-record { border-top:1px solid var(--line); padding-top:12px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }.composition-record p { margin:5px 0; }
 .composition-proposal { padding:14px; background:#f4edf8; border-radius:14px; }.composition-proposal p { margin:8px 0; }
+.owun-feedback { padding:16px; border:1px solid #e8dbee; border-radius:22px; background:#faf5fc; }
+.owun-feedback-heading { display:flex; align-items:center; gap:10px; }
+.owun-feedback-heading div { display:grid; gap:4px; }
+.owun-feedback-heading span { color:#806d8d; font-size:12px; font-weight:700; }
+.owun-feedback-heading b { font-size:15px; }
+.owun-feedback-bubble { margin-top:10px; padding:13px 15px; border-radius:6px 18px 18px 18px; background:#fff; color:var(--text); line-height:1.6; }
+.owun-feedback-bubble p { margin:0 0 10px; font-size:13px; }.owun-feedback-bubble p:last-child { margin-bottom:0; }
+.owun-feedback-bubble strong { display:block; color:#a05878; font-size:12px; }
+.owun-feedback > .tiny { margin:9px 2px 0; }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { validateCoachChange } from '@core';
 import { analyzeComposition, type BodyComposition } from '../composition.ts';
+import { owunFeedback } from '../owunFeedback.ts';
 import { parseCompositionText, validDate } from '../compositionOcr.ts';
 import { uid, useStore, setSelectedProgram, type AppData } from '../store.tsx';
 import { OwunMascot } from './OwunMascot.tsx';
@@ -28,6 +29,7 @@ export function Composition() {
   useEffect(() => { if (!file) { setPreview(''); return; } const url = URL.createObjectURL(file); setPreview(url); return () => URL.revokeObjectURL(url); }, [file]);
   const records = [...(data.compositionRecords ?? [])].sort((a,b) => b.date.localeCompare(a.date));
   const analysis = analyzeComposition(data);
+  const feedback = owunFeedback(data.compositionRecords ?? [], analysis.trend.status, new Date(), analysis.recentWorkouts, analysis.tiredWorkouts);
   const set = (key: keyof Fields, value: string) => setFields(previous => ({ ...previous, [key]: value }));
   const populated = specs.some(([key]) => fields[key].trim() !== '');
   const numericValid = specs.every(([key,,min,max]) => !fields[key].trim() || (Number.isFinite(Number(fields[key])) && Number(fields[key]) >= min && Number(fields[key]) <= max));
@@ -83,6 +85,7 @@ export function Composition() {
   };
   return <div className="composition stack">
     <div className="composition-hero"><div><span className="home-section-kicker">BODY COMPOSITION</span><h2>체성분과 오운 코칭</h2><p>숫자 하나보다 나의 변화와 회복을 함께 살펴봐요.</p></div><OwunMascot size={88} mood="plan" /></div>
+    <div className="owun-feedback" aria-label="오운의 체성분 코칭"><div className="owun-feedback-heading"><OwunMascot size={58} mood="plan" /><div><span>오운 코치가 전해요</span><b>{feedback.greeting}</b></div></div><div className="owun-feedback-bubble"><p><strong>잘하고 있어!</strong> {feedback.praise}</p><p><strong>함께 확인하자</strong> {feedback.review}</p><p><strong>다음에는</strong> {feedback.next}</p></div><p className="tiny muted">저장한 기록을 바탕으로 만든 안내예요. 인바디는 추정치이며 의료 진단이 아닙니다.</p></div>
     <details ref={formRef} className="card composition-form"><summary><b>{editing ? '체성분 기록 수정' : '인바디 사진 또는 직접 입력'}</b></summary><div className="stack">
       <p className="small muted">사진은 기기에서만 읽고 저장하지 않아요. 처음 실행할 때 문자 인식 파일 약 10MB 이상을 jsDelivr와 Project Naptha에서 다운로드하며 네트워크 정보가 전달될 수 있어요. 아이폰 지원과 속도는 기기에 따라 달라요.</p>
       <label>인바디 사진 선택 <input ref={fileInput} type="file" accept="image/*" onChange={e => chooseFile(e.target.files?.[0])} /></label>

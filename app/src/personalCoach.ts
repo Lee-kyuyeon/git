@@ -1,6 +1,7 @@
 import { alternativesFor, isAvailable, EXERCISE_BY_ID, validateCoachChange, type CoachChange } from '@core';
 import { nextDayIndex } from './logic.ts';
 import { analyzeComposition } from './composition.ts';
+import { owunFeedback } from './owunFeedback.ts';
 import { nutritionAdvice, localDay } from './nutritionAdvice.ts';
 import type { AppData } from './store.tsx';
 
@@ -25,6 +26,7 @@ export function personalCoachReport(data: AppData, now = new Date()) {
     }
   }
   const nutrition = nutritionAdvice(data, now);
+  const feedback = owunFeedback(data.compositionRecords ?? [], analysis.trend.status, now, analysis.recentWorkouts, analysis.tiredWorkouts);
   const records = [...(data.compositionRecords ?? [])].filter(r => r.date <= localDay(now)).sort((a,b) => b.date.localeCompare(a.date));
   const latest = records[0];
   const selected = data.plans?.find(p => p.id === data.selectedPlanId);
@@ -34,6 +36,10 @@ export function personalCoachReport(data: AppData, now = new Date()) {
   const measurements = latest ? [latest.weightKg != null && `체중 ${latest.weightKg}kg`, latest.muscleKg != null && `골격근량 ${latest.muscleKg}kg`, latest.fatKg != null && `체지방량 ${latest.fatKg}kg`, latest.fatPercent != null && `체지방률 ${latest.fatPercent}%`].filter(Boolean).join(' · ') : '';
   const lines = [
     '기록 기반 맞춤 코칭 (고정 규칙·기기 내 계산)',
+    feedback.greeting,
+    `잘하고 있어! ${feedback.praise}`,
+    `함께 확인하자. ${feedback.review}`,
+    `다음에는 이렇게 해보자. ${feedback.next}`,
     `목표: ${goal ? goalText[goal] ?? goal : '미설정'}${location ? ` · 운동 장소: ${location.name}` : ''}`,
     latest ? `최근 체성분 (${latest.date}): ${measurements || '수치 없음'}` : '체성분 기록이 없어 인바디 변화는 판단할 수 없어요.',
     analysis.trend.message,

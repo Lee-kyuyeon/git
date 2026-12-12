@@ -46,5 +46,5 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
       if (result.ok) proposal = { index, exerciseId: candidate.exerciseId, sets: change.sets, description: result.description, reason: tiring.length >= 2 ? '최근 2주에 피로·힘듦 기록이 2회 이상입니다.' : '근육량 감소 가능성과 최근 피로 기록이 함께 있어 회복을 검토합니다.' };
     }
   }
-  return { trend, signals, pain, proposal };
+  return { trend, signals, pain, proposal, recentWorkouts: recent.length, tiredWorkouts: tiring.length };
 }
