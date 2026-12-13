@@ -17,15 +17,17 @@ export function ExerciseThumbnail({ id }: { id: string }) {
     const el = ref.current;
     if (!el || !mediaId) return;
     if (!('IntersectionObserver' in window)) { setVisible(true); return; }
-    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) { setVisible(true); observer.disconnect(); } }, { rootMargin: '120px' });
+    // Unmount offscreen animated images so scrolling a long list does not
+    // retain every GIF's decoded frames on memory-constrained phones.
+    const observer = new IntersectionObserver(([entry]) => { setVisible(!!entry?.isIntersecting); }, { rootMargin: '120px' });
     observer.observe(el);
     return () => observer.disconnect();
   }, [mediaId]);
   useEffect(() => {
-    if (!visible || !mediaId) return;
+    if (!visible || !mediaId || media?.id === mediaId || failed) return;
     let active = true;
     getMedia(mediaId).then((item) => { if (active) setMedia({ id: mediaId, url: item.gifUrl }); }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [visible, mediaId]);
-  return <span className="preview-thumbnail" ref={ref} aria-hidden="true">{media && media.id === mediaId && !failed ? <img src={media.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span>✦</span>}</span>;
+  }, [visible, mediaId, media, failed]);
+  return <span className="preview-thumbnail" ref={ref} aria-hidden="true">{visible && media && media.id === mediaId && !failed ? <img src={media.url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span>✦</span>}</span>;
 }
