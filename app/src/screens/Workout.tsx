@@ -12,6 +12,7 @@ import { ExerciseThumbnail } from '../components/ExerciseThumbnail.tsx';
 import { OwunMascot } from '../components/OwunMascot.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
+import { localModelSession } from '../data/localModelSession.ts';
 import { latestRecordedSets } from '../data/workoutHistory.ts';
 import { pointersAfterExerciseSplit, undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
@@ -48,6 +49,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const [infoFor, setInfoFor] = useState<{ ei: number; id: string } | null>(null);
   const [picker, setPicker] = useState(false);
   const [adjustedOnce, setAdjustedOnce] = useState(false);
+  const [recoveryApplied, setRecoveryApplied] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [discomfortFor, setDiscomfortFor] = useState<number | null>(null);
   const [focusPanel, setFocusPanel] = useState<'menu' | 'adjust' | 'sets' | null>(null);
@@ -58,7 +60,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const activeExercise = s.exercises[activeIndex];
   const recentRpe = [...(activeExercise?.sets ?? [])].reverse().find((set) => set.done && !set.isWarmup && set.rpe != null)?.rpe
     ?? [...(prevByEx.get(activeExercise?.exerciseId ?? '') ?? [])].reverse().find((set) => set.rpe != null)?.rpe;
-  const localCoach = useLocalWorkoutCoach(s.begun !== false && view === 'focus' && !data.settings.localWorkoutCoachDisabled, activeExercise?.exerciseId ?? '', recentRpe);
+  const localCoach = useLocalWorkoutCoach(s.begun !== false && view === 'focus' && data.settings.localWorkoutCoachDisabled === false, activeExercise?.exerciseId ?? '', recentRpe);
   const xpNow = sessionXp(s).total;
   const alerted = useRef<number | undefined>(undefined);
   useWakeLock(s.begun !== false);
@@ -281,9 +283,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     const lastFinished = Math.max(0, ...done.map((session) => session.endedAt ?? 0));
     const recoveryConcern = needsRecovery(s);
     const adjusted = adjustSession(s.exercises.map((e) => e.plan), {
-      minutes: s.availableMinutes, tired: recoveryConcern,
+      minutes: s.availableMinutes, tired: recoveryConcern && !recoveryApplied,
       painfulJoints: s.readiness === 'uncomfortable' ? s.readinessJoints : [],
-      returnAfterBreak: lastFinished > 0 && Date.now() - lastFinished > 28 * 864e5,
+      returnAfterBreak: !recoveryApplied && lastFinished > 0 && Date.now() - lastFinished > 28 * 864e5,
     });
 
     return (
@@ -316,10 +318,11 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           {adjusted.reasons.length > 0 && <div className="small" style={{ marginTop: 8 }}>
             {adjusted.reasons.map((reason) => <p key={reason}>{reason}</p>)}
             {adjusted.plans.length === 0 && <p>조건에 맞는 운동이 없어요. 휴식을 고려하거나 시간·불편 부위를 확인해 주세요.</p>}
-            <button className="btn sm" disabled={adjustedOnce || adjusted.plans.length === 0} onClick={() => { setAdjustedOnce(true); patch((x) => ({ ...x, exercises: adjusted.plans.map((plan) => {
+            {adjustedOnce && <p>추가 조정은 현재 구성에 적용해요. 제외한 운동은 자동으로 복원되지 않으니 필요하면 직접 추가해 주세요.</p>}
+            <button className="btn sm" disabled={adjusted.plans.length === 0} onClick={() => { setAdjustedOnce(true); if (recoveryConcern || (lastFinished > 0 && Date.now() - lastFinished > 28 * 864e5)) setRecoveryApplied(true); patch((x) => ({ ...x, exercises: adjusted.plans.map((plan) => {
               const original = x.exercises.find((e) => e.exerciseId === plan.exerciseId)!;
               return { ...original, plan, sets: [...original.sets.filter((set) => set.isWarmup), ...original.sets.filter((set) => !set.isWarmup).slice(0, plan.sets)], reason: adjusted.reasons.join(' ') };
-            }) })); }}>조정안 적용 ({adjusted.plans.length}종목)</button>
+            }) })); }}>{adjustedOnce ? '추가 조정 적용' : '조정안 적용'} ({adjusted.plans.length}종목)</button>
           </div>}
 
           </div>
@@ -517,7 +520,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); openNote(ex.id); }}>기록 · 메모</button>
           </div>
           <main className="workout-main">
-            <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'ready' ? '로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리' : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
+            <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => { localModelSession.cancelLoad(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } })); }}>코칭 끄기</button></> : localCoach.status === 'ready' ? <>로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 · 로컬 AI는 처음 사용 시 약 750MiB를 다운로드해요. <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
             <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '추천 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
             <div className="workout-rings" aria-label="현재 세트 목표">
               <div className="workout-ring-item"><div className="workout-ring"><strong>{cur?.reps ?? '—'}</strong></div><span>목표 횟수</span></div>

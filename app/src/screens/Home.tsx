@@ -8,7 +8,7 @@ import { useStore } from '../store.tsx';
 import { Sheet } from '../components/ui.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
-import { nextDayIndex, recovery, startSession } from '../logic.ts';
+import { dayPrimaryMuscles, nextDayIndex, recovery, startSession } from '../logic.ts';
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
 import { Locations } from '../components/Locations.tsx';
 
@@ -28,7 +28,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
   const cleared = weekCleared(quests);
   const daysLeft = 7 - Math.floor((Date.now() - startOfWeek(new Date()).getTime()) / 864e5);
   const rec = recovery(data);
-  const tired = day.focus.filter((m) => rec[m] < 60 && m !== 'forearms');
+  const tired = dayPrimaryMuscles(day).filter((m) => rec[m] < 60 && m !== 'forearms');
   const gain = dayRegionGain(day.exercises);
   const minutes = Math.round(day.exercises.reduce((a, e) => a + estimateSeconds(e), 0) / 60);
   const needBackup = data.sessions.length > 0 && (!data.settings.lastBackupAt || Date.now() - data.settings.lastBackupAt > 7 * 864e5);
@@ -42,6 +42,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
   const mealTotal = (key: 'kcal' | 'protein' | 'carbs' | 'fat') => Math.round(meals.reduce((sum, meal) => sum + meal[key], 0));
 
   const start = (idx: number | null) => {
+    if (idx !== null && !program.days[idx]?.exercises.length) return;
     update((d) => ({ ...d, active: startSession(d, idx) }));
     setPickDay(false);
     openWorkout();
@@ -85,7 +86,8 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
                 {tired.map((m) => `${MUSCLE_KO[m]} 회복 참고 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
               </p>
             )}
-            <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => start(dayIdx)}>{health.todaySessions ? '다음 운동 미리보기' : '오늘 운동 확인하기'}</button>
+            {!day.exercises.length && <p className="home-recovery-note" role="status">현재 기구와 불편 부위 조건에서 추천할 운동이 없어요. 휴식을 고려하고 설정을 확인해 주세요. 통증이 지속되거나 심해지면 전문가와 상담하세요.</p>}
+            <button className="btn primary block" style={{ marginTop: 12 }} disabled={!day.exercises.length} onClick={() => start(dayIdx)}>{health.todaySessions ? '다음 운동 미리보기' : '오늘 운동 확인하기'}</button>
             <div className="home-exercise-list" style={{ marginTop: 8 }}>
               {day.exercises.slice(0, 3).map((e) => (
                 <button key={e.exerciseId} className="list-row" style={{ padding: '8px 0' }} onClick={() => guide.openExercise(e.exerciseId)}>
@@ -181,7 +183,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
       <Sheet open={pickDay} onClose={() => setPickDay(false)} title="어떤 운동을 할까요?">
         <div className="stack">
           {program.days.map((d, i) => (
-            <button key={i} className="option" onClick={() => start(i)}>
+            <button key={i} className="option" disabled={!d.exercises.length} onClick={() => start(i)}>
               <span className="grow">
                 <b>{d.name}</b>
                 <div className="small muted">{d.exercises.map((e) => EXERCISE_BY_ID.get(e.exerciseId)!.nameKo).join(' · ')}</div>

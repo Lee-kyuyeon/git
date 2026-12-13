@@ -30,7 +30,7 @@ export function EquipmentPicker({ value, onChange, profile, locationDraft = fals
         <span className="small">{locationDraft ? '저장 전 기구' : '고른 기구'} <b className="num">{locationDraft ? value.filter((item) => item !== 'bodyweight').length : value.length}</b>개</span>
         <span className="small">할 수 있는 운동 <b className="num" style={{ color: 'var(--accent)' }}>{count}</b>개</span>
       </div>
-      <p className="tiny muted">{locationDraft ? '기구를 직접 확인하고 선택해 주세요. 자료 검증이 끝나지 않은 기구는 자동 루틴에 반영되지 않아요.' : '세부 기구는 직접 선택해 주세요. 추정·확인 필요 기구는 위의 보유 상태에서 확정한 후 선택할 수 있어요. 자료 검증이 끝나지 않은 기구는 자동 루틴에 반영되지 않아요.'}</p>
+      <p className="tiny muted">기구를 직접 확인하고 선택해 주세요. 자료 검증이 끝나지 않은 기구는 자동 루틴에 반영되지 않아요.</p>
       <p className="tiny muted">기구 이미지는 이해를 돕는 생성 이미지예요. 실제 기구의 모양과 조절 방식은 다를 수 있어요.</p>
       <input aria-label="기구 검색" placeholder="기구 이름 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
       {EQUIPMENT_GROUPS.filter((g) => g.items.some((q) => EQUIPMENT_INFO[q].name.toLowerCase().includes(query.trim().toLowerCase()))).map((g, index) => (

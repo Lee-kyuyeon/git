@@ -3,7 +3,7 @@ import { PlanManager } from '../components/PlanManager.tsx';
 import { useStore } from '../store.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { GOAL_KO, MUSCLE_KO } from '../labels.ts';
-import { startSession, thisWeekVolume, underCovered } from '../logic.ts';
+import { dayPrimaryMuscles, startSession, thisWeekVolume, underCovered } from '../logic.ts';
 
 export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () => void; editProfile: () => void; onBack: () => void }) {
   const { data, update } = useStore();
@@ -26,7 +26,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
           {GOAL_KO[data.plans?.find((plan) => plan.id === data.selectedPlanId)?.goal ?? profile.goal].label} · 주 {program.days.length}회 · {data.plans?.find((plan) => plan.id === data.selectedPlanId)?.minutesPerSession ?? profile.minutesPerSession}분
         </div>
         {lacking.length > 0 && (
-          <div className="card small">⏱️ 시간이 빠듯해 {lacking.map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요.</div>
+          <div className="card small">현재 시간·기구·불편 부위 조건에서 {lacking.map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요. 가능한 기구와 운동 시간을 확인해 주세요.</div>
         )}
 
         {program.days.map((d, i) => (
@@ -34,13 +34,14 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
             <div className="row between">
               <div>
                 <b>{d.name}</b>
-                <div className="tiny muted num">약 {Math.round(d.exercises.reduce((a, e) => a + estimateSeconds(e), 0) / 60)}분 · {d.focus.map((m) => MUSCLE_KO[m]).join(' · ')}</div>
+                <div className="tiny muted num">약 {Math.round(d.exercises.reduce((a, e) => a + estimateSeconds(e), 0) / 60)}분 · {dayPrimaryMuscles(d).map((m) => MUSCLE_KO[m]).join(' · ') || '운동 없음'}</div>
               </div>
-              <button className="btn sm primary" disabled={!!data.active} onClick={() => {
+              <button className="btn sm primary" disabled={!!data.active || !d.exercises.length} onClick={() => {
                 update((x) => ({ ...x, active: startSession(x, i) }));
                 openWorkout();
               }}>미리보기</button>
             </div>
+            {!d.exercises.length && <p className="small muted" role="status">현재 조건에서 추천할 운동이 없어요. 기구와 불편 부위를 확인하고 휴식을 고려하세요.</p>}
             <div style={{ marginTop: 6 }}>
               {d.exercises.map((e) => {
                 const ex = EXERCISE_BY_ID.get(e.exerciseId)!;

@@ -9,6 +9,10 @@ const profile: Profile = { goal: 'health', experience: 'beginner', daysPerWeek: 
 const program = curatedProgram(profile, 'health');
 const plan = { id: 'p1', name: 'test', kind: 'recommended', goal: 'health', daysPerWeek: 3, minutesPerSession: 45, program, rotate: true, warmup: true, cooldown: true };
 const session = (planId: string, dayIndex: number) => ({ id: `${planId}-${dayIndex}`, planId, dayIndex, startedAt: 1, endedAt: 2, exercises: [] });
+test('displayed muscles are derived from actual exercises rather than a broad template', () => {
+  const day = { ...program.days[0]!, focus: ['quads'], exercises: [{ ...program.days[0]!.exercises[0]!, exerciseId: 'push_up' }] };
+  assert.deepEqual(logic.dayPrimaryMuscles(day), ['chest']);
+});
 test('next day belongs to selected plan, not a different plan', () => {
   const data = { profile, program, plans: [plan], selectedPlanId: 'p1', sessions: [session('p1', 0), session('other', 1)] };
   assert.equal(logic.nextDayIndex(data), 1);

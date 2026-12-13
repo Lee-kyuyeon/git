@@ -6,6 +6,7 @@ import { EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.
 import { completedSessions, fmtDate } from '../logic.ts';
 import { CLASS_INFO, achievements, playerProgress } from '../game.ts';
 import { Locations } from '../components/Locations.tsx';
+import { validBackup } from '../backupValidation.ts';
 
 export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () => void; openRoutine: () => void; openMedia: () => void }) {
   const { data, update, replaceAll } = useStore();
@@ -35,11 +36,13 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
 
   const importBackup = async (f: File) => {
     try {
-      const parsed = JSON.parse(await f.text()) as AppData;
-      if (parsed.version !== 1 || !Array.isArray(parsed.sessions)) throw new Error('형식 오류');
-      if (!confirm(`기록 ${parsed.sessions.length}개를 불러올까요? 지금 데이터는 덮어써져요.`)) return;
-      replaceAll(migrate({ ...EMPTY, ...parsed }));
-      alert('불러왔어요');
+      if (f.size > 20 * 1024 * 1024) throw new Error('파일이 너무 큽니다');
+      const parsed: unknown = JSON.parse(await f.text());
+      if (!validBackup(parsed)) throw new Error('형식 오류');
+      const backup = parsed as AppData;
+      if (!confirm(`기록 ${backup.sessions.length}개를 불러올까요? 현재 데이터가 대체됩니다. 먼저 현재 기록을 백업해 주세요.`)) return;
+      replaceAll(migrate({ ...EMPTY, ...backup, settings: { ...EMPTY.settings, ...backup.settings } }));
+      alert('복원을 요청했어요. 저장 경고가 표시되는지 확인해 주세요.');
     } catch {
       alert('백업 파일을 읽지 못했어요');
     }
@@ -110,7 +113,7 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
         <div className="card">
           <b>백업</b>
           <p className="small muted" style={{ marginTop: 4 }}>
-            기록은 이 폰에만 저장돼요. 백업 파일을 '파일' 앱(iCloud Drive)에 저장해 두세요.
+            기록은 기기에 저장돼요. 백업 파일은 암호화되지 않으며 건강·식단·운동 기록과 저장한 대화가 포함될 수 있어요. 신뢰할 수 있는 위치에만 보관하고 공유 대상을 확인해 주세요.
             {data.settings.lastBackupAt ? ` 마지막 백업: ${fmtDate(data.settings.lastBackupAt)}` : ' 아직 백업하지 않았어요.'}
           </p>
           <div className="row" style={{ marginTop: 10 }}>

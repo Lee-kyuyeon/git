@@ -41,6 +41,9 @@ export function createLocalModelSession(makeWorker: () => WorkerLike) {
     getSnapshot: () => snapshot,
     subscribe: (listener: Listener) => { listeners.add(listener); listener(snapshot); return () => { listeners.delete(listener); }; },
     load,
+    // Only cancel a download in progress; an already prepared shared model is
+    // kept for the separate chat coach.
+    cancelLoad: () => { if (snapshot.status === 'loading') { stop(); snapshot = { status: 'idle', progress: '' }; emit(); } },
     post: (message: unknown) => { if (snapshot.status !== 'ready' || !worker) return false; worker.postMessage(message); return true; },
   };
 }

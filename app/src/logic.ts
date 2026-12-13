@@ -1,12 +1,17 @@
 import {
   ALL_MUSCLES, EXERCISE_BY_ID, bestE1RM, incrementFor, recommendNext,
   recoveryByMuscle, rotatedDay, startOfWeek, warmupSets, weeklyStreak, weeklyVolume,
-  type Muscle, type PerformedSet, type PlannedExercise, type Profile, type Program,
+  type Muscle, type PerformedSet, type PlannedExercise, type Profile, type Program, type ProgramDay,
 } from '@core';
 import type { AppData, LoggedSet, Session, SessionExercise } from './store.tsx';
 import { uid } from './store.tsx';
 
 export const completedSessions = (d: AppData) => d.sessions.filter((s) => s.endedAt);
+
+/** Display actual primary muscles, including for older programs whose focus was a template. */
+export function dayPrimaryMuscles(day: ProgramDay): Muscle[] {
+  return [...new Set(day.exercises.flatMap((plan) => EXERCISE_BY_ID.get(plan.exerciseId)?.primary ?? []))];
+}
 
 /** 해당 종목의 최근 두 세션 본세트 (최신이 먼저) */
 export function lastTwo(sessions: Session[], exerciseId: string): [LoggedSet[], LoggedSet[]] {

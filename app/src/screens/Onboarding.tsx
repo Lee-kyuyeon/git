@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import {
-  ALL_MUSCLES, PAIN_DISCLAIMER, PROVIDED_GYM, applyProvidedGym, setGymEquipmentStatus, generateProgram, weeklyQuests,
-  type EquipmentStatus, type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
+  ALL_MUSCLES, PAIN_DISCLAIMER, generateProgram, weeklyQuests,
+  type Experience, type Goal, type Joint, type Muscle, type Profile, type WorkActivity,
 } from '@core';
 import { setSelectedProgram, saveLocation, useStore } from '../store.tsx';
 import { Chips } from '../components/ui.tsx';
-import { EQUIPMENT_INFO, EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
+import { EXPERIENCE_KO, GOAL_KO, JOINT_KO, MUSCLE_KO, WORK_KO } from '../labels.ts';
 import { EquipmentPicker } from '../components/EquipmentPicker.tsx';
 import { CLASS_INFO } from '../game.ts';
 import { underCovered } from '../logic.ts';
@@ -43,7 +43,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
           <div className="section-label">운동 경력</div>
           <div className="seg">
             {(Object.keys(EXPERIENCE_KO) as Experience[]).map((e) => (
-              <button key={e} className={p.experience === e ? 'on' : ''} onClick={() => set('experience', e)}>
+              <button key={e} className={p.experience === e ? 'on' : ''} aria-pressed={p.experience === e} onClick={() => set('experience', e)}>
                 {EXPERIENCE_KO[e].label}<div className="tiny" style={{ opacity: .75 }}>{EXPERIENCE_KO[e].desc}</div>
               </button>
             ))}
@@ -60,31 +60,15 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             <div className="section-label" style={{ marginTop: 0 }}>일주일에</div>
             <div style={{ marginTop: 8 }}><Chips value={p.daysPerWeek} onChange={(v) => set('daysPerWeek', v)} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}회` }))} /></div>
             <div className="section-label">한 번에</div>
-            <div style={{ marginTop: 8 }}><Chips value={p.minutesPerSession} onChange={(v) => set('minutesPerSession', v)} options={[30, 45, 60, 75, 90].map((n) => ({ value: n, label: `${n}분` }))} /></div>
+            <div style={{ marginTop: 8 }}><Chips value={p.minutesPerSession} onChange={(v) => set('minutesPerSession', v)} options={[20, 30, 45, 60, 75, 90].map((n) => ({ value: n, label: `${n}분` }))} /></div>
           </div>
-          <div className="card flat">
-            <b>제공한 헬스장 기구 목록</b>
-            <p className="small muted" style={{ margin: '6px 0 10px' }}>확정 기구만 루틴에 반영합니다. 사진상 추정과 추가 확인 항목은 직접 확인한 뒤 바꿀 수 있어요.</p>
-            <button className="btn block" onClick={() => setP((current) => applyProvidedGym(current))}>이 헬스장 목록 적용</button>
-            {p.equipmentStatus && <details style={{ marginTop: 12 }}>
-              <summary className="small bold">기구 보유 상태 확인·수정</summary>
-              {PROVIDED_GYM.map((item) => <label key={item.id} className="gym-inventory-row">
-                <span className="grow small"><b>{EQUIPMENT_INFO[item.id as Exclude<typeof item.id, 'bodyweight'>]?.name ?? item.id}</b>
-                  {(item.maker || item.note) && <span className="tiny muted" style={{ display: 'block' }}>{[item.maker, item.note].filter(Boolean).join(' · ')}</span>}
-                </span>
-                <select aria-label={`${EQUIPMENT_INFO[item.id as Exclude<typeof item.id, 'bodyweight'>]?.name ?? item.id} 보유 상태`} value={p.equipmentStatus?.[item.id] ?? 'unknown'} onChange={(ev) => setP((current) => setGymEquipmentStatus(current, item.id, ev.target.value as EquipmentStatus))}>
-                  <option value="confirmed">보유 확정</option><option value="estimated">사진상 추정</option><option value="unknown">확인 필요</option>
-                </select>
-              </label>)}
-              <p className="tiny muted">제조사 표기는 제공받은 정보입니다. 정확한 모델명과 사용법은 별도로 확인해야 합니다.</p>
-            </details>}
-          </div>
-          <EquipmentPicker value={p.equipment} onChange={(v) => setP((current) => {
+          <EquipmentPicker value={p.equipment} onChange={(equipment) => setP((current) => {
+            if (!current.equipmentStatus) return { ...current, equipment };
             const equipmentStatus = { ...current.equipmentStatus };
-            const equipment = v.filter((id) => !equipmentStatus[id] || equipmentStatus[id] === 'confirmed');
-            for (const item of PROVIDED_GYM) if (equipmentStatus[item.id] === 'confirmed' && !equipment.includes(item.id)) equipmentStatus[item.id] = 'unknown';
-            return { ...current, equipment, equipmentStatus: current.equipmentStatus ? equipmentStatus : undefined };
-          })} profile={p} />
+            for (const id of current.equipment) if (!equipment.includes(id)) equipmentStatus[id] = 'unknown';
+            for (const id of equipment) equipmentStatus[id] = 'confirmed';
+            return { ...current, equipment, equipmentStatus };
+          })} profile={{ ...p, equipmentStatus: undefined }} />
         </div>
       ),
     },
@@ -99,7 +83,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
               <Chips multi value={p.injuries} onChange={(v: Joint[]) => set('injuries', v)}
                 options={(Object.keys(JOINT_KO) as Joint[]).map((j) => ({ value: j, label: JOINT_KO[j] }))} />
             </div>
-            <p className="tiny muted" style={{ marginTop: 8 }}>운동을 빼지 않고, 부담이 적은 종목을 먼저 고르고 가볍게 시작하게 해요. {PAIN_DISCLAIMER}</p>
+            <p className="tiny muted" style={{ marginTop: 8 }}>등록한 부위에 부담을 줄 수 있는 운동은 자동 추천에서 제외해요. 분류가 모든 위험을 찾지는 못해요. {PAIN_DISCLAIMER}</p>
           </div>
           <div className="card">
             <div className="section-label" style={{ marginTop: 0 }}>평소 일하는 방식</div>
@@ -122,14 +106,14 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             <div className="row" style={{ marginTop: 8 }}>
               <input inputMode="decimal" placeholder="예: 70" style={{ maxWidth: 120 }} value={p.bodyWeightKg ?? ''}
                 onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); set('bodyWeightKg', n > 20 && n < 300 ? n : undefined); }} />
-              <span className="small muted">kg · 처음 추천 무게 계산에만 써요</span>
+              <span className="small muted">kg · 운동 소모량 추정 등에 사용해요</span>
             </div>
             <div className="section-label">성별 (선택)</div>
             <div style={{ marginTop: 8 }}>
               <Chips value={p.sex ?? 'unspecified'} onChange={(v) => set('sex', v)}
                 options={[{ value: 'female', label: '여성' }, { value: 'male', label: '남성' }, { value: 'unspecified', label: '밝히지 않음' }]} />
             </div>
-            <p className="tiny muted" style={{ marginTop: 6 }}>루틴은 성별과 관계없이 똑같이 짜요. 처음 추천 무게와 근육 그림 체형에만 반영돼요.</p>
+            <p className="tiny muted" style={{ marginTop: 6 }}>운동 루틴이나 첫 무게를 성별로 결정하지 않아요. 근육 그림 표시에 사용할 수 있어요.</p>
           </div>
         </div>
       ),

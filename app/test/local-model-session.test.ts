@@ -33,3 +33,11 @@ test('a failed worker is stopped and a later retry starts one fresh worker', () 
   f.session.load(); assert.deepEqual(f.counts(), { created: 2, terminated: 1 });
   f.emit({ type: 'ready' }); assert.equal(f.session.getSnapshot().status, 'ready');
 });
+test('cancelling an in-progress download stops it and permits a later opt-in', () => {
+  const f = setup(); f.session.load(); f.session.cancelLoad();
+  assert.equal(f.session.getSnapshot().status, 'idle');
+  assert.deepEqual(f.counts(), { created: 1, terminated: 1 });
+  f.session.load(); f.emit({ type: 'ready' }); f.session.cancelLoad();
+  assert.equal(f.session.getSnapshot().status, 'ready');
+  assert.deepEqual(f.counts(), { created: 2, terminated: 1 });
+});
