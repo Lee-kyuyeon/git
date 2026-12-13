@@ -123,29 +123,68 @@ function validGif(url: unknown): url is string {
   if (typeof url !== 'string') return false;
   try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === 'static.exercisedb.dev' && u.port === '' && !u.username && !u.password && /^\/media\/[a-zA-Z0-9]+\.gif$/.test(u.pathname) && !u.search && !u.hash; } catch { return false; }
 }
-export class MediaError extends Error { readonly kind: 'rate' | 'service' | 'network' | 'invalid'; constructor(kind: 'rate' | 'service' | 'network' | 'invalid') { super(kind); this.kind = kind; } }
+export class MediaError extends Error {
+  readonly kind: 'rate' | 'service' | 'network' | 'invalid';
+  readonly retryAt?: number;
+  readonly status?: number;
+  readonly blocked: boolean;
+  constructor(kind: 'rate' | 'service' | 'network' | 'invalid', retryAt?: number, status?: number, blocked = false) {
+    super(kind);
+    this.kind = kind;
+    this.retryAt = retryAt;
+    this.status = status;
+    this.blocked = blocked;
+  }
+}
 async function request(path: string): Promise<Envelope> {
   const cached = cache.get(path);
   if (cached && cached.until > Date.now()) return cached.value as Envelope;
+  if (cached) cache.delete(path);
   if (pending.has(path)) return pending.get(path)! as Promise<Envelope>;
-  if (Date.now() < retryAfter) throw new MediaError('rate');
   const scope = path.startsWith('/exercises/search') ? 'search' : path.startsWith('/exercises?') ? 'list' : 'detail';
-  if (Date.now() < serviceRetryAfter[scope]) throw new MediaError('service');
+  if (Date.now() < retryAfter) throw new MediaError('rate', Math.max(retryAfter, serviceRetryAfter[scope]), 429, true);
+  if (Date.now() < serviceRetryAfter[scope]) throw new MediaError('service', serviceRetryAfter[scope], 503, true);
   const task = (async () => {
-    let response: Response;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
-    try { response = await fetch(`${BASE}${path}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal }); } catch { throw new MediaError('network'); } finally { clearTimeout(timer); }
-    if (response.status === 429) { retryAfter = retryTime(response); throw new MediaError('rate'); }
-    if (response.status === 503) { serviceRetryAfter[scope] = retryTime(response); throw new MediaError('service'); }
-    if (!response.ok) throw new MediaError('network');
-    let json: unknown; try { json = await response.json(); } catch { throw new MediaError('invalid'); }
-    if (!json || typeof json !== 'object' || (json as { success?: unknown }).success !== true) throw new MediaError('invalid');
-    const value = json as Envelope;
-    if (value.data == null) throw new MediaError('invalid');
-    if (cache.size >= 50) cache.delete(cache.keys().next().value!);
-    cache.set(path, { value, until: Date.now() + TTL });
-    return value;
+    try {
+      let response: Response;
+      try {
+        response = await fetch(`${BASE}${path}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal });
+      } catch { throw new MediaError('network'); }
+      if (response.status === 429) {
+        retryAfter = Math.max(retryAfter, retryTime(response));
+        throw new MediaError('rate', retryAfter, 429);
+      }
+      if (response.status === 503) {
+        serviceRetryAfter[scope] = Math.max(serviceRetryAfter[scope], retryTime(response));
+        throw new MediaError('service', serviceRetryAfter[scope], 503);
+      }
+      if (!response.ok) {
+        const permanent = response.status >= 400 && response.status < 500 && response.status !== 408;
+        throw new MediaError(permanent ? 'invalid' : 'network', undefined, response.status);
+      }
+      let json: unknown;
+      try { json = await response.json(); }
+      catch (error) {
+        throw new MediaError(controller.signal.aborted || error instanceof TypeError ? 'network' : 'invalid');
+      }
+      if (!json || typeof json !== 'object' || (json as { success?: unknown }).success !== true) throw new MediaError('invalid');
+      const value = json as Envelope;
+      if (value.data == null) throw new MediaError('invalid');
+      // Validate detail responses before caching them, including the requested ID.
+      if (scope === 'detail') {
+        const raw = value.data;
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new MediaError('invalid');
+        const data = raw as Record<string, unknown>;
+        if (data.exerciseId !== decodeURIComponent(path.slice('/exercises/'.length)) || typeof data.name !== 'string' || !validGif(data.gifUrl)) throw new MediaError('invalid');
+      }
+      const now = Date.now();
+      for (const [key, entry] of cache) if (entry.until <= now) cache.delete(key);
+      if (cache.size >= 50) cache.delete(cache.keys().next().value!);
+      cache.set(path, { value, until: now + TTL });
+      return value;
+    } finally { clearTimeout(timer); }
   })();
   pending.set(path, task);
   try { return await task; } finally { pending.delete(path); }
