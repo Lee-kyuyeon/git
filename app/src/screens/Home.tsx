@@ -101,15 +101,15 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
                 <div className="small muted" style={{ padding: '8px 0 0' }}>외 {day.exercises.length - 3}종목 · 미리보기에서 모두 확인하고 바꿀 수 있어요</div>
               )}
             </div>
-            <div className="row" style={{ marginTop: 8 }}>
+            <details className="home-more-workouts"><summary>다른 운동 방법 보기</summary><div className="row wrap">
               <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 운동</button>
               <button className="btn sm grow" onClick={() => start(null)}>자유 운동</button>
               <button className="btn sm grow" onClick={openRoutine}>전체 루틴</button>
-            </div>
+            </div></details>
           </div>
         )}
 
-        <section className="card daily-plan" aria-label="오운의 오늘 계획"><div className="row between"><div><span className="home-section-kicker">TODAY WITH OWUN</span><h2 className="home-section-title">오운의 오늘 계획</h2></div><OwunMascot size={58} mood={concern ? 'rest' : 'plan'} /></div>
+        <section className="card daily-plan" aria-label="오운의 오늘 계획"><div className="row between"><div><span className="home-section-kicker">TODAY WITH OWUN</span><h2 className="home-section-title">오운의 오늘 계획</h2></div></div>
           <div className="daily-plan-item"><b>유산소</b><span>{todayCardio.length ? `오늘 ${todayCardio.length}회 · ${todayCardio.reduce((sum, item) => sum + item.minutes, 0)}분 기록했어요.` : '필요한 날에 내 속도로 움직여요.'}</span><button onClick={openCardio}>{todayCardio.length ? '기록 보기' : '계획·기록'} ›</button></div>
           <div className="daily-plan-item"><b>식사</b><span>{health.todayFood ? `오늘 음식 ${health.todayFood}개 기록 · 빠진 식사가 있는지 확인해요.` : '아직 기록이 없어요. 먹은 음식을 간편하게 적어봐요.'}</span><button onClick={openFood}>기록하기 ›</button></div>
           <div className="daily-plan-item"><b>회복</b><span>{health.todayDiary ? `${health.todayDiary.sleepHours !== undefined ? `기록한 수면 ${health.todayDiary.sleepHours}시간` : '수면 시간 미입력'}${health.todayDiary.tags.length ? ` · ${health.todayDiary.tags.join(' · ')}` : ''}` : '오늘 컨디션 기록이 없어요.'}</span><button onClick={openWellness}>확인하기 ›</button></div>

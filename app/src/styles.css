@@ -987,3 +987,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 /* 텍스트가 올라가는 강조색은 밝은 파스텔 배경과 구분해 대비를 확보합니다. */
 .workout-focus.workout-light, .workout-preview { --accent:#a44d70; }
 .workout-light .workout-primary, .workout-preview .btn.primary, .workout-preview .chip.on, .workout-preview .bottom-cta .btn.primary, .stage-voice.on, .workout-rpe button[aria-pressed="true"], .detail-light-tabs button.on { background:#a44d70; border-color:#a44d70; color:#fff; }
+/* 오늘의 행동과 안전 정보를 먼저 보여주는 공통 화면 요소 */
+.home-more-workouts { margin-top:10px; border-top:1px solid var(--line); }
+.home-more-workouts summary { display:flex; align-items:center; min-height:44px; color:#81435e; font-size:14px; font-weight:700; cursor:pointer; }
+.home-more-workouts .row { gap:8px; padding-bottom:4px; }
+.workout-pain-early { display:block; margin:0 0 8px; min-height:44px; color:#873d44; font-size:14px; font-weight:700; }
+.food-steps { display:flex; flex-wrap:wrap; gap:6px 12px; padding:0 2px; color:#655669; font-size:13px; line-height:1.5; }
+.food-methods { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; }
+.food-methods button { min-height:48px; padding:8px 4px; border:1px solid #dfd2dd; border-radius:14px; background:#fff; color:#4d3d4b; font-size:13px; font-weight:700; }
+.food-methods button.on { border:2px solid #8d4566; background:#f5eaf3; color:#75324f; }
+.food-methods button:focus-visible, .home-more-workouts summary:focus-visible { outline:3px solid #a44d70; outline-offset:2px; }
+.food-method-panel[hidden] { display:none !important; }
+.workout-current-summary { flex-wrap:wrap; font-size:15px; }
+.workout-current-summary b { font-size:17px; }
+@media (max-width:350px) { .food-methods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion:reduce) { .food-methods button, .workout-current-summary { transition:none; } }

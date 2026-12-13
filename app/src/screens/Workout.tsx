@@ -530,6 +530,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         {e && ex ? <>
           <div className="workout-heading"><div><span>오늘의 운동 · {fi + 1} / {s.exercises.length}</span><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>무게 조정</button></div>
           <div className="workout-current-summary" role="group" aria-label="현재 세트와 목표"><span>{resting ? '휴식 중' : cur ? (cur.isWarmup ? '워밍업' : `${workIndex(ci)} / ${workCount}세트`) : '이 종목 완료'}</span><b>{resting ? mmss(restLeft) : cur ? `${weightText} · 목표 ${cur.reps}회` : '다음 동작을 확인해요'}</b></div>
+          <button className="workout-pain workout-pain-early" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
           <div className="workout-stage">
             <ExerciseCoach key={ex.id} id={ex.id} stage />
             {cur && !resting && !e.discomfort && <PaceCoach key={`${fi}-${ci}-${ex.id}`} exerciseId={ex.id} target={cur.reps} voiceEnabled={data.settings.voice} coachingCue={localCoach.cue} recentRpe={recentRpe} />}
@@ -564,7 +565,6 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
               {last && s.lastDone && !last.isWarmup && <div><p className="small">방금 세트 난이도 (선택)</p><div className="workout-rpe">{RPE_OPTIONS.map((o) => <button key={o.rpe} aria-pressed={last.rpe === o.rpe} onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>)}</div></div>}
             </div>}
             {e.discomfort && <p className="workout-caution" role="status">불편함을 기록했어요. 동작을 멈추고 상태를 확인하세요.</p>}
-            <button className="workout-pain" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
           </main>
         </> : <div className="empty">운동 옵션에서 종목을 추가하세요.</div>}
         <nav className="workout-bottom" aria-label="운동 진행">
