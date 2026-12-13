@@ -12,7 +12,7 @@ import { dayPrimaryMuscles, nextDayIndex, recovery, startSession } from '../logi
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
 import { Locations } from '../components/Locations.tsx';
 
-export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellness }: { openWorkout: () => void; openRoutine: () => void; openCoach: () => void; openFood: () => void; openWellness: () => void }) {
+export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellness, openCardio }: { openWorkout: () => void; openRoutine: () => void; openCoach: () => void; openFood: () => void; openWellness: () => void; openCardio: () => void }) {
   const { data, update } = useStore();
   const [pickDay, setPickDay] = useState(false);
   const [allQuests, setAllQuests] = useState(false);
@@ -35,6 +35,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
   const today = new Date().toDateString();
   const meals = (data.meals ?? []).filter((m) => new Date(m.at).toDateString() === today);
   const todaySessions = data.sessions.filter((s) => s.endedAt && new Date(s.startedAt).toDateString() === today);
+  const todayCardio = (data.cardioSessions ?? []).filter((s) => new Date(s.at).toDateString() === today);
   const workoutCalories = todayWorkoutCalories(data.sessions, profile.bodyWeightKg);
   const health = healthInsights(data);
   const schedule = trainingSchedule(profile.availableDays);
@@ -109,7 +110,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
         )}
 
         <section className="card daily-plan" aria-label="오운의 오늘 계획"><div className="row between"><div><span className="home-section-kicker">TODAY WITH OWUN</span><h2 className="home-section-title">오운의 오늘 계획</h2></div><OwunMascot size={58} mood={concern ? 'rest' : 'plan'} /></div>
-          <div className="daily-plan-item"><b>운동</b><span>{data.active ? '진행 중인 운동을 이어갈 수 있어요.' : health.todaySessions ? `오늘 완료 ${health.todaySessions}회 · 충분히 회복해요.` : concern ? '기록한 컨디션을 보니 가볍게 움직이거나 휴식을 고려해요.' : schedule.scheduledToday === false ? `선택한 운동 요일은 아니에요. 다음 선택 요일까지 ${schedule.nextInDays}일 · 원하면 운동할 수 있어요.` : `${day.name} 미리보기에서 오늘 상태를 확인해요.`}</span></div>
+          <div className="daily-plan-item"><b>유산소</b><span>{todayCardio.length ? `오늘 ${todayCardio.length}회 · ${todayCardio.reduce((sum, item) => sum + item.minutes, 0)}분 기록했어요.` : '필요한 날에 내 속도로 움직여요.'}</span><button onClick={openCardio}>{todayCardio.length ? '기록 보기' : '계획·기록'} ›</button></div>
           <div className="daily-plan-item"><b>식사</b><span>{health.todayFood ? `오늘 음식 ${health.todayFood}개 기록 · 빠진 식사가 있는지 확인해요.` : '아직 기록이 없어요. 먹은 음식을 간편하게 적어봐요.'}</span><button onClick={openFood}>기록하기 ›</button></div>
           <div className="daily-plan-item"><b>회복</b><span>{health.todayDiary ? `${health.todayDiary.sleepHours !== undefined ? `기록한 수면 ${health.todayDiary.sleepHours}시간` : '수면 시간 미입력'}${health.todayDiary.tags.length ? ` · ${health.todayDiary.tags.join(' · ')}` : ''}` : '오늘 컨디션 기록이 없어요.'}</span><button onClick={openWellness}>확인하기 ›</button></div>
           <p className="tiny muted">현재 저장된 기록 기준의 안내예요. 기록이 없으면 추정하지 않아요.</p></section>

@@ -101,8 +101,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       };
     }),
   }));
-  // 운동을 시작하거나 다른 종목으로 넘어가면 맨 위부터 보이게 (미리보기의 스크롤 위치가 남지 않도록)
-  useEffect(() => { window.scrollTo(0, 0); }, [s.begun, s.focusIndex, data.settings.workoutView]);
+  // Starting or switching view resets the screen; set transitions must not interrupt scrolling.
+  useEffect(() => { window.scrollTo(0, 0); }, [s.begun, data.settings.workoutView]);
 
   const toggleHow = (ei: number) => setHowOpen((o) => { const n = new Set(o); if (n.has(ei)) n.delete(ei); else n.add(ei); return n; });
 
@@ -327,16 +327,17 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
           {muscles.map((m) => <span key={m} className="tag">{MUSCLE_KO[m]}</span>)}
         </div>
-        <details className="preview-readiness">
-          <summary><span><b>오늘의 컨디션</b><small>{adjusted.reasons.length ? `조정 제안 ${adjusted.reasons.length}개 · 눌러 확인` : s.readiness === 'good' ? '괜찮아요' : s.readiness === 'tired' ? '피곤해요' : s.readiness === 'uncomfortable' ? '불편한 곳이 있어요' : '운동 전 선택할 수 있어요'}</small></span><span aria-hidden="true">⌄</span></summary>
-          <div className="preview-readiness-content"><b>오늘 몸 상태는 어떤가요?</b>
+        <section className="preview-readiness" aria-label="오늘의 컨디션">
+          <div className="preview-readiness-content"><div className="readiness-heading"><div><b>오늘 몸 상태는 어떤가요?</b><p className="small muted">선택 사항이에요. 필요한 만큼 조정할 수 있어요.</p></div><OwunMascot size={44} mood={recoveryConcern ? 'rest' : 'plan'} /></div>
           <div className="row wrap" style={{ marginTop: 8 }}>{([['good', '괜찮아요'], ['tired', '피곤해요'], ['uncomfortable', '불편한 곳이 있어요']] as const).map(([value, label]) => <button key={value} className={`chip ${s.readiness === value ? 'on' : ''}`} aria-pressed={s.readiness === value} onClick={() => patch((x) => ({ ...x, readiness: value }))}>{label}</button>)}</div>
           {s.readiness === 'uncomfortable' && <div style={{ marginTop: 10 }}><div className="small bold">불편한 곳을 선택해 주세요</div><div className="row wrap" style={{ marginTop: 6 }}>{(Object.keys(JOINT_KO) as Joint[]).map((joint) => <button key={joint} className={`chip ${(s.readinessJoints ?? []).includes(joint) ? 'on' : ''}`} aria-pressed={(s.readinessJoints ?? []).includes(joint)} onClick={() => patch((x) => ({ ...x, readinessJoints: (x.readinessJoints ?? []).includes(joint) ? (x.readinessJoints ?? []).filter((j) => j !== joint) : [...(x.readinessJoints ?? []), joint] }))}>{JOINT_KO[joint]}</button>)}</div></div>}
+          <details className="readiness-more"><summary>수면·근육통·가능 시간 입력 (선택)</summary>
           <label className="small" style={{ display: 'block', marginTop: 10 }}>최근 수면 시간 (시간, 선택)<input type="number" min="0" max="24" step="0.5" inputMode="decimal" value={s.preSleepHours ?? ''} onChange={(ev) => { const raw=ev.target.value; const value=Number(raw); patch((x) => ({ ...x, preSleepHours: raw !== '' && value >= 0 && value <= 24 ? value : undefined })); }} /></label>
           <div className="small bold" style={{ marginTop: 10 }}>근육통 (선택)</div><div className="row wrap" style={{ marginTop: 6 }}>{([['none','없어요'],['mild','가벼워요'],['high','심해요']] as const).map(([value,label]) => <button key={value} className={`chip ${s.soreness === value ? 'on' : ''}`} aria-pressed={s.soreness === value} onClick={() => patch(x => ({ ...x, soreness: x.soreness === value ? undefined : value }))}>{label}</button>)}</div>
           <label className="coach-save-choice"><input type="checkbox" checked={!!s.menstrualDiscomfort} onChange={ev => patch(x => ({ ...x, menstrualDiscomfort: ev.target.checked || undefined }))} />생리 관련 불편감이 있어요 (선택)</label>
           {recoveryConcern && s.readiness !== 'tired' && <p className="small muted">입력한 수면·근육통·불편감을 바탕으로 가벼운 조정안을 제안해요. 수면 5시간 미만은 앱의 보수적인 참고 기준이며, 생리 여부만으로 운동을 제한하지 않아요.</p>}
           <label className="small" style={{ display: 'block', marginTop: 10 }}>오늘 가능한 시간 (분, 선택)<input type="number" min="1" max="180" inputMode="numeric" value={s.availableMinutes ?? ''} onChange={(ev) => { const value = Number(ev.target.value); patch((x) => ({ ...x, availableMinutes: value >= 1 && value <= 180 ? value : undefined })); }} /></label>
+          </details>
           {(s.soreness === 'high' || s.readiness === 'uncomfortable') && <p className="small">불편이 심하면 운동을 쉬어도 좋아요. 통증이 지속되거나 심해지면 전문가와 상담하세요.</p>}
           {(s.readiness === 'tired' || s.readiness === 'uncomfortable') && <p className="small" style={{ marginTop: 8 }}>무리하지 말고 아래에서 종목을 교체하거나 빼세요. 통증이 있으면 해당 동작을 멈추세요.</p>}
           {s.availableMinutes !== undefined && s.availableMinutes < minutes && <p className="small" style={{ marginTop: 8 }}>예상 시간보다 짧아요. 아래에서 종목을 선택해 빼거나 계획을 바꿀 수 있어요.</p>}
@@ -351,7 +352,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>}
 
           </div>
-        </details>
+        </section>
         <div className="preview-list-heading"><div><b>오늘의 추천 운동</b><span>{s.exercises.length}개 · 약 {minutes}분</span></div><span>순서 변경 · 교체 가능</span></div>
         <div className="preview-list">
           {s.exercises.map((e, ei) => {
@@ -380,10 +381,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                     </div>
                   </details>
                 </div>
-                {data.profile && !isAvailable(ex, data.profile) && <div className="preview-exercise-warning">
+                {safetyProfile && !isAvailable(ex, safetyProfile) && <div className="preview-exercise-warning">
                   <b>이 장소에서 이용하기 어려운 운동이에요.</b>
-                  {alternativesFor(ex.id, data.profile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
-                  {!alternativesFor(ex.id, data.profile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
+                  {alternativesFor(ex.id, safetyProfile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
+                  {!alternativesFor(ex.id, safetyProfile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
                 </div>}
                 {data.profile && ex.stressedJoints.some((j) => data.profile!.injuries.includes(j)) && <p className="preview-exercise-warning">저장된 불편 부위와 겹칠 수 있어요. 운동을 빼거나 교체하고, 통증이 지속되면 전문가와 상담해 주세요.</p>}
                 {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <p className="preview-exercise-warning">선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</p>}

@@ -10,10 +10,10 @@ const tags = ['운동', '수면 부족', '피로', '근육통', '생리', '배�
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
 function localDate(d: Date) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function duration(start: number, end: number) { const minutes = Math.floor(Math.max(0, end - start) / 60000); return `${Math.floor(minutes / 60)}시간 ${minutes % 60}분`; }
-export function Wellness({ onBack }: { onBack: () => void }) {
+export function Wellness({ onBack, initialPage = 'diary' }: { onBack: () => void; initialPage?: 'diary' | 'cardio' }) {
   const { data, update } = useStore();
   const now = useNow(1000);
-  const [page, setPage] = useState<Page>('diary');
+  const [page, setPage] = useState<Page>(initialPage);
   const [reportDays, setReportDays] = useState<7 | 28>(7);
   const [date, setDate] = useState(localDate(new Date()));
   const [editing, setEditing] = useState(false);

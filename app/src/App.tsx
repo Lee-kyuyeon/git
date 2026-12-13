@@ -46,6 +46,7 @@ export function App() {
   const [foodOpen, setFoodOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [wellnessOpen, setWellnessOpen] = useState(false);
+  const [wellnessStart, setWellnessStart] = useState<'diary' | 'cardio'>('diary');
 
   // 진행 중 운동이 있으면 앱을 다시 열었을 때 바로 이어서
   useEffect(() => { if (loaded && data.active) setWorkoutOpen(true); }, [loaded]);
@@ -65,11 +66,11 @@ export function App() {
 
   return (
     <>
-      {mediaOpen ? <MediaMappings onBack={() => setMediaOpen(false)} /> : wellnessOpen ? <Wellness onBack={() => setWellnessOpen(false)} /> : foodOpen ? <Food onBack={() => setFoodOpen(false)} /> : coachOpen ? <Coach onBack={() => setCoachOpen(false)} /> : routineOpen ? (
+      {mediaOpen ? <MediaMappings onBack={() => setMediaOpen(false)} /> : wellnessOpen ? <Wellness initialPage={wellnessStart} onBack={() => setWellnessOpen(false)} /> : foodOpen ? <Food onBack={() => setFoodOpen(false)} /> : coachOpen ? <Coach onBack={() => setCoachOpen(false)} /> : routineOpen ? (
         <Routine onBack={() => setRoutineOpen(false)} openWorkout={() => { setRoutineOpen(false); setWorkoutOpen(true); }} editProfile={() => { setRoutineOpen(false); setEditing(true); }} />
       ) : (
         <>
-          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} openCoach={() => setCoachOpen(true)} openFood={() => setFoodOpen(true)} openWellness={() => setWellnessOpen(true)} />}
+          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} openCoach={() => setCoachOpen(true)} openFood={() => setFoodOpen(true)} openWellness={() => { setWellnessStart('diary'); setWellnessOpen(true); }} openCardio={() => { setWellnessStart('cardio'); setWellnessOpen(true); }} />}
           {tab === 'food' && <Food onBack={() => setTab('home')} />}
           {tab === 'muscles' && <Muscles />}
           {tab === 'history' && <History />}
