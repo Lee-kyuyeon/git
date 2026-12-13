@@ -29,7 +29,7 @@ export default function MotionViewer({ motion, name, onError, dark = false }: { 
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
     catch { onError(); return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(renderer.domElement);
     const onContextLost = (event: Event) => { event.preventDefault(); onError(); };

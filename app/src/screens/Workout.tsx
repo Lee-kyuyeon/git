@@ -51,8 +51,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const { data, update } = useStore();
   const s = data.active!;
   const safetyProfile = profileForSession(data.profile, s);
-  const now = useNow(250);
-  // useNow(250)로 초당 4번 다시 그려지므로 전체 기록을 훑는 계산은 기록이 바뀔 때만
+  const now = useNow(1000);
+  // 초 단위로 표시하는 타이머만 운동 화면을 다시 그립니다.
   const done = useMemo(() => completedSessions(data), [data.sessions]);
   const exIds = s.exercises.map((e) => e.exerciseId).join(',');
   const prevByEx = useMemo(() => new Map(exIds.split(',').map((id) => [id, lastTwo(done, id)[0]])), [done, exIds]);
@@ -381,6 +381,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                     </div>
                   </details>
                 </div>
+                <div className="preview-rationale small"><b>중량 안내</b> · {prevByEx.get(e.exerciseId)?.length ? `지난 운동 ${prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}` : '이전 기록 없음'}<br />{e.reason ?? '운동 설정과 이용 가능한 기구를 고려했어요.'}</div>
                 {safetyProfile && !isAvailable(ex, safetyProfile) && <div className="preview-exercise-warning">
                   <b>이 장소에서 이용하기 어려운 운동이에요.</b>
                   {alternativesFor(ex.id, safetyProfile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
@@ -547,7 +548,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>
           <main className="workout-main">
             <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => { localModelSession.cancelLoad(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } })); }}>코칭 끄기</button></> : localCoach.status === 'ready' ? <>로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 · 로컬 AI는 처음 사용 시 약 750MiB를 다운로드해요. <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
-            <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '추천 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
+            <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '현재 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
             <div className="workout-rings" aria-label="현재 세트 목표">
               <div className="workout-ring-item"><div className="workout-ring"><strong>{cur?.reps ?? '—'}</strong></div><span>목표 횟수</span></div>
               <div className="workout-ring-item"><div className={`workout-ring ${resting ? 'active' : ''}`} role={resting ? 'timer' : undefined}><strong>{mmss(resting ? restLeft : cur?.isWarmup ? 60 : e.plan.restSec)}</strong></div><span>{resting ? '남은 휴식' : '세트 후 휴식'}</span></div>
@@ -560,7 +561,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
               <div className="owun-rest"><OwunMascot size={64} mood="rest" /><div><b>잠깐 쉬어가요</b><p>호흡을 고르고 편하게 쉬어요.</p></div></div>
               <div className="workout-rest-buttons"><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) - 15000 }))}>−15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: (x.restEndsAt ?? Date.now()) + 15000, restTotal: (x.restTotal ?? 0) + 15 }))}>+15초</button><button onClick={() => patch((x) => ({ ...x, restEndsAt: undefined }))}>바로 시작</button></div>
               {nextInfo && <p>다음 · {nextInfo}</p>}
-              {last && s.lastDone && !last.isWarmup && <details><summary>방금 세트 난이도 기록</summary><div className="workout-rpe">{RPE_OPTIONS.map((o) => <button key={o.rpe} aria-pressed={last.rpe === o.rpe} onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>)}</div></details>}
+              {last && s.lastDone && !last.isWarmup && <div><p className="small">방금 세트 난이도 (선택)</p><div className="workout-rpe">{RPE_OPTIONS.map((o) => <button key={o.rpe} aria-pressed={last.rpe === o.rpe} onClick={() => patchSet(s.lastDone!.ei, s.lastDone!.si, { rpe: o.rpe })}>{o.label}</button>)}</div></div>}
             </div>}
             {e.discomfort && <p className="workout-caution" role="status">불편함을 기록했어요. 동작을 멈추고 상태를 확인하세요.</p>}
             <button className="workout-pain" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>

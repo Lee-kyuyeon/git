@@ -58,10 +58,12 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
         <div className="stack">
           <div className="card">
             <div className="section-label" style={{ marginTop: 0 }}>일주일에</div>
+            <p className="small muted">선택된 횟수와 시간은 시작을 위한 설정이에요. 내 일정에 맞게 확인하고 바꿔 주세요.</p>
             <div style={{ marginTop: 8 }}><Chips value={p.daysPerWeek} onChange={(v) => set('daysPerWeek', v)} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}회` }))} /></div>
             <div className="section-label">한 번에</div>
             <div style={{ marginTop: 8 }}><Chips value={p.minutesPerSession} onChange={(v) => set('minutesPerSession', v)} options={[20, 30, 45, 60, 75, 90].map((n) => ({ value: n, label: `${n}분` }))} /></div>
           </div>
+          <p className="small muted">사용 가능한 기구만 선택해 주세요. 선택하지 않은 기구는 추천에 사용하지 않아요. 아무것도 선택하지 않으면 맨몸 운동부터 시작해요.</p>
           <EquipmentPicker value={p.equipment} onChange={(equipment) => setP((current) => {
             if (!current.equipmentStatus) return { ...current, equipment };
             const equipmentStatus = { ...current.equipmentStatus };
@@ -85,6 +87,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             </div>
             <p className="tiny muted" style={{ marginTop: 8 }}>등록한 부위에 부담을 줄 수 있는 운동은 자동 추천에서 제외해요. 분류가 모든 위험을 찾지는 못해요. {PAIN_DISCLAIMER}</p>
           </div>
+          <details className="card"><summary className="bold">생활 방식과 추가 정보 (선택)</summary>
           <div className="card">
             <div className="section-label" style={{ marginTop: 0 }}>평소 일하는 방식</div>
             <div style={{ marginTop: 8 }}>
@@ -115,6 +118,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             </div>
             <p className="tiny muted" style={{ marginTop: 6 }}>운동 루틴이나 첫 무게를 성별로 결정하지 않아요. 근육 그림 표시에 사용할 수 있어요.</p>
           </div>
+          </details>
         </div>
       ),
     },
@@ -130,6 +134,7 @@ export function Onboarding({ onDone, editing }: { onDone: () => void; editing?: 
             </div>
             <div className="h2" style={{ marginTop: 6 }}>{GOAL_KO[p.goal].label} · 주 {p.daysPerWeek}회 {p.minutesPerSession}분</div>
             <div className="small muted">{program.days.map((d) => d.name).join(' → ')}</div>
+            <p className="small">시작 전 확인: {EXPERIENCE_KO[p.experience].label} · {p.equipment.length ? `선택한 기구 ${p.equipment.length}개` : '맨몸 운동'} · {p.injuries.length ? `불편 부위 ${p.injuries.map((j) => JOINT_KO[j]).join(' · ')}` : '불편 부위 미선택'}. 이전 단계에서 바꿀 수 있어요.</p>
           </div>
           <div className="card">
             {weeklyQuests(program, p.daysPerWeek, { volume: ZERO, sessions: 0, prs: 0 }).map((q) => (

@@ -49,6 +49,7 @@ export function Muscles() {
         </div>
 
         {tab === 'muscle' ? (
+          <><p className="small muted">회복 추정치는 최근 운동 기록과 시간에 따른 참고값이에요. 실제 회복을 측정하지 않으며, 오늘 느끼는 피로와 통증을 우선해 주세요.</p>
           <div className="muscle-tiles">
             {ALL_MUSCLES.map((m) => {
               const l = levels[m];
@@ -70,7 +71,7 @@ export function Muscles() {
                 </button>
               );
             })}
-          </div>
+          </div></>
         ) : tab === 'exercise' ? (
           <ExerciseList profile={data.profile} onPick={guide.openExercise} action="›" />
         ) : tab === 'equipment' ? <EquipmentCatalog onExercise={guide.openExercise} /> : <ExerciseDbCatalog />}

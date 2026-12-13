@@ -56,6 +56,7 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
     <div className="screen">
       <div className="stack">
         <div className="title">나</div>
+        <a className="btn block" href="#backup">💾 기록 백업 · 복원</a>
 
         <div className="card hero">
           <div className="row between">
@@ -110,7 +111,7 @@ export function Me({ editProfile, openRoutine, openMedia }: { editProfile: () =>
           <p className="tiny muted" style={{ marginTop: 8 }}>운동 중에는 화면이 꺼지지 않게 해요. 앱을 닫아도 휴식 시간은 정확히 이어져요.</p>
         </div>
 
-        <div className="card">
+        <div className="card" id="backup">
           <b>백업</b>
           <p className="small muted" style={{ marginTop: 4 }}>
             기록은 기기에 저장돼요. 백업 파일은 암호화되지 않으며 건강·식단·운동 기록과 저장한 대화가 포함될 수 있어요. 신뢰할 수 있는 위치에만 보관하고 공유 대상을 확인해 주세요.

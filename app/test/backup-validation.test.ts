@@ -15,6 +15,11 @@ test('valid current and empty backups remain compatible', () => {
   assert.equal(validBackup(valid), true);
   assert.equal(validBackup({ version: 1, sessions: [], notes: {}, settings: {} }), true);
 });
+test('a JSON round trip preserves synthetic workout data and validates for restore', () => {
+  const restored: unknown = JSON.parse(JSON.stringify(valid));
+  assert.equal(validBackup(restored), true);
+  assert.deepEqual(restored, valid);
+});
 test('malformed sessions, plans and unknown exercise identifiers cannot replace data', () => {
   assert.equal(validBackup({ ...valid, sessions: [{ id: 's', startedAt: 1, exercises: null }] }), false);
   assert.equal(validBackup({ ...valid, sessions: [{ id: 's', startedAt: 1, exercises: [{ ...exercise, exerciseId: 'unknown' }] }] }), false);

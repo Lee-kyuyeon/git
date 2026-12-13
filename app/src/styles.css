@@ -238,7 +238,7 @@ a.btn { text-decoration: none; color: inherit; }
 .pose-guide p { margin: 6px 0 0; }
 
 .motion-canvas { width: 100%; height: 260px; border-radius: 12px; overflow: hidden; touch-action: pan-y; background: #f2f0eb; }
-.motion-canvas canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.motion-canvas canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .motion-viewer p { margin: 5px 0; }
 
 /* 운동에 필요한 동작과 근육 정보를 함께 보여줍니다. */
@@ -835,6 +835,7 @@ input, textarea { border-width:1px; }
 .preview-exercise-details p + p { margin-top:5px; }.preview-edit-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }.preview-edit-actions button, .preview-exercise-warning button { min-height:38px; padding:6px 10px; border-radius:10px; background:#f8edf2; color:#98516d; font-size:12px; font-weight:750; }.preview-edit-actions button:disabled { opacity:.4; }.preview-edit-actions .preview-remove { color:#aa5361; }
 .preview-exercise-warning { margin:0 10px 10px; padding:10px; border-radius:11px; background:#fff1ed; color:#934731; font-size:12px; }.preview-exercise-warning button { margin:6px 6px 0 0; }
 .preview-exercise .suggestion { margin:0 10px 10px; }.preview-source { margin:14px 2px; color:#8a7581; font-size:10px; }.preview-source a { color:#a65070; }
+.preview-rationale { margin:0 12px 12px; padding:10px; border-radius:12px; background:#faf4f7; color:#5f4a56; line-height:1.5; }
 .workout-preview .bottom-cta { background:linear-gradient(transparent,#fbf6f7 30%); }.workout-preview .bottom-cta .btn.primary { border-color:transparent; background:#b66483; color:#fff; }
 .workout-preview button:focus-visible, .preview-readiness summary:focus-visible, .preview-exercise-menu summary:focus-visible { outline:3px solid #d796b0; outline-offset:2px; }
 @media (max-width:350px) { .preview-thumbnail { width:48px; height:48px; }.preview-exercise-top { gap:8px; }.preview-list-heading > span { font-size:10px; } }

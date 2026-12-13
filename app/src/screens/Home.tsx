@@ -84,7 +84,7 @@ export function Home({ openWorkout, openRoutine, openCoach, openFood, openWellne
             {!concern && schedule.scheduledToday === false && <p className="home-recovery-note">오늘은 선택한 운동 요일이 아니에요. 원할 때 운동할 수 있어요.</p>}
             {tired.length > 0 && (
               <p className="small" style={{ marginTop: 8, color: 'var(--warn)', fontWeight: 700 }}>
-                {tired.map((m) => `${MUSCLE_KO[m]} 회복 참고 ${rec[m]}%`).join(', ')} · 무게를 조금 낮춰도 좋아요
+                {tired.map((m) => `${MUSCLE_KO[m]} 회복 참고 ${rec[m]}%`).join(', ')} · 최근 기록과 시간으로 계산한 추정치이며 실제 회복을 측정하지 않아요. 오늘의 통증과 컨디션을 우선해 주세요.
               </p>
             )}
             {!day.exercises.length && <p className="home-recovery-note" role="status">현재 기구와 불편 부위 조건에서 추천할 운동이 없어요. 휴식을 고려하고 설정을 확인해 주세요. 통증이 지속되거나 심해지면 전문가와 상담하세요.</p>}
