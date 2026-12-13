@@ -104,12 +104,12 @@ const SCHEME: Record<Goal, { compound: Scheme; isolation: Scheme }> = {
   // 일반적인 시작점일 뿐 개인별 최적 강도로 검증된 처방은 아님.
   hypertrophy: {
     compound: { sets: 4, repMin: 6, repMax: 10, restSec: 120, targetRpe: 8 },
-    isolation: { sets: 3, repMin: 10, repMax: 15, restSec: 75, targetRpe: 9 },
+    isolation: { sets: 3, repMin: 10, repMax: 15, restSec: 75, targetRpe: 8 },
   },
   // 다이어트: 근손실 방지를 위해 컴파운드는 중간 반복 유지
   fatLoss: {
     compound: { sets: 3, repMin: 8, repMax: 12, restSec: 90, targetRpe: 8 },
-    isolation: { sets: 3, repMin: 12, repMax: 20, restSec: 45, targetRpe: 8.5 },
+    isolation: { sets: 3, repMin: 12, repMax: 20, restSec: 60, targetRpe: 8 },
   },
   health: {
     compound: { sets: 3, repMin: 8, repMax: 12, restSec: 90, targetRpe: 7 },
@@ -169,10 +169,17 @@ function scoreExercise(
 
 // ── 5. 생성 ────────────────────────────────────────────────────────
 
-export function generateProgram(profile: Profile, pool: Exercise[] = EXERCISES): Program {
-  const split = chooseSplit(profile.daysPerWeek);
+export type SplitPreference = 'auto' | 'fullBody' | 'upperFirst' | 'lowerFirst';
+
+export function generateProgram(profile: Profile, pool: Exercise[] = EXERCISES, preference: SplitPreference = 'auto'): Program {
+  // A three-day split is explicitly opted in. Its weekly imbalance can be
+  // alternated by the user in a later plan; it is not assumed to suit everyone.
+  const threeDaySplit = profile.daysPerWeek === 3 && (preference === 'upperFirst' || preference === 'lowerFirst');
+  const split = threeDaySplit ? 'upperLower' : preference === 'fullBody' ? 'fullBody' : chooseSplit(profile.daysPerWeek);
   const templates = SPLITS[split];
-  const dayTemplates = Array.from({ length: profile.daysPerWeek }, (_, d) => templates[d % templates.length]!);
+  const dayTemplates = threeDaySplit && preference === 'lowerFirst'
+    ? [templates[1]!, templates[0]!, templates[3]!]
+    : Array.from({ length: profile.daysPerWeek }, (_, d) => templates[d % templates.length]!);
   const available = pool.filter((e) => !e.catalogOnly && isAvailable(e, profile) && jointConflicts(e, profile).length === 0);
   const targets = weeklyTargets(profile);
   const scheme = SCHEME[profile.goal];
