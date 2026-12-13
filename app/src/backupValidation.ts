@@ -24,5 +24,6 @@ export function validBackup(value: unknown): boolean {
   if (value.compositionRecords && !value.compositionRecords.every((r: any) => object(r) && id(r.id) && typeof r.date === 'string')) return false;
   if (value.diary && !value.diary.every((d: any) => object(d) && typeof d.date === 'string' && array(d.tags))) return false;
   if (value.coachMessages && !value.coachMessages.every((m: any) => object(m) && ['user', 'assistant'].includes(m.role) && typeof m.text === 'string')) return false;
+  if (value.cardioSessions !== undefined && (!array(value.cardioSessions) || !value.cardioSessions.every((c: any) => object(c) && id(c.id) && finite(c.at) && ['walk', 'run', 'bike', 'elliptical', 'swim'].includes(c.activity) && finite(c.minutes) && c.minutes > 0 && c.minutes <= 300 && (c.rpe === undefined || (finite(c.rpe) && c.rpe >= 1 && c.rpe <= 10)) && (c.talk === undefined || ['easy', 'limited', 'difficult'].includes(c.talk)) && (c.pain === undefined || typeof c.pain === 'boolean') && (c.tired === undefined || typeof c.tired === 'boolean')))) return false;
   return true;
 }

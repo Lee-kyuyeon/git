@@ -8,6 +8,13 @@ import { uid } from './store.tsx';
 
 export const completedSessions = (d: AppData) => d.sessions.filter((s) => s.endedAt);
 
+/** Session-reported discomfort never overwrites the saved profile. */
+export function profileForSession(profile: Profile | undefined, session: Pick<Session, 'readiness' | 'readinessJoints'>): Profile | undefined {
+  if (!profile) return undefined;
+  const today = session.readiness === 'uncomfortable' ? session.readinessJoints ?? [] : [];
+  return { ...profile, injuries: [...new Set([...profile.injuries, ...today])] };
+}
+
 /** Display actual primary muscles, including for older programs whose focus was a template. */
 export function dayPrimaryMuscles(day: ProgramDay): Muscle[] {
   return [...new Set(day.exercises.flatMap((plan) => EXERCISE_BY_ID.get(plan.exerciseId)?.primary ?? []))];
@@ -31,13 +38,15 @@ export function buildExercise(plan: PlannedExercise, sessions: Session[], profil
   const [last, prev] = lastTwo(sessions, plan.exerciseId);
   const rec = recommendNext(ex, plan, last, prev);
   const baseline = last[0];
-  const weight = baseline ? rec.weightKg : 0;
-  const reps = rec.targetReps;
+  // Progression is a proposal until the user confirms technique and actual increment.
+  const increase = !!baseline && rec.action === 'increase';
+  const weight = baseline ? (increase ? baseline.weightKg : rec.weightKg) : 0;
+  const reps = increase ? Math.min(plan.repMax, baseline!.reps) : rec.targetReps;
   const work: LoggedSet[] = Array.from({ length: plan.sets }, () => ({ weightKg: weight, reps, done: false }));
   const warm = ex.mechanic === 'compound' && weight >= 40
     ? warmupSets(weight, incrementFor(ex)).map((w) => ({ ...w, done: false }))
     : [];
-  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: baseline ? `지난 기록 기반 목표 · ${rec.reason}` : '첫 운동은 가벼운 무게를 선택하고 자세부터 연습하세요.' };
+  return { exerciseId: plan.exerciseId, plan, sets: [...warm, ...work], reason: baseline ? (increase ? '지난 무게를 유지했어요. 증량은 자세·통증과 실제 기구 단위를 확인한 뒤 선택하세요.' : `지난 기록 기반 목표 · ${rec.reason}`) : '첫 운동은 가벼운 무게를 선택하고 자세부터 연습하세요.', ...(increase ? { suggestion: { weightKg: rec.weightKg, targetReps: rec.targetReps, reason: rec.reason } } : {}) };
 }
 
 export function freePlan(exerciseId: string, profile?: Profile): PlannedExercise {

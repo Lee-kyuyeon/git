@@ -17,12 +17,28 @@ import { latestRecordedSets } from '../data/workoutHistory.ts';
 import { pointersAfterExerciseSplit, undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
-import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo } from '../logic.ts';
+import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo, profileForSession } from '../logic.ts';
 import { beep, speak, unlockAudio, useNow, useWakeLock } from '../hooks.ts';
 
 const InlineGuide = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.InlineGuide })));
 const ExerciseDetail = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.ExerciseDetail })));
 const ExercisePicker = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.ExercisePicker })));
+
+function ProgressionCheck({ onApply }: { onApply: (increment: number) => void }) {
+  const [stable, setStable] = useState(false);
+  const [range, setRange] = useState(false);
+  const [noPain, setNoPain] = useState(false);
+  const [step, setStep] = useState('');
+  const increment = Number(step);
+  return <div className="suggestion small"><b>증량 검토</b><p>지난 기록에서 반복 목표를 채웠어요. 기본값은 기존 무게 유지입니다.</p>
+    <label><input type="checkbox" checked={stable} onChange={e => setStable(e.target.checked)} /> 자세가 안정적이었어요</label>
+    <label><input type="checkbox" checked={range} onChange={e => setRange(e.target.checked)} /> 편안한 가동범위를 유지했어요</label>
+    <label><input type="checkbox" checked={noPain} onChange={e => setNoPain(e.target.checked)} /> 통증 없이 수행했어요</label>
+    <label>기구에서 실제 가능한 증량 (kg) <input type="number" min="0.1" max="20" step="any" inputMode="decimal" value={step} onChange={e => setStep(e.target.value)} /></label>
+    <p>실제 최소 단위를 확인하고 무리가 있다면 무게를 유지하세요.</p>
+    <button className="btn sm" disabled={!stable || !range || !noPain || !Number.isFinite(increment) || increment <= 0 || increment > 20} onClick={() => onApply(increment)}>확인하고 증량 적용</button>
+  </div>;
+}
 
 
 /*
@@ -34,6 +50,7 @@ const ExercisePicker = lazy(() => import('../components/ExerciseSheets.tsx').the
 export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; onFinished: (id: string) => void }) {
   const { data, update } = useStore();
   const s = data.active!;
+  const safetyProfile = profileForSession(data.profile, s);
   const now = useNow(250);
   // useNow(250)로 초당 4번 다시 그려지므로 전체 기록을 훑는 계산은 기록이 바뀔 때만
   const done = useMemo(() => completedSessions(data), [data.sessions]);
@@ -165,6 +182,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
   const cancel = () => { update((d) => ({ ...d, active: undefined })); onMinimize(); };
 
   const swapExercise = (ei: number, newId: string) => patch((x) => {
+    const currentProfile = profileForSession(data.profile, x);
+    const candidate = EXERCISE_BY_ID.get(newId);
+    if (!candidate || !currentProfile || !isAvailable(candidate, currentProfile) || candidate.stressedJoints.some((joint) => currentProfile.injuries.includes(joint))) return x;
     if (!x.exercises[ei]?.sets.some((st) => !st.done && !st.isWarmup)) return x;
     return {
     ...x, ...pointersAfterExerciseSplit(x, ei),
@@ -185,11 +205,15 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     }),
   }));
 
-  const applySuggestion = (ei: number) => patch((x) => ({
+  const applySuggestion = (ei: number, increment: number) => patch((x) => ({
     ...x, exercises: x.exercises.map((e, i) => {
       if (i !== ei || !e.suggestion || e.sets.some((st) => st.done)) return e;
       const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
-      const next = e.suggestion;
+      const currentProfile = profileForSession(data.profile, x);
+      if (!currentProfile || ex.stressedJoints.some(joint => currentProfile.injuries.includes(joint))) return e;
+      const previous = e.sets.find((st) => !st.isWarmup)?.weightKg ?? 0;
+      if (!Number.isFinite(increment) || increment <= 0 || increment > 20 || previous <= 0) return e;
+      const next = { ...e.suggestion, weightKg: Math.round((previous + increment) * 1000) / 1000, reason: '자세와 통증, 기구의 증량 단위를 확인해 직접 적용한 목표예요.' };
       const warm = ex.mechanic === 'compound' && next.weightKg >= 40
         ? warmupSets(next.weightKg, incrementFor(ex)).map((w) => ({ ...w, done: false })) : [];
       return { ...e, sets: [...warm, ...e.sets.filter((st) => !st.isWarmup).map((st) => ({ ...st, weightKg: next.weightKg, reps: next.targetReps }))], reason: next.reason, suggestion: undefined };
@@ -237,9 +261,10 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       </Sheet>
       <Sheet open={!!swapFor} onClose={() => setSwapFor(null)} title="운동 대체">
         <div className="stack">
-          <p className="small muted">보유 기구와 운동 부위를 고려한 대체 운동이에요. 완료한 세트는 원래 종목에 남아요.</p>
-          {swapFor && data.profile && alternativesFor(swapFor.id, data.profile).filter((alt) => !alt.catalogOnly && isAvailable(alt, data.profile!) && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))).slice(0, 8).map((alt) => <button key={alt.id} className="workout-menu-row" onClick={() => { swapExercise(swapFor.ei, alt.id); setSwapFor(null); }}>{alt.nameKo}<span>바꾸기 ›</span></button>)}
-          {swapFor && (!data.profile || !alternativesFor(swapFor.id, data.profile).some((alt) => !alt.catalogOnly && isAvailable(alt, data.profile!) && !alt.stressedJoints.some((joint) => data.profile!.injuries.includes(joint)))) && <p>현재 선택한 기구로 할 수 있는 대체 운동이 없어요.</p>}
+          <p className="small muted">보유 기구와 주요 근육, 앱에 지정된 일부 동작 분류를 고려한 후보예요. 동작과 부담은 다를 수 있으니 직접 확인해 주세요. 완료한 세트는 원래 종목에 남아요.</p>
+          <p className="small muted">오늘 선택한 불편 부위도 고려해요. 분류에 빠진 부위가 있을 수 있어요. 통증이 생기면 멈추세요.</p>
+          {swapFor && safetyProfile && alternativesFor(swapFor.id, safetyProfile).filter((alt) => !alt.catalogOnly && isAvailable(alt, safetyProfile) && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 8).map((alt) => <button key={alt.id} className="workout-menu-row" onClick={() => { swapExercise(swapFor.ei, alt.id); setSwapFor(null); }}>{alt.nameKo}<span>바꾸기 ›</span></button>)}
+          {swapFor && (!safetyProfile || !alternativesFor(swapFor.id, safetyProfile).some((alt) => !alt.catalogOnly && isAvailable(alt, safetyProfile) && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint)))) && <p>조건에 맞는 대체 운동이 없어요. 휴식을 고려해 주세요.</p>}
         </div>
       </Sheet>
       <Sheet open={!!noteFor} onClose={() => setNoteFor(null)} title="기록 · 메모">
@@ -259,9 +284,9 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       </Sheet>
       {pop && <div key={pop.k} className="xp-pop">{pop.text}</div>}
       <Suspense fallback={null}>
-        <ExerciseDetail id={infoFor?.id ?? null} onClose={() => setInfoFor(null)}
+        <ExerciseDetail id={infoFor?.id ?? null} safetyProfile={safetyProfile} onClose={() => setInfoFor(null)}
           onSwap={(newId) => { swapExercise(infoFor!.ei, newId); setInfoFor(null); }} />
-        <ExercisePicker open={picker} profile={data.profile} onClose={() => setPicker(false)} onPick={(id) => {
+        <ExercisePicker open={picker} profile={safetyProfile} onClose={() => setPicker(false)} onPick={(id) => {
           patch((x) => ({ ...x, exercises: [...x.exercises, buildExercise(freePlan(id, data.profile), done, data.profile)] }));
           setPicker(false);
         }} />
@@ -362,7 +387,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                 </div>}
                 {data.profile && ex.stressedJoints.some((j) => data.profile!.injuries.includes(j)) && <p className="preview-exercise-warning">저장된 불편 부위와 겹칠 수 있어요. 운동을 빼거나 교체하고, 통증이 지속되면 전문가와 상담해 주세요.</p>}
                 {s.readiness === 'uncomfortable' && ex.stressedJoints.some((j) => (s.readinessJoints ?? []).includes(j)) && <p className="preview-exercise-warning">선택한 부위에 부담이 갈 수 있어요. 종목을 바꾸거나 빼는 것을 고려하세요.</p>}
-                {e.suggestion && <div className="suggestion small"><div><b>다음 목표 제안</b> · {e.suggestion.reason}</div><div>{fmtKg(e.suggestion.weightKg)}{weightUnitLabel(ex)} × {e.suggestion.targetReps}회</div><button className="btn sm" onClick={() => applySuggestion(ei)}>이 목표 적용</button></div>}
+                {e.suggestion && (safetyProfile && !ex.stressedJoints.some(j => safetyProfile.injuries.includes(j)) ? <ProgressionCheck key={`${e.exerciseId}-${ei}`} onApply={(increment) => applySuggestion(ei, increment)} /> : <p className="small">불편 부위와 겹쳐 증량을 제안하지 않아요. 통증이 있으면 멈추세요.</p>)}
               </article>
             );
           })}

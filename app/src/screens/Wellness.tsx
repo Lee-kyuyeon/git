@@ -3,7 +3,8 @@ import { useRef, useState } from 'react';
 import { useStore } from '../store.tsx';
 import { useNow } from '../hooks.ts';
 import { healthInsights } from '../healthInsights.ts';
-type Page = 'diary' | 'report' | 'fast';
+import { Cardio } from '../components/Cardio.tsx';
+type Page = 'diary' | 'report' | 'fast' | 'cardio';
 const moods = ['😊', '🙂', '😐', '😣', '😴'];
 const tags = ['운동', '수면 부족', '피로', '근육통', '생리', '배변', '기타'];
 const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
@@ -28,6 +29,7 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   const fasting = data.fasting ?? { history: [] };
   const health = healthInsights(data, new Date(now), reportDays);
   const weeklyGoal = data.plans?.find(plan => plan.id === data.selectedPlanId)?.daysPerWeek ?? data.profile?.daysPerWeek;
+  const cardioInPeriod = (data.cardioSessions ?? []).filter(c => c.at <= now && c.at >= now - reportDays * 86400000);
   const startEdit = () => { originalEntry.current = JSON.stringify(entry ?? null); setDraftConflict(false); setMood(entry?.mood ?? ''); setSelected(entry?.tags ?? []); setSleep(entry?.sleepHours?.toString() ?? ''); setNote(entry?.note ?? ''); setEditing(true); };
   const saveEntry = () => {
     if (JSON.stringify(entry ?? null) !== originalEntry.current) { setDraftConflict(true); return; }
@@ -38,7 +40,8 @@ export function Wellness({ onBack }: { onBack: () => void }) {
   return <div className="screen"><div className="stack">
     <div className="row"><button className="icon-btn" aria-label="뒤로" onClick={onBack}>‹</button><div className="title">나의 하루</div></div>
     <div className="wellness-greeting"><div><b>차곡차곡, 나의 하루</b><p>오늘의 기분부터 운동까지 함께 기록해요.</p></div><OwunMascot size={88} mood="rest" /></div>
-    <div className="wellness-tabs">{([['diary','스티커 일기'], ['report','주간 리포트'], ['fast','단식 기록']] as const).map(([id,label]) => <button className={`chip ${page === id ? 'on' : ''}`} key={id} onClick={() => setPage(id)}>{label}</button>)}</div>
+    <div className="wellness-tabs">{([['diary','스티커 일기'], ['report','주간 리포트'], ['cardio','유산소'], ['fast','단식 기록']] as const).map(([id,label]) => <button className={`chip ${page === id ? 'on' : ''}`} key={id} aria-pressed={page === id} onClick={() => setPage(id)}>{label}</button>)}</div>
+    {page === 'cardio' && <Cardio />}
     {page === 'diary' && <div className="card stack">
       <div><b>오늘은 어떤 하루였나요?</b><p className="small muted">기분과 컨디션을 선택해 기록해요. 입력은 모두 선택 사항입니다.</p></div>
       <label>날짜 <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setEditing(false); }} /></label>
@@ -54,6 +57,7 @@ export function Wellness({ onBack }: { onBack: () => void }) {
     {page === 'report' && <div className="card stack"><div><b>나의 변화 살펴보기</b><p className="small muted">{health.startKey} ~ {health.endKey} · 저장된 기록 기준</p></div>
       <div className="row wrap" aria-label="분석 기간">{([7,28] as const).map(n => <button key={n} className={`chip ${reportDays === n ? 'on' : ''}`} aria-pressed={reportDays === n} onClick={() => setReportDays(n)}>{n === 7 ? '최근 7일' : '최근 28일'}</button>)}</div>
       <div className="overview-grid"><div className="wellness-stat"><span className="tiny">운동 완료</span><div className="h2">{health.sessions}회</div></div><div className="wellness-stat"><span className="tiny">완료 본세트</span><div className="h2">{health.sets}세트</div></div><div className="wellness-stat"><span className="tiny">식단 기록</span><div className="h2">{health.foodDays}일</div></div></div>
+      <p className="small">유산소 기록 {cardioInPeriod.length}회 · {cardioInPeriod.reduce((sum, c) => sum + c.minutes, 0)}분 <span className="tiny muted">(직접 기록 기준)</span></p>
       {reportDays === 7 && weeklyGoal !== undefined && <p className="small">최근 7일 완료 {health.sessions}회 · 선택한 계획의 주간 목표 {weeklyGoal}회. 놓친 운동은 무리해서 몰아 하지 않아도 돼요.</p>}
       <p className="small">식단 전체를 기록했다고 확인한 날 {health.completeDays}일{health.proteinAverage !== null ? ` · 확인한 날 평균 단백질 약 ${health.proteinAverage}g` : ' · 3일 이상 확인하면 단백질 평균을 볼 수 있어요.'}</p>
       <p className="small">{health.sleepAverage !== null ? `기록한 ${health.sleepDays}일의 평균 수면 ${health.sleepAverage}시간` : '수면 기록이 없어 평균을 계산하지 않았어요.'}</p>

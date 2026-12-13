@@ -12,7 +12,9 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
   const records = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
   let trend = compositionTrend(records);
   if (records.length >= 3 && trend.status !== 'insufficient') {
-    const first = records[0]!, previous = records[records.length - 2]!, latest = records[records.length - 1]!;
+    const latest = records[records.length - 1]!;
+    const recentRecords = records.filter(r => (Date.parse(latest.date) - Date.parse(r.date)) / 86400000 <= 56);
+    const first = recentRecords[0]!, previous = recentRecords[recentRecords.length - 2]!;
     const abruptMuscle = Math.abs(latest.muscleKg - previous.muscleKg) > 0.5 && Math.abs(previous.muscleKg - first.muscleKg) <= 0.5;
     const abruptFat = Math.abs(latest.fatKg - previous.fatKg) > 0.5 && Math.abs(previous.fatKg - first.fatKg) <= 0.5;
     const sustainedFatLoss = previous.fatKg < first.fatKg - 0.5;
@@ -33,6 +35,12 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
   const pain = recent.some(s => (s.discomfortEvents?.length ?? 0) > 0 || s.exercises.some(e => e.discomfort));
   const recentSets = recent.flatMap(s => s.exercises.flatMap(e => e.sets.filter(set => set.done && !set.isWarmup)));
   const signals = [`최근 2주 완료 운동 ${recent.length}회`, `완료한 본세트 ${recentSets.length}세트`, `${tiring.length}회 피로·힘듦 기록`];
+
+  const measured = (data.compositionRecords ?? []).filter(r => r.date <= currentDay && Number.isFinite(Date.parse(r.date))).sort((a,b) => a.date.localeCompare(b.date));
+  const newest = measured[measured.length - 1];
+  const prior = newest && [...measured].reverse().find(r => r.date < newest.date && (Date.parse(newest.date) - Date.parse(r.date)) / 86400000 <= 56);
+  if (newest && prior && newest.waterL != null && prior.waterL != null) signals.push('최근 측정에 체수분 기록이 있어요. 수분량과 측정 조건을 함께 비교하세요.');
+  if (newest?.note || prior?.note) signals.push('측정 조건 메모가 있어요. 최근 기록의 메모를 비교해 주세요.');
 
   if (performance) signals.push(performance);
   if (pain) signals.push('최근 운동 중 불편 기록이 있어 해당 동작을 중단하고 확인하세요.');

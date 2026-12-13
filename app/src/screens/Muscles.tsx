@@ -7,7 +7,7 @@ import { EquipmentCatalog } from '../components/EquipmentCatalog.tsx';
 import { ExerciseDbCatalog } from '../components/ExerciseDbCatalog.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
-import { recovery } from '../logic.ts';
+import { completedSessions, performedSets, recovery } from '../logic.ts';
 import { levelsOf } from '../game.ts';
 
 /** 근육 탭: 부위별 레벨·회복도 + 근육/운동 도감 */
@@ -18,6 +18,8 @@ export function Muscles() {
   const guide = useGuide();
   const levels = levelsOf(data);
   const rec = recovery(data);
+  const recent = performedSets(completedSessions(data), Date.now() - 7 * 864e5);
+  const recorded = new Set(recent.flatMap((entry) => [...entry.exercise.primary, ...entry.exercise.secondary]));
   const maxLv = Math.max(2, ...ALL_MUSCLES.map((m) => levels[m].level));
   const heat = Object.fromEntries(ALL_MUSCLES.map((m) => [m,
     view === 'level' ? (levels[m].xp === 0 ? 0 : levels[m].level / maxLv) : (100 - rec[m]) / 100,
@@ -35,7 +37,7 @@ export function Muscles() {
           </div>
           <BodyMap heat={heat} onTap={guide.openMuscle} size={290} />
           <p className="tiny muted" style={{ textAlign: 'center', marginTop: 6 }}>
-            {view === 'level' ? '진할수록 많이 키운 부위' : '진할수록 아직 회복 중 (최근 7일 기록으로 추정)'} · 부위를 누르면 도감
+            {view === 'level' ? '진할수록 많이 키운 부위' : '최근 7일 운동 기록을 이용한 참고 모델이며 실제 회복을 측정하지 않아요.'} · 부위를 누르면 도감
           </p>
         </div>
 
@@ -63,7 +65,7 @@ export function Muscles() {
                   <div className="xp-bar" style={{ height: 8 }}><div style={{ width: `${(l.into / l.need) * 100}%` }} /></div>
                   <div className="row between tiny muted" style={{ marginTop: 4 }}>
                     <span className="num">{l.into}/{l.need}</span>
-                    <span><span className="dot" style={{ background: rec[m] >= 80 ? 'var(--good)' : rec[m] >= 50 ? 'var(--warn)' : 'var(--bad)' }} /> {rec[m]}%</span>
+                    <span>{recorded.has(m) ? <><span className="dot" style={{ background: rec[m] >= 80 ? 'var(--good)' : rec[m] >= 50 ? 'var(--warn)' : 'var(--bad)' }} /> 추정 {rec[m]}%</> : '최근 기록 없음'}</span>
                   </div>
                 </button>
               );

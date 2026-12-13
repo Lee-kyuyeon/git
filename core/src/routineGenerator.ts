@@ -282,7 +282,22 @@ export function weeklyVolume(program: Program, pool: Exercise[] = EXERCISES): Re
   return out;
 }
 
-/** 대체 종목: 같은 주동근을 쓰는 수행 가능한 종목을 유사도 순으로 (불편 부위 충돌이 적은 것 우선) */
+// Only explicitly assigned broad categories are included. Unclassified entries
+// remain eligible by muscle, with the UI asking the user to verify the motion.
+const PATTERN_GROUPS: ReadonlyArray<readonly string[]> = [
+  ['bb_squat', 'front_squat', 'goblet_squat', 'smith_squat', 'bw_squat', 'hack_squat', 'leg_press'],
+  ['deadlift', 'sumo_deadlift', 'rdl', 'db_rdl', 'bb_good_morning'],
+  ['bb_bench_press', 'db_bench_press', 'machine_chest_press', 'smith_bench_press', 'push_up', 'incline_push_up', 'decline_push_up', 'close_grip_bench', 'close_grip_push_up'],
+  ['ohp', 'db_shoulder_press', 'machine_shoulder_press', 'arnold_press', 'pike_push_up'],
+  ['db_row', 'db_bent_row', 'bb_row', 'chest_supported_row', 'seated_cable_row', 'machine_seated_row', 'machine_high_row'],
+  ['lat_pulldown', 'band_lat_pulldown', 'pull_up', 'assisted_pull_up'],
+];
+export function movementPattern(id: string): number | undefined {
+  const index = PATTERN_GROUPS.findIndex(group => group.includes(id));
+  return index < 0 ? undefined : index;
+}
+
+/** 대체 종목: 기구와 주요 근육, 알려진 동작 패턴을 고려하되 동일 효과를 보장하지 않는다. */
 export function alternativesFor(exerciseId: string, profile: Profile, pool: Exercise[] = EXERCISES): Exercise[] {
   const target = pool.find((e) => e.id === exerciseId);
   if (!target) return [];
@@ -292,6 +307,6 @@ export function alternativesFor(exerciseId: string, profile: Profile, pool: Exer
     jointConflicts(e, profile).length * 8 +
     (e.lengthBias === 'lengthened' ? 1 : 0);
   return pool
-    .filter((e) => e.id !== exerciseId && !NON_REP_EXERCISES.has(e.id) && isAvailable(e, profile) && e.primary.some((m) => target.primary.includes(m)))
+    .filter((e) => e.id !== exerciseId && !NON_REP_EXERCISES.has(e.id) && isAvailable(e, profile) && e.primary.some((m) => target.primary.includes(m)) && (movementPattern(exerciseId) === undefined || movementPattern(e.id) === undefined || movementPattern(exerciseId) === movementPattern(e.id)))
     .sort((a, b) => jointConflicts(a, profile).length - jointConflicts(b, profile).length || sim(b) - sim(a) || a.id.localeCompare(b.id));
 }

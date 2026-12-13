@@ -36,6 +36,8 @@ export function compositionTrend(records: CompositionRecord[]): { status: 'insuf
   const sorted = records.filter((r) => Number.isFinite(Date.parse(r.date)) && Number.isFinite(r.fatKg) && Number.isFinite(r.muscleKg)).sort ( (a,b) => Date.parse(a.date) - Date.parse(b.date));
   if (sorted.length < 3) return { status: 'insufficient', message: '측정이 부족해 판단을 보류합니다.' };
   const last = sorted[sorted.length - 1]!;
+  const recent = sorted.filter((r) => (Date.parse(last.date) - Date.parse(r.date)) / 86400000 <= 56);
+  if (recent.length < 3) return { status: 'insufficient', message: '최근 4~8주의 반복 측정이 부족합니다.' };
   const candidates = sorted.filter((r) => { const days = (Date.parse(last.date) - Date.parse(r.date)) / 86400000; return days >= 28 && days <= 56; });
   if (!candidates.length) return { status: 'insufficient', message: '4~8주 간격의 측정이 부족합니다.' };
   const first = candidates[0]!;

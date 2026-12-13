@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_EQUIPMENT, CURATIONS, EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, curatedProgram, generateProgram, isAvailable, rotatedDay, type Profile } from '../src/index.ts';
+import { ALL_EQUIPMENT, CURATIONS, EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, alternativesFor, curatedProgram, generateProgram, isAvailable, rotatedDay, type Profile } from '../src/index.ts';
 
 const base: Profile = { goal: 'health', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 45, equipment: [], injuries: [] };
 
@@ -14,6 +14,11 @@ test('equipment-dependent movements are not treated as bodyweight or generic ben
   assert.equal(available('back_extension', ['bench']), false);
   assert.equal(available('back_extension', ['backExtensionBench']), true);
   assert.equal(available('bench_dip', []), false);
+});
+
+test('known row and vertical pull patterns are not presented as interchangeable', () => {
+  const p = { ...base, experience: 'intermediate' as const, equipment: ALL_EQUIPMENT };
+  assert.ok(!alternativesFor('db_row', p).some(ex => ex.id === 'lat_pulldown'));
 });
 
 test('all generated and rotated routines exclude flagged joints and non-repetition exercises', () => {

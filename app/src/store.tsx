@@ -85,6 +85,7 @@ export interface AppData {
   /** 날짜별로 사용자가 식사 기록을 완료했다고 확인한 상태 */
   mealDaysComplete?: Record<string, boolean>;
   compositionRecords?: BodyComposition[];
+  cardioSessions?: CardioSession[];
   meals?: Array<{ id: string; at: number; name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; source: string }>;
   diary?: Array<{ date: string; mood?: string; sleepHours?: number; tags: string[]; note: string }>;
   fasting?: { startedAt?: number; schedule?: Partial<Record<number, number>>; history: Array<{ startedAt: number; endedAt: number }> };
@@ -94,6 +95,11 @@ export interface AppData {
   /** 종목별 메모 (다음 운동 때 그대로 보임) */
   notes: Record<string, string>;
   settings: Settings;
+}
+
+export interface CardioSession {
+  id: string; at: number; activity: 'walk' | 'run' | 'bike' | 'elliptical' | 'swim';
+  minutes: number; rpe?: number; talk?: 'easy' | 'limited' | 'difficult'; pain?: boolean; tired?: boolean;
 }
 
 export interface SavedPlan {

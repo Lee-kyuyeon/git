@@ -23,4 +23,5 @@ test('composition requires a multiweek history', () => {
   const rows = [{ date: '2026-01-01', fatKg: 18, muscleKg: 25 }, { date: '2026-01-15', fatKg: 18, muscleKg: 25 }, { date: '2026-02-05', fatKg: 17, muscleKg: 24 }];
   assert.equal(compositionTrend(rows).status, 'review');
   assert.equal(compositionTrend([...rows.slice(0, 2), { ...rows[2]!, muscleKg: 26, weightKg: 70 }]).status, 'positive');
+  assert.equal(compositionTrend([{ date: '2024-01-01', fatKg: 20, muscleKg: 22 }, { date: '2025-01-01', fatKg: 19, muscleKg: 23 }, { date: '2025-02-01', fatKg: 18, muscleKg: 23 }]).status, 'insufficient');
 });

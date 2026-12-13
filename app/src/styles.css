@@ -820,6 +820,9 @@ input, textarea { border-width:1px; }
 .preview-exercise-top { display:flex; align-items:center; min-width:0; gap:12px; padding:10px; }
 .preview-media-button { flex:none; border-radius:12px; }.preview-thumbnail { display:grid; place-items:center; overflow:hidden; width:58px; height:58px; border-radius:12px; background:#f8eaf0; color:#b66483; font-size:22px; }
 .preview-thumbnail img { width:100%; height:100%; object-fit:contain; background:#fff; }
+.suggestion label { display:flex; align-items:center; gap:8px; margin:8px 0; }
+.suggestion label input[type="checkbox"] { width:auto; flex:none; }
+.cardio-card input[type="checkbox"] { width:auto; margin-right:8px; }
 .preview-exercise-name { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; text-align:left; }.preview-exercise-name b { color:#382e35; font-size:15px; line-height:1.3; overflow-wrap:anywhere; }.preview-exercise-name span { color:#8a7581; font-size:12px; line-height:1.4; }
 .preview-exercise-menu { flex:none; }.preview-exercise-menu > summary { display:grid; place-items:center; width:42px; height:42px; border-radius:12px; color:#a0647c; font-size:24px; cursor:pointer; list-style:none; }
 .preview-exercise-details { position:absolute; top:calc(100% - 3px); left:8px; right:8px; z-index:5; padding:14px; border:1px solid #eadde3; border-radius:14px; background:#fff; box-shadow:0 8px 22px #53354624; color:#786a75; font-size:12px; line-height:1.5; }
