@@ -1093,3 +1093,6 @@ body { letter-spacing:-.018em; }
 .stage-count span { color:#493c50; }
 .stage-tool { border-color:#d8cbd9; color:#64506f; }
 .workout-focus.workout-light a { color:#624c6b; }
+.split-explanation { margin:12px 0 4px; line-height:1.55; }
+.split-link { display:inline-flex; align-items:center; min-height:44px; color:#55435e; font-size:13px; font-weight:700; text-align:left; }
+.split-link:focus-visible { outline:3px solid #735b87; outline-offset:3px; }

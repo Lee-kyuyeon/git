@@ -69,19 +69,19 @@ const PULL: Muscle[] = ['lats', 'upperBack', 'rearDelts', 'biceps', 'traps', 'fo
 const FULL: Muscle[] = [...ALL_MUSCLES];
 
 const SPLITS: Record<Program['split'], Array<{ name: string; muscles: Muscle[] }>> = {
-  fullBody: [{ name: '전신 A', muscles: FULL }, { name: '전신 B', muscles: FULL }, { name: '전신 C', muscles: FULL }],
+  fullBody: [{ name: '전신 근력 1', muscles: FULL }, { name: '전신 근력 2', muscles: FULL }, { name: '전신 근력 3', muscles: FULL }],
   upperLower: [
-    { name: '상체 A', muscles: UPPER }, { name: '하체 A', muscles: LOWER },
-    { name: '상체 B', muscles: UPPER }, { name: '하체 B', muscles: LOWER },
+    { name: '상체 근력 1', muscles: UPPER }, { name: '하체 근력 1', muscles: LOWER },
+    { name: '상체 근력 2', muscles: UPPER }, { name: '하체 근력 2', muscles: LOWER },
   ],
   // 주 5회: 모든 부위가 주 2회 이상 (기존 PPL 5회는 하체가 주 1회였음)
   upperLowerPpl: [
-    { name: '상체', muscles: UPPER }, { name: '하체 A', muscles: LOWER },
-    { name: '푸시', muscles: PUSH }, { name: '풀', muscles: PULL }, { name: '하체 B', muscles: LOWER },
+    { name: '상체', muscles: UPPER }, { name: '하체 근력 1', muscles: LOWER },
+    { name: '푸시', muscles: PUSH }, { name: '풀', muscles: PULL }, { name: '하체 근력 2', muscles: LOWER },
   ],
   pushPullLegs: [
-    { name: '푸시 A', muscles: PUSH }, { name: '풀 A', muscles: PULL }, { name: '레그 A', muscles: LOWER },
-    { name: '푸시 B', muscles: PUSH }, { name: '풀 B', muscles: PULL }, { name: '레그 B', muscles: LOWER },
+    { name: '밀기 근력 1', muscles: PUSH }, { name: '당기기 근력 1', muscles: PULL }, { name: '하체 근력 1', muscles: LOWER },
+    { name: '밀기 근력 2', muscles: PUSH }, { name: '당기기 근력 2', muscles: PULL }, { name: '하체 근력 2', muscles: LOWER },
   ],
 };
 

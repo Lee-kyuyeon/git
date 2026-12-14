@@ -6,6 +6,9 @@ import {
 import type { AppData, LoggedSet, Session, SessionExercise } from './store.tsx';
 import { uid } from './store.tsx';
 
+import { displayRoutineName } from './routineNames.ts';
+export { displayRoutineName } from './routineNames.ts';
+
 export const completedSessions = (d: AppData) => d.sessions.filter((s) => s.endedAt);
 
 /** Session-reported discomfort never overwrites the saved profile. */
@@ -84,7 +87,7 @@ export function startSession(d: AppData, dayIndex: number | null): Session {
   const rotated = selected?.rotate && d.profile && doneForDay % 2 === 1 ? rotatedDay(original, d.profile) : undefined;
   const day = rotated?.day ?? original;
   return {
-    id: uid(), startedAt: Date.now(), dayIndex, dayName: day.name, planId: selected?.id, variant: selected?.rotate ? (rotated?.changed ? 'B' : 'A') : undefined, warmup: selected?.warmup, cooldown: selected?.cooldown, begun: false, ...place,
+    id: uid(), startedAt: Date.now(), dayIndex, dayName: displayRoutineName(day.name, selected?.kind === 'custom'), planId: selected?.id, variant: selected?.rotate ? (rotated?.changed ? 'B' : 'A') : undefined, warmup: selected?.warmup, cooldown: selected?.cooldown, begun: false, ...place,
     exercises: day.exercises.map((p) => buildExercise(p, done, d.profile)),
   };
 }

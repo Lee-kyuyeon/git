@@ -27,8 +27,8 @@ test('three-day split is selectable and the generated exercises fit each day and
   const p = { ...profile, injuries: [] as Profile['injuries'], equipment: ['dumbbell', 'bench', 'band'] as Profile['equipment'] };
   const upper = curatedProgram(p, 'health', { split: 'upperFirst' });
   const lower = curatedProgram(p, 'health', { split: 'lowerFirst' });
-  assert.deepEqual(upper.days.map(d => d.name), ['상체 A', '하체 A', '상체 B']);
-  assert.deepEqual(lower.days.map(d => d.name), ['하체 A', '상체 A', '하체 B']);
+  assert.deepEqual(upper.days.map(d => d.name), ['상체 근력 1', '하체 근력 1', '상체 근력 2']);
+  assert.deepEqual(lower.days.map(d => d.name), ['하체 근력 1', '상체 근력 1', '하체 근력 2']);
   for (const program of [upper, lower]) for (const day of program.days) {
     assert.ok(day.exercises.length > 0);
     for (const plan of day.exercises) {

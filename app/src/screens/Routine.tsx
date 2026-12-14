@@ -3,7 +3,7 @@ import { PlanManager } from '../components/PlanManager.tsx';
 import { useStore } from '../store.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { GOAL_KO, MUSCLE_KO } from '../labels.ts';
-import { dayPrimaryMuscles, startSession, thisWeekVolume, underCovered } from '../logic.ts';
+import { dayPrimaryMuscles, displayRoutineName, startSession, thisWeekVolume, underCovered } from '../logic.ts';
 
 export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () => void; editProfile: () => void; onBack: () => void }) {
   const { data, update } = useStore();
@@ -33,7 +33,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
           <div key={i} className="card">
             <div className="row between">
               <div>
-                <b>{d.name}</b>
+                <b>{displayRoutineName(d.name, data.plans?.find((plan) => plan.id === data.selectedPlanId)?.kind === 'custom')}</b>
                 <div className="tiny muted num">약 {Math.round(d.exercises.reduce((a, e) => a + estimateSeconds(e), 0) / 60)}분 · {dayPrimaryMuscles(d).map((m) => MUSCLE_KO[m]).join(' · ') || '운동 없음'}</div>
               </div>
               <button className="btn sm primary" disabled={!!data.active || !d.exercises.length} onClick={() => {

@@ -8,7 +8,7 @@ import { useStore } from '../store.tsx';
 import { Sheet } from '../components/ui.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
-import { dayPrimaryMuscles, nextDayIndex, recovery, startSession } from '../logic.ts';
+import { dayPrimaryMuscles, displayRoutineName, nextDayIndex, recovery, startSession } from '../logic.ts';
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
 import { Locations } from '../components/Locations.tsx';
 
@@ -20,6 +20,7 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
   const program = data.program!;
   const profile = data.profile!;
   const currentLocation = data.locations?.find((item) => item.id === data.activeLocationId);
+  const selectedPlan = data.plans?.find((plan) => plan.id === data.selectedPlanId);
   const dayIdx = nextDayIndex(data);
   const day = program.days[dayIdx]!;
   const player = playerProgress(data);
@@ -64,7 +65,7 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
         {data.active ? (
           <button className="card gold tap" onClick={openWorkout}>
             <span className="tag">진행 중</span>
-            <div className="h2" style={{ marginTop: 6 }}>{data.active.dayName}</div>
+            <div className="h2" style={{ marginTop: 6 }}>{displayRoutineName(data.active.dayName, data.plans?.find((plan) => plan.id === data.active?.planId)?.kind === 'custom')}</div>
             <div className="small">이어서 하기 →</div>
           </button>
         ) : (
@@ -73,7 +74,7 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
               <h2 className="home-section-title">오늘의 운동</h2>
               <span className="routine-count num">약 {minutes}분 · {day.exercises.length}종목</span>
             </div>
-            <div className="h2 routine-name">{day.name}</div>
+            <div className="h2 routine-name">{displayRoutineName(day.name, selectedPlan?.kind === 'custom')}</div>
             <p className="small muted">나의 설정과 운동 기록을 바탕으로 준비했어요.</p>
             <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
               {(Object.keys(gain) as Region[]).filter((r) => (gain[r] ?? 0) >= 1).map((r) => (
@@ -101,6 +102,8 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
                 <div className="small muted" style={{ padding: '8px 0 0' }}>외 {day.exercises.length - 3}종목 · 미리보기에서 모두 확인하고 바꿀 수 있어요</div>
               )}
             </div>
+            <p className="split-explanation small muted">{program.split === 'fullBody' ? '전신 구성은 운동할 때마다 주요 부위를 고르게 다루기 위한 방식이에요.' : program.split === 'upperLower' ? '상체와 하체를 나누어 운동하는 구성입니다.' : '운동일마다 다른 부위를 중심으로 구성했어요.'} 어떤 방식이든 주간 운동량과 꾸준함이 중요해요.</p>
+            <button className="split-link" onClick={openRoutine}>운동 구성과 분할 방식 살펴보기 →</button>
             <details className="home-more-workouts"><summary>다른 운동 방법 보기</summary><div className="row wrap">
               <button className="btn sm grow" onClick={() => setPickDay(true)}>다른 운동</button>
               <button className="btn sm grow" onClick={() => start(null)}>자유 운동</button>

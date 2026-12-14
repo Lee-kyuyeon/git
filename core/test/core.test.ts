@@ -60,6 +60,7 @@ test('1RM 추이: 10회 초과 세트와 웜업은 제외', () => {
 
 test('분할 선택: 5회는 상/하/푸시/풀/하체', () => {
   assert.equal(chooseSplit(2), 'fullBody');
+  assert.equal(chooseSplit(3), 'fullBody');
   assert.equal(chooseSplit(4), 'upperLower');
   assert.equal(chooseSplit(5), 'upperLowerPpl');
   assert.equal(chooseSplit(6), 'pushPullLegs');
