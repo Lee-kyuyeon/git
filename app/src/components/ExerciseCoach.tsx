@@ -7,7 +7,9 @@ import VideoDemo from './VideoDemo.tsx';
 import { BodyMap } from './BodyMap.tsx';
 import { MUSCLE_KO } from '../labels.ts';
 import { useStore } from '../store.tsx';
-import { getMedia, mediaIdFor, type MediaItem } from '../media/exerciseDb.ts';
+import { mediaIdFor } from '../media/exerciseDb.ts';
+import { useExerciseMedia } from './useExerciseMedia.ts';
+import { ExerciseGif } from './ExerciseGif.tsx';
 import { reviewFinding } from '../media/reviewFindings.ts';
 import { isKnownMismatch } from '../media/mediaEligibility.ts';
 const MotionViewer = lazy(() => import('./MotionViewer.tsx'));
@@ -21,8 +23,8 @@ export function ExerciseCoach({ id, compact = false, hero = false, stage = false
   const candidateId = mediaIdFor(id, data.mediaMappings);
   const mismatch = isKnownMismatch(id, candidateId);
   const mediaId = mismatch ? undefined : candidateId;
-  const [media, setMedia] = useState<MediaItem>();
-  const [mediaFailed, setMediaFailed] = useState(false);
+  const mediaView = useExerciseMedia<HTMLDivElement>(mediaId, 'detail');
+  const mediaFailed = mediaView.state?.status === 'retryable-error' || mediaView.state?.status === 'cooldown' || mediaView.state?.status === 'permanent-error';
   const [playing, setPlaying] = useState(false);
   const [message, setMessage] = useState('');
   const [motionError, setMotionError] = useState(false);
@@ -40,18 +42,13 @@ export function ExerciseCoach({ id, compact = false, hero = false, stage = false
     window.addEventListener('owun:pace-voice', onPace);
     return () => window.removeEventListener('owun:pace-voice', onPace);
   }, []);
-  useEffect(() => {
-    let active = true; setMedia(undefined); setMediaFailed(false);
-    if (mediaId) getMedia(mediaId).then((value) => { if (active) setMedia(value); }).catch(() => { if (active) setMediaFailed(true); });
-    return () => { active = false; };
-  }, [mediaId]);
   const onMediaError = useCallback(() => setMotionError(true), []);
   const onVideoError = useCallback(() => setVideoError(true), []);
   if (!ex || !guide) return null;
   const filename = DEMOS[id];
   const motion = MOTIONS[id];
   const poses = POSES[id];
-  const activeMedia = mediaId && media?.id === mediaId ? media : undefined;
+  const activeMedia = mediaView.active && mediaView.state?.status === 'ready' ? mediaView.state.media : undefined;
   const say = () => {
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
       setMessage('이 기기에서는 음성 안내를 사용할 수 없어요. 아래 설명을 읽어 주세요.'); return;
@@ -68,8 +65,9 @@ export function ExerciseCoach({ id, compact = false, hero = false, stage = false
   };
   return <section className={`exercise-coach ${compact ? 'compact' : ''} ${hero ? 'exercise-hero' : ''} ${stage ? 'exercise-stage' : ''}`} aria-label={`${ex.nameKo} 동작 안내`}>
     {!stage && <div className="row between"><b>동작 보고 따라 하기</b><button className="btn sm coach-voice-button" onClick={say}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Zm12-1a6 6 0 0 1 0 8" /></svg>{playing ? '음성 끄기' : '음성 안내'}</button></div>}
-    <div className="coach-visuals"><div className="coach-demo">
-    {activeMedia && !mediaFailed ? <img className="exercise-demo" src={activeMedia.gifUrl} alt={`${ex.nameKo} 운동 시범 GIF`} loading="lazy" referrerPolicy="no-referrer" onError={() => setMediaFailed(true)} />
+    <div className="coach-visuals"><div className="coach-demo" ref={mediaView.ref}>
+    {mediaId && !mediaView.active ? <div className="exercise-demo" aria-hidden="true" />
+      : activeMedia && !mediaFailed ? <ExerciseGif key={`${mediaId}-${mediaView.state?.imageRevision}`} className="exercise-demo" src={activeMedia.gifUrl} alt={`${ex.nameKo} 운동 시범 GIF`} loading="lazy" referrerPolicy="no-referrer" onLoad={mediaView.onImageLoad} onError={mediaView.onImageError} />
       : motion && !motionError ? <Suspense fallback={<p className="small muted">3D 뷰어 준비 중…</p>}><MotionViewer motion={motion} name={ex.nameKo} onError={onMediaError} dark={!stage && compact} /></Suspense>
       : filename && !videoError ? <VideoDemo key={id} src={`${import.meta.env.BASE_URL}demos/${id}.mp4`} name={ex.nameKo} onError={onVideoError} minimal={stage} />
       : poses && !poseError ? <div className="pose-guide"><div className="pose-grid">{['start', 'end'].map((phase, i) => <figure key={phase}><img src={`${import.meta.env.BASE_URL}guide-poses/${poses}/${phase}.webp`} alt={`${ex.nameKo} ${i === 0 ? '시작 자세' : '동작 자세'} 그림`} onError={() => setPoseError(true)} /><figcaption>{i === 0 ? '1. 시작 자세' : '2. 동작 자세'}</figcaption></figure>)}</div><p className="tiny muted">시작과 동작을 보여주는 AI 제작 참고 그림이에요. 사람마다 움직임 범위는 다를 수 있어요.</p></div>
@@ -87,6 +85,9 @@ export function ExerciseCoach({ id, compact = false, hero = false, stage = false
         : poses && !poseError ? 'AI 제작 참고 그림' : '시범 준비 중'}
       {mismatch ? ' · 불일치가 확인된 시범은 표시하지 않아요.' : mediaFailed ? ' · 시범을 불러오지 못해 기존 안내를 표시해요.' : ''}
     </div>
+    {mediaView.active && mediaView.state?.status === 'retryable-error' && <p className="small" role="status">일시적으로 시범을 불러오지 못했어요. <button className="btn sm" onClick={mediaView.retry}>다시 시도</button></p>}
+    {mediaView.active && mediaView.state?.status === 'cooldown' && <p className="small" role="status">시범 제공처가 잠시 요청을 제한하고 있어요. 잠시 후 다시 확인해요.</p>}
+    {mediaView.active && mediaView.state?.status === 'permanent-error' && <p className="small" role="status">이 시범은 사용할 수 없어요. 기존 운동 안내를 확인해 주세요.</p>}
     {activeMedia && !mediaFailed && reviewFinding(id, activeMedia.id)?.displayNote && <p className="tiny muted">{reviewFinding(id, activeMedia.id)?.displayNote}</p>}
     {!stage && <><div className="coach-cue"><span>동작 포인트</span><b>{ex.cues[0] ?? guide.steps[0]}</b></div>
     {compact && <div className="coach-quick-guide"><p><b>준비</b><span>{guide.setup[0]}</span></p><p><b>동작</b><span>{guide.steps[0]}</span></p></div>}

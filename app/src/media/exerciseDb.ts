@@ -1,8 +1,11 @@
+import { MEDIA_POLICY } from './mediaPolicy.ts';
+import { mediaMetric } from './mediaDebug.ts';
+
 /** ExerciseDB V1: only exercise ids and user-entered search terms are sent. */
 export interface MediaItem { id: string; name: string; gifUrl: string; equipment: string[]; muscles: string[]; secondary: string[]; instructions: string[] }
 export interface MediaSearchItem { id: string; name: string }
 const BASE = 'https://oss.exercisedb.dev/api/v1';
-const TTL = 5 * 60_000;
+const TTL = MEDIA_POLICY.cacheTtlMs;
 const cache = new Map<string, { until: number; value: unknown }>();
 const pending = new Map<string, Promise<unknown>>();
 let retryAfter = 0;
@@ -10,11 +13,11 @@ const serviceRetryAfter: Record<'search' | 'detail' | 'list', number> = { search
 type Envelope = { data: unknown; meta?: unknown };
 function retryTime(response: Response): number {
   const value = response.headers.get('Retry-After');
-  if (!value) return Date.now() + 60_000;
+  if (!value) return Date.now() + MEDIA_POLICY.defaultCooldownMs;
   const seconds = Number(value);
   if (Number.isFinite(seconds) && seconds >= 0) return Date.now() + Math.max(1000, seconds * 1000);
   const date = Date.parse(value);
-  return Number.isFinite(date) ? Math.max(Date.now() + 1000, date) : Date.now() + 60_000;
+  return Number.isFinite(date) ? Math.max(Date.now() + 1000, date) : Date.now() + MEDIA_POLICY.defaultCooldownMs;
 }
 export const DEFAULT_MEDIA_MAP: Readonly<Record<string, string>> = {
   pec_deck: 'v3xmPAR',
@@ -128,82 +131,68 @@ export class MediaError extends Error {
   readonly retryAt?: number;
   readonly status?: number;
   readonly blocked: boolean;
-  constructor(kind: 'rate' | 'service' | 'network' | 'invalid', retryAt?: number, status?: number, blocked = false) {
-    super(kind);
-    this.kind = kind;
-    this.retryAt = retryAt;
-    this.status = status;
-    this.blocked = blocked;
+  constructor(kind: MediaError['kind'], options: { retryAt?: number; status?: number; blocked?: boolean } = {}) {
+    super(kind); this.kind = kind; this.retryAt = options.retryAt; this.status = options.status; this.blocked = options.blocked ?? false;
   }
 }
-async function request(path: string): Promise<Envelope> {
+type Scope = 'search' | 'detail' | 'list';
+function requestScope(path: string): Scope { return path.startsWith('/exercises/search') ? 'search' : path.startsWith('/exercises?') ? 'list' : 'detail'; }
+/** Consult the same server limits before automatic or user-initiated retries. */
+export function mediaCooldown(scope: Scope = 'detail'): { kind: 'rate' | 'service'; retryAt: number; status: number } | undefined {
+  const now = Date.now();
+  if (retryAfter > now) return { kind: 'rate', retryAt: Math.max(retryAfter, serviceRetryAfter[scope]), status: 429 };
+  if (serviceRetryAfter[scope] > now) return { kind: 'service', retryAt: serviceRetryAfter[scope], status: 503 };
+  return undefined;
+}
+async function request<T>(path: string, validate: (envelope: Envelope) => T): Promise<T> {
   const cached = cache.get(path);
-  if (cached && cached.until > Date.now()) return cached.value as Envelope;
+  if (cached && cached.until > Date.now()) { mediaMetric('cacheHits'); return cached.value as T; }
   if (cached) cache.delete(path);
-  if (pending.has(path)) return pending.get(path)! as Promise<Envelope>;
-  const scope = path.startsWith('/exercises/search') ? 'search' : path.startsWith('/exercises?') ? 'list' : 'detail';
-  if (Date.now() < retryAfter) throw new MediaError('rate', Math.max(retryAfter, serviceRetryAfter[scope]), 429, true);
-  if (Date.now() < serviceRetryAfter[scope]) throw new MediaError('service', serviceRetryAfter[scope], 503, true);
+  if (pending.has(path)) return pending.get(path)! as Promise<T>;
+  const blocked = mediaCooldown(requestScope(path));
+  if (blocked) { mediaMetric('serverBlocks'); throw new MediaError(blocked.kind, { ...blocked, blocked: true }); }
   const task = (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), MEDIA_POLICY.fetchTimeoutMs);
     try {
       let response: Response;
-      try {
-        response = await fetch(`${BASE}${path}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal });
-      } catch { throw new MediaError('network'); }
-      if (response.status === 429) {
-        retryAfter = Math.max(retryAfter, retryTime(response));
-        throw new MediaError('rate', retryAfter, 429);
-      }
-      if (response.status === 503) {
-        serviceRetryAfter[scope] = Math.max(serviceRetryAfter[scope], retryTime(response));
-        throw new MediaError('service', serviceRetryAfter[scope], 503);
-      }
-      if (!response.ok) {
-        const permanent = response.status >= 400 && response.status < 500 && response.status !== 408;
-        throw new MediaError(permanent ? 'invalid' : 'network', undefined, response.status);
-      }
-      let json: unknown;
-      try { json = await response.json(); }
-      catch (error) {
-        throw new MediaError(controller.signal.aborted || error instanceof TypeError ? 'network' : 'invalid');
-      }
-      if (!json || typeof json !== 'object' || (json as { success?: unknown }).success !== true) throw new MediaError('invalid');
-      const value = json as Envelope;
-      if (value.data == null) throw new MediaError('invalid');
-      // Validate detail responses before caching them, including the requested ID.
-      if (scope === 'detail') {
-        const raw = value.data;
-        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new MediaError('invalid');
-        const data = raw as Record<string, unknown>;
-        if (data.exerciseId !== decodeURIComponent(path.slice('/exercises/'.length)) || typeof data.name !== 'string' || !validGif(data.gifUrl)) throw new MediaError('invalid');
-      }
-      const now = Date.now();
-      for (const [key, entry] of cache) if (entry.until <= now) cache.delete(key);
-      if (cache.size >= 50) cache.delete(cache.keys().next().value!);
-      cache.set(path, { value, until: now + TTL });
+      try { mediaMetric('apiRequests'); response = await fetch(`${BASE}${path}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal }); } catch { throw new MediaError('network'); }
+      if (response.status === 429) { retryAfter = Math.max(retryAfter, retryTime(response)); throw new MediaError('rate', { retryAt: retryAfter, status: 429 }); }
+      if (response.status === 503) { const scope = requestScope(path); serviceRetryAfter[scope] = Math.max(serviceRetryAfter[scope], retryTime(response)); throw new MediaError('service', { retryAt: serviceRetryAfter[scope], status: 503 }); }
+      if (!response.ok) throw new MediaError(response.status >= 400 && response.status < 500 && response.status !== 408 ? 'invalid' : 'network', { status: response.status });
+      let json: unknown; try { json = await response.json(); } catch (error) { throw new MediaError(controller.signal.aborted || error instanceof TypeError ? 'network' : 'invalid'); }
+      if (!json || typeof json !== 'object' || (json as { success?: unknown }).success !== true || (json as Envelope).data == null) throw new MediaError('invalid');
+      const value = validate(json as Envelope); // Never cache unvalidated detail, list or search data.
+      if (cache.size >= MEDIA_POLICY.cacheMaxEntries) cache.delete(cache.keys().next().value!);
+      cache.set(path, { value, until: Date.now() + TTL });
       return value;
     } finally { clearTimeout(timer); }
   })();
-  pending.set(path, task);
-  try { return await task; } finally { pending.delete(path); }
+  pending.set(path, task); mediaMetric('pendingRequests');
+  try { return await task; } catch (error) { mediaMetric('apiFailures'); throw error; } finally { pending.delete(path); mediaMetric('pendingRequests', -1); }
 }
 function strings(x: unknown): string[] { return Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string').slice(0, 20) : []; }
 export async function getMedia(id: string): Promise<MediaItem> {
   if (!isMediaId(id)) throw new MediaError('invalid');
-  const { data: raw } = await request(`/exercises/${encodeURIComponent(id)}`);
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new MediaError('invalid');
-  const data = raw as Record<string, unknown>;
-  if (data.exerciseId !== id || typeof data.name !== 'string' || !validGif(data.gifUrl)) throw new MediaError('invalid');
-  return { id, name: data.name, gifUrl: data.gifUrl, equipment: strings(data.equipments), muscles: strings(data.targetMuscles), secondary: strings(data.secondaryMuscles), instructions: strings(data.instructions) };
+  return request(`/exercises/${encodeURIComponent(id)}`, ({ data: raw }) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new MediaError('invalid');
+    const data = raw as Record<string, unknown>;
+    if (data.exerciseId !== id || typeof data.name !== 'string' || !validGif(data.gifUrl)) throw new MediaError('invalid');
+    return { id, name: data.name, gifUrl: data.gifUrl, equipment: strings(data.equipments), muscles: strings(data.targetMuscles), secondary: strings(data.secondaryMuscles), instructions: strings(data.instructions) };
+  });
+}
+/** The UI retry layer can reuse metadata only while the shared cache is fresh. */
+export function getMediaCacheExpiry(id: string): number | undefined {
+  if (!isMediaId(id)) return undefined;
+  return cache.get(`/exercises/${encodeURIComponent(id)}`)?.until;
 }
 export async function searchMedia(query: string): Promise<MediaSearchItem[]> {
   const q = query.trim().slice(0, 100);
   if (q.length < 2) return [];
-  const { data } = await request(`/exercises/search?search=${encodeURIComponent(q)}`);
-  if (!Array.isArray(data)) throw new MediaError('invalid');
-  return data.filter((x): x is { exerciseId: string; name: string } => !!x && typeof x.name === 'string' && typeof x.exerciseId === 'string' && isMediaId(x.exerciseId)).slice(0, 20).map((x) => ({ id: x.exerciseId, name: x.name }));
+  return request(`/exercises/search?search=${encodeURIComponent(q)}`, ({ data }) => {
+    if (!Array.isArray(data)) throw new MediaError('invalid');
+    return data.filter((x): x is { exerciseId: string; name: string } => !!x && typeof x.name === 'string' && typeof x.exerciseId === 'string' && isMediaId(x.exerciseId)).slice(0, 20).map((x) => ({ id: x.exerciseId, name: x.name }));
+  });
 }
 export function mediaIdFor(localId: string, overrides?: Record<string, string | null>): string | undefined {
   if (overrides && Object.hasOwn(overrides, localId)) return overrides[localId] ?? undefined;
@@ -214,11 +203,12 @@ export interface MediaPage { items: MediaSearchItem[]; nextCursor?: string; tota
 /** On-demand cursor pagination; no complete dataset or GIF is stored. */
 export async function listMedia(after?: string): Promise<MediaPage> {
   if (after && !isMediaId(after)) throw new MediaError('invalid');
-  const { data, meta } = await request(`/exercises?limit=20${after ? `&after=${encodeURIComponent(after)}` : ''}`);
-  if (!Array.isArray(data) || !meta || typeof meta !== 'object') throw new MediaError('invalid');
-  const info = meta as Record<string, unknown>;
-  if (typeof info.hasNextPage !== 'boolean') throw new MediaError('invalid');
-  if (info.hasNextPage && (typeof info.nextCursor !== 'string' || !isMediaId(info.nextCursor) || info.nextCursor === after)) throw new MediaError('invalid');
-  const items = data.filter((x): x is { exerciseId: string; name: string } => !!x && typeof x.name === 'string' && typeof x.exerciseId === 'string' && isMediaId(x.exerciseId)).map((x) => ({ id: x.exerciseId, name: x.name }));
-  return { items, ...(info.hasNextPage ? { nextCursor: info.nextCursor as string } : {}), ...(typeof info.total === 'number' && Number.isFinite(info.total) ? { total: info.total } : {}) };
+  return request(`/exercises?limit=20${after ? `&after=${encodeURIComponent(after)}` : ''}`, ({ data, meta }) => {
+    if (!Array.isArray(data) || !meta || typeof meta !== 'object') throw new MediaError('invalid');
+    const info = meta as Record<string, unknown>;
+    if (typeof info.hasNextPage !== 'boolean') throw new MediaError('invalid');
+    if (info.hasNextPage && (typeof info.nextCursor !== 'string' || !isMediaId(info.nextCursor) || info.nextCursor === after)) throw new MediaError('invalid');
+    const items = data.filter((x): x is { exerciseId: string; name: string } => !!x && typeof x.name === 'string' && typeof x.exerciseId === 'string' && isMediaId(x.exerciseId)).map((x) => ({ id: x.exerciseId, name: x.name }));
+    return { items, ...(info.hasNextPage ? { nextCursor: info.nextCursor as string } : {}), ...(typeof info.total === 'number' && Number.isFinite(info.total) ? { total: info.total } : {}) };
+  });
 }
