@@ -325,7 +325,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           <button className="icon-btn" aria-label="닫기" onClick={cancel}>✕</button>
           <span className="tag accent">미리보기</span>
         </div>
-        <div className="preview-intro"><div className="preview-heading"><span>나를 위한 오늘의 루틴</span><div className="title">{s.dayName}</div></div><OwunMascot size={76} mood="plan" /></div>
+        <div className="preview-intro"><div className="preview-heading"><div className="title">{s.dayName}</div></div><OwunMascot size={64} mood="plan" /></div>
         {s.locationName && <div className="small muted">📍 {s.locationName}</div>}
         {s.variant && <p className="small muted">이번 구성 · {s.variant}안</p>}
         {s.warmup && <div className="card small"><b>준비운동</b><p>가벼운 걷기 등으로 몸을 데우고 첫 동작은 가벼운 무게로 연습하세요.</p></div>}
@@ -535,7 +535,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         </header>
         {e && ex ? <>
           <div className="workout-heading"><div><span>오늘의 운동 · {fi + 1} / {s.exercises.length}</span><h1>{ex.nameKo}</h1><p>{ex.primary.map((m) => MUSCLE_KO[m]).join(' · ')}</p></div><button className="workout-edit" disabled={!cur} onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); setFocusPanel('adjust'); }}>무게 조정</button></div>
-          <div className="workout-current-summary" role="group" aria-label="현재 세트와 목표"><span>{resting ? '휴식 중' : cur ? (cur.isWarmup ? '워밍업' : `${workIndex(ci)} / ${workCount}세트`) : '이 종목 완료'}</span><b>{resting ? mmss(restLeft) : cur ? `${weightText} · 목표 ${cur.reps}회` : '다음 동작을 확인해요'}</b></div>
+          <div className="workout-current-summary" role="group" aria-label="현재 세트와 목표"><span>{resting ? '휴식 중' : cur ? (cur.isWarmup ? '워밍업' : `${workIndex(ci)} / ${workCount}세트`) : '이 종목 완료'}</span><b role={resting ? 'timer' : undefined} aria-label={resting ? '남은 휴식 시간' : undefined}>{resting ? mmss(restLeft) : cur ? `${weightText} · 목표 ${cur.reps}회` : '다음 동작을 확인해요'}</b></div>
           <button className="workout-pain workout-pain-early" onClick={() => markDiscomfort(fi)}>불편하거나 아파요</button>
           <div className="workout-stage">
             <ExerciseCoach key={ex.id} id={ex.id} stage />
@@ -555,12 +555,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
           </div>
           <main className="workout-main">
             <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => { localModelSession.cancelLoad(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } })); }}>코칭 끄기</button></> : localCoach.status === 'ready' ? <>로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 · 로컬 AI는 처음 사용 시 약 750MiB를 다운로드해요. <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
-            <p className="workout-weight">{cur && !isBodyweightExercise(ex) && cur.weightKg > 0 ? '현재 중량' : '현재 목표'} <strong>{weightText}</strong>{cur && !isBodyweightExercise(ex) && !cur.weightKg && <span> · 무게 미입력</span>}</p>
-            <div className="workout-rings" aria-label="현재 세트 목표">
-              <div className="workout-ring-item"><div className="workout-ring"><strong>{cur?.reps ?? '—'}</strong></div><span>목표 횟수</span></div>
-              <div className="workout-ring-item"><div className={`workout-ring ${resting ? 'active' : ''}`} role={resting ? 'timer' : undefined}><strong>{mmss(resting ? restLeft : cur?.isWarmup ? 60 : e.plan.restSec)}</strong></div><span>{resting ? '남은 휴식' : '세트 후 휴식'}</span></div>
-              <div className="workout-ring-item"><div className="workout-ring"><strong>{cur ? (cur.isWarmup ? 'W' : workIndex(ci)) : workCount}<small> / {workCount}</small></strong></div><span>현재 세트</span></div>
-            </div>
+            {!resting && cur && <p className="workout-rest-hint">세트 후 휴식 {mmss(cur.isWarmup ? 60 : e.plan.restSec)}</p>}
             <div className="workout-set-progress" aria-label="세트 진행 상황">{e.sets.map((set, si) => <span key={si} className={set.done ? 'done' : si === ci ? 'current' : ''}>{set.isWarmup ? '준비' : `${workIndex(si)}세트`} {set.done ? '✓' : si === ci ? '진행' : '예정'}</span>)}</div>
             {e.plan.caution && <p className="workout-caution">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요.</p>}
             {e.reason && !resting && <p className="workout-reason">{e.reason}</p>}

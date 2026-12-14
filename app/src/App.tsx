@@ -38,6 +38,7 @@ function TabIcon({ id }: { id: Tab }) {
 export function App() {
   const { data, loaded } = useStore();
   const [tab, setTab] = useState<Tab>('home');
+  const [historyFocus, setHistoryFocus] = useState(false);
   const [workoutOpen, setWorkoutOpen] = useState(false);
   const [summaryId, setSummaryId] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -70,17 +71,17 @@ export function App() {
         <Routine onBack={() => setRoutineOpen(false)} openWorkout={() => { setRoutineOpen(false); setWorkoutOpen(true); }} editProfile={() => { setRoutineOpen(false); setEditing(true); }} />
       ) : (
         <>
-          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} openCoach={() => setCoachOpen(true)} openFood={() => setFoodOpen(true)} openWellness={() => { setWellnessStart('diary'); setWellnessOpen(true); }} openCardio={() => { setWellnessStart('cardio'); setWellnessOpen(true); }} />}
+          {tab === 'home' && <Home openWorkout={() => setWorkoutOpen(true)} openRoutine={() => setRoutineOpen(true)} openHistory={() => { setHistoryFocus(true); setTab('history'); }} openCoach={() => setCoachOpen(true)} openFood={() => setFoodOpen(true)} openWellness={() => { setWellnessStart('diary'); setWellnessOpen(true); }} openCardio={() => { setWellnessStart('cardio'); setWellnessOpen(true); }} />}
           {tab === 'food' && <Food onBack={() => setTab('home')} />}
           {tab === 'muscles' && <Muscles />}
-          {tab === 'history' && <History />}
+          {tab === 'history' && <History focusWorkouts={historyFocus} />}
           {tab === 'me' && <Me editProfile={() => setEditing(true)} openRoutine={() => setRoutineOpen(true)} openMedia={() => setMediaOpen(true)} />}
         </>
       )}
       {data.active && <MiniBar startedAt={data.active.startedAt} name={data.active.dayName} onOpen={() => setWorkoutOpen(true)} />}
       <nav className="tabbar" aria-label="주요 메뉴">
         {TABS.map((t) => (
-          <button key={t.id} className={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'on' : ''} aria-current={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'page' : undefined} onClick={() => { setRoutineOpen(false); setCoachOpen(false); setFoodOpen(false); setWellnessOpen(false); setMediaOpen(false); setTab(t.id); }}>
+          <button key={t.id} className={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'on' : ''} aria-current={(foodOpen ? t.id === 'food' : !routineOpen && !coachOpen && !wellnessOpen && !mediaOpen && tab === t.id) ? 'page' : undefined} onClick={() => { setRoutineOpen(false); setCoachOpen(false); setFoodOpen(false); setWellnessOpen(false); setMediaOpen(false); setHistoryFocus(false); setTab(t.id); }}>
             <TabIcon id={t.id} />{t.label}
           </button>
         ))}

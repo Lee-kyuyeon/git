@@ -38,7 +38,7 @@ h1, h2, h3, p, ol, ul { margin: 0; }
 .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
-.tiny { font-size: 11px; }
+.tiny { font-size: 12px; }
 .bold { font-weight: 800; }
 .num { font-variant-numeric: tabular-nums; }
 .title { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; }
@@ -61,7 +61,7 @@ a.btn { text-decoration: none; color: inherit; }
 .btn.gold { background: var(--gold); color: var(--gold-ink); }
 .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
 .btn.block { width: 100%; }
-.btn.sm { height: 38px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+.btn.sm { min-height: 44px; height: auto; padding: 8px 12px; font-size: 14px; border-radius: 10px; }
 .btn:disabled { opacity: 0.45; }
 .icon-btn { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow-sm); font-size: 18px; font-weight: 900; }
 
@@ -858,14 +858,14 @@ input, textarea { border-width:1px; }
 :root { --owun-rose:#a44d70; --owun-lilac:#eee8f8; --owun-mint:#e7f4ef; --owun-border:#eadfe5; --owun-text:#352b34; }
 .screen { scroll-padding-top:16px; }
 .screen .stack { gap:16px; }
-.screen .card { border:1px solid var(--owun-border); border-radius:20px; }
+.screen .card { border:1px solid var(--owun-border); border-radius:16px; }
 .btn, .chip, .option, .icon-btn { touch-action:manipulation; }
 button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible { outline:3px solid #bf7897; outline-offset:2px; }
 .btn.sm { min-height:44px; }
 .tabbar { border-color:#eee3e9; background:#fffafcf7; backdrop-filter:blur(14px); }
 .tabbar button { min-width:0; min-height:48px; }
 .tabbar button.on { color:#a44d70; }
-.mini-bar { background:#f9eaf0; color:#714456; border:1px solid #e9cad8; box-shadow:0 6px 18px #7d5b6c18; }
+.mini-bar { left:50%; right:auto; transform:translateX(-50%); width:calc(100% - 24px); max-width:536px; background:#f9eaf0; color:#714456; border:1px solid #e9cad8; box-shadow:0 6px 18px #7d5b6c18; }
 .home-location { border:1px solid var(--owun-border); border-radius:16px; background:#fff; }
 .home-header-side { display:flex; align-items:center; gap:6px; flex:none; }.home-header-side .owun-mascot { max-width:none; }
 .home-location > summary { min-height:52px; padding:12px 15px; display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; cursor:pointer; color:#76636f; font-size:12px; }
@@ -1000,5 +1000,30 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .food-method-panel[hidden] { display:none !important; }
 .workout-current-summary { flex-wrap:wrap; font-size:15px; }
 .workout-current-summary b { font-size:17px; }
+.workout-rest-hint { margin:0 0 12px; color:#655a64; font-size:13px; }
 @media (max-width:350px) { .food-methods { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { .food-methods button, .workout-current-summary { transition:none; } }
+
+/* 핵심 행동을 중심으로 정리한 오늘 화면 */
+.home-day { padding:20px; border:1px solid #e9dce5; border-radius:16px; background:#fff; }
+.home-day-heading { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:8px; }
+.home-day-heading h2 { margin:0; font-size:18px; }
+.home-day-heading > span { color:#6e626d; font-size:13px; white-space:nowrap; }
+.home-day-row { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:66px; gap:12px; padding:12px 0; border-top:1px solid #eee7eb; text-align:left; color:var(--text); }
+.home-day-row > span:first-child { min-width:0; display:grid; gap:4px; }
+.home-day-row b { font-size:15px; }
+.home-day-row small { color:#6c606c; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.home-day-row > span:last-child, .home-day-row strong > span { color:#8b6076; font-size:23px; }
+.home-day-row strong { flex:none; color:#813f5e; font-size:14px; text-align:right; }
+.home-day .macro-row { margin:0 0 10px; padding:0 0 8px; color:#645765; font-size:13px; }
+.home-achievements { padding:0 2px; }
+.home-achievements > summary { display:flex; align-items:center; min-height:48px; cursor:pointer; color:#5d4c59; font-size:14px; font-weight:700; }
+.home-achievements > summary::after { content:'+'; margin-left:auto; font-size:20px; }
+.home-achievements[open] > summary::after { content:'−'; }
+.home-achievements > .card { margin-bottom:12px; }
+.quick-actions > button > span:first-child { flex:1; min-width:0; }
+.quick-actions > button > span:nth-child(2) { flex:none; }
+.today-workout { box-shadow:none; border-radius:16px; }
+.home-header h1 { letter-spacing:-.03em; }
+.home-day-row:focus-visible, .home-achievements > summary:focus-visible { outline:3px solid #a44d70; outline-offset:3px; }
+@media (max-width:350px) { .home-day { padding:16px; }.home-day-heading { flex-wrap:wrap; }.home-day-row { gap:8px; }.home-day-row strong { font-size:13px; } }

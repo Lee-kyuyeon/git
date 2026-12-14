@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Composition } from '../components/Composition.tsx';
 import { OwunMascot } from '../components/OwunMascot.tsx';
 import { EXERCISE_BY_ID } from '@core';
@@ -8,7 +8,7 @@ import { completedSessions, e1rmHistory, fmtDate, fmtKg, sessionStats } from '..
 
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
-export function History() {
+export function History({ focusWorkouts = false }: { focusWorkouts?: boolean }) {
   const { data, update } = useStore();
   const sessions = useMemo(() => completedSessions(data), [data.sessions]);
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
@@ -17,6 +17,12 @@ export function History() {
   const [chartEx, setChartEx] = useState<string>('');
   const chartId = chartEx || exerciseIds[0] || '';
   const totalSets = useMemo(() => sessions.reduce((total, session) => total + sessionStats(session).sets, 0), [sessions]);
+  const workoutHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!focusWorkouts) return;
+    const frame = requestAnimationFrame(() => { workoutHeading.current?.scrollIntoView({ block: 'start' }); workoutHeading.current?.focus({ preventScroll: true }); });
+    return () => cancelAnimationFrame(frame);
+  }, [focusWorkouts]);
 
   const days = new Set(sessions.map((s) => { const d = new Date(s.startedAt); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }));
   const first = (month.getDay() + 6) % 7;
@@ -68,7 +74,7 @@ export function History() {
           </div>
         )}
 
-        <div className="section-label">지난 운동</div>
+        <h2 ref={workoutHeading} tabIndex={-1} className="section-label">지난 운동</h2>
         {sessions.length === 0 && <div className="empty owun-empty"><OwunMascot size={100} mood="plan" /><p>아직 기록이 없어요.<br />오운과 함께 첫 운동을 시작해 봐요!</p></div>}
         <div className="card" style={{ padding: '4px 16px' }} hidden={sessions.length === 0}>
           {[...sessions].reverse().map((s) => {
