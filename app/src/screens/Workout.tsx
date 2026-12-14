@@ -163,7 +163,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
     complete(ei, si);
   };
 
-  const elapsed = Math.floor((now - s.startedAt) / 1000);
+  const elapsed = Math.max(0, Math.floor((now - s.startedAt) / 1000));
   const totalWork = s.exercises.reduce((a, e) => a + e.sets.filter((x) => !x.isWarmup).length, 0);
   const doneWork = s.exercises.reduce((a, e) => a + e.sets.filter((x) => !x.isWarmup && x.done).length, 0);
 

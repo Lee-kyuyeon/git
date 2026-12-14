@@ -93,7 +93,7 @@ export function App() {
 
 function MiniBar({ startedAt, name, onOpen }: { startedAt: number; name: string; onOpen: () => void }) {
   const now = useNow(1000);
-  const sec = Math.floor((now - startedAt) / 1000);
+  const sec = Math.max(0, Math.floor((now - startedAt) / 1000));
   return (
     <button className="mini-bar" onClick={onOpen}>
       <span>🏋️</span>

@@ -1027,3 +1027,69 @@ button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visib
 .home-header h1 { letter-spacing:-.03em; }
 .home-day-row:focus-visible, .home-achievements > summary:focus-visible { outline:3px solid #a44d70; outline-offset:3px; }
 @media (max-width:350px) { .home-day { padding:16px; }.home-day-heading { flex-wrap:wrap; }.home-day-row { gap:8px; }.home-day-row strong { font-size:13px; } }
+
+/* 오운 에디토리얼 웰니스: 읽기 쉬운 라벤더와 절제된 인터랙션 */
+:root {
+  --bg:#f8f7fa; --body:#f8f7fa; --surface:#fff; --surface-2:#f0ebf2;
+  --ink:#302b38; --text:#302b38; --muted:#655d6b; --line:#e6dfe8;
+  --accent:#64506f; --accent-ink:#fff; --accent-soft:#eee6ef;
+  --owun-rose:#64506f; --owun-lilac:#eee6ef; --owun-border:#e6dfe8; --owun-text:#302b38;
+  --shadow:none; --shadow-sm:none; --radius:16px;
+}
+body { letter-spacing:-.018em; }
+.screen { padding-inline:20px; }
+.home-editorial-header { padding:8px 2px 8px; }
+.home-editorial-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.home-wordmark { color:#302b38; font-size:23px; line-height:1; font-weight:800; letter-spacing:-.04em; }
+.home-wordmark span { color:#9a7898; }
+.home-editorial-top time { color:#655d6b; font-size:13px; }
+.home-editorial-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; padding:35px 0 16px; }
+.home-editorial-intro h1 { font-size:30px; line-height:1.25; letter-spacing:-.035em; font-weight:780; }
+.home-editorial-intro h1 span { color:#775e7d; }
+.home-editorial-intro p { margin-top:13px; color:#655d6b; font-size:14px; line-height:1.65; }
+.home-editorial-intro .owun-mascot { flex:none; }
+.home-location { background:transparent; border:0; border-block:1px solid var(--line); border-radius:0; }
+.home-location > summary { padding-inline:2px; color:#655d6b; }
+.home-location > summary b { color:var(--text); }
+.home-location > summary span:last-child { color:#64506f; }
+.home-location > .location-card { background:var(--surface); }
+.today-workout { padding:22px; background:#eae1ea; border:0 !important; border-radius:8px !important; box-shadow:none; }
+.today-workout .routine-name { font-size:26px; margin-top:20px; }
+.today-workout .home-section-title { font-size:16px; }
+.today-workout .btn.primary { min-height:52px; background:#55435e; border-color:#55435e; box-shadow:none; }
+.today-workout .home-exercise-list .list-row { border-color:#d8cbd9; }
+.today-workout .tag.accent { background:#fff9; color:#514255; border:0; }
+.home-day { border:0; border-radius:0; background:transparent; padding:10px 2px 0; }
+.home-day-heading { margin-bottom:12px; }
+.home-day-row { border-color:#e4dde6; }
+.home-day-row strong, .home-day-row > span:last-child, .home-day-row strong > span { color:#64506f; }
+.quick-actions > button { border-color:var(--line); box-shadow:none; }
+.btn.primary, .workout-light .workout-primary, .workout-preview .btn.primary, .workout-preview .bottom-cta .btn.primary { background:#64506f; border-color:#64506f; color:#fff; }
+.tabbar { background:#fff; border-color:var(--line); box-shadow:none; backdrop-filter:none; }
+.tabbar button.on { color:#64506f; }
+.screen a:not(.btn) { color:#624c6b; }
+:focus-visible { outline:3px solid #735b87; outline-offset:3px; }
+.btn, .chip, .option, .home-day-row, .tabbar button { transition:background-color 140ms ease-out, color 140ms ease-out; }
+.btn:active:not(:disabled), .card.tap:active, .option:active { transform:none; background-color:#e5dae7; }
+.btn.primary:active:not(:disabled) { background-color:#493951; }
+@media (max-width:350px) { .screen { padding-inline:16px; } .home-editorial-intro h1 { font-size:27px; } .home-editorial-intro .owun-mascot { width:58px !important; height:58px !important; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+/* 운동·식단·대화 화면에서도 동일한 색 역할을 사용합니다. */
+.workout-focus.workout-light, .workout-preview, .screen.workout-preview {
+  --bg:#f8f7fa; --surface:#fff; --surface-2:#f0ebf2; --text:#302b38; --muted:#655d6b;
+  --line:#e6dfe8; --accent:#64506f; --accent-soft:#eee6ef; background:#f8f7fa; color:#302b38;
+}
+.workout-preview .bottom-cta { background:linear-gradient(transparent,#f8f7fa 30%); }
+.workout-preview .chip.on, .stage-voice.on, .workout-rpe button[aria-pressed="true"], .detail-light-tabs button.on { background:#64506f; border-color:#64506f; color:#fff; }
+.workout-preview .tag, .workout-preview .tag.accent { background:#eee7ef; color:#5f4d65; }
+.workout-preview .preview-exercise { border-color:#e6dfe8; box-shadow:none; }
+.workout-current-summary, .food-methods button, .coach-composer { border-color:#e6dfe8; }
+.food-intro, .coach-greeting, .wellness-greeting { background:#eee7ef; }
+.food-methods button.on { background:#eee6ef; color:#55435e; border-color:#64506f; }
+.workout-focus.workout-light .exercise-stage .demo-missing { background:#f2edf3; color:#655d6b; }
+.workout-light .workout-primary { background:#64506f; color:#fff; }
+.stage-pace, .stage-self-cue { background:#eee6ef; }
+.stage-count, .workout-form-guide button, .workout-form-guide p span { color:#64506f; }
+.stage-count span { color:#493c50; }
+.stage-tool { border-color:#d8cbd9; color:#64506f; }
+.workout-focus.workout-light a { color:#624c6b; }

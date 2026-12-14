@@ -52,9 +52,9 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
   return (
     <div className="screen">
       <div className="stack">
-        <header className="home-header">
-          <div><h1>오늘도 나답게</h1><p>오늘의 운동을 함께 준비해요</p></div>
-          <div className="home-header-side"><OwunMascot size={58} /><button className="home-header-action" onClick={openWellness} aria-label="하루 일기 열기">✎</button></div>
+        <header className="home-editorial-header">
+          <div className="home-editorial-top"><span className="home-wordmark">오운<span aria-hidden="true">.</span></span><time>{new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}</time></div>
+          <div className="home-editorial-intro"><div><h1>오늘의 운동을<br /><span>함께 준비해요.</span></h1><p>나의 일정과 운동 기록을 바탕으로<br />오늘의 움직임을 살펴봐요.</p></div><OwunMascot size={72} /></div>
         </header>
         <details className="home-location">
           <summary><span>오늘 운동 장소 <b>{currentLocation?.name ?? '장소 선택'}</b></span><span>변경 ›</span></summary>
