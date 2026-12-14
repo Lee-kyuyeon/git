@@ -41,3 +41,9 @@ test('cancelling an in-progress download stops it and permits a later opt-in', (
   assert.equal(f.session.getSnapshot().status, 'ready');
   assert.deepEqual(f.counts(), { created: 2, terminated: 1 });
 });
+test('saved files are checked independently of worker readiness', async () => {
+  const session = createLocalModelSession(() => { throw new Error('unused'); }, async () => 'available');
+  await session.refreshStorage();
+  assert.equal(session.getSnapshot().storage, 'available');
+  assert.equal(session.getSnapshot().status, 'idle');
+});

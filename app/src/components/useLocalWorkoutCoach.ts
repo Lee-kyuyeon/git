@@ -10,6 +10,7 @@ let nextRequestId = 0;
 export function useLocalWorkoutCoach(enabled: boolean, exerciseId: string, rpe?: number) {
   const [status, setStatus] = useState<Status>('off');
   const [cue, setCue] = useState<string>('');
+  const [modelSnapshot, setModelSnapshot] = useState(localModelSession.getSnapshot);
   const serial = useRef(0);
   const timeout = useRef<number>();
   const [attempt, setAttempt] = useState(0);
@@ -20,6 +21,7 @@ export function useLocalWorkoutCoach(enabled: boolean, exerciseId: string, rpe?:
       setStatus(current === 'idle' ? 'loading' : current);
     };
     const unsubscribe = localModelSession.subscribe((snapshot, m) => {
+      setModelSnapshot(snapshot);
       setStatus(snapshot.status === 'idle' ? 'loading' : snapshot.status);
       if (m?.type === 'error' && m.phase === 'workout' && m.requestId === serial.current) {
         window.clearTimeout(timeout.current); setCue('');
@@ -42,5 +44,5 @@ export function useLocalWorkoutCoach(enabled: boolean, exerciseId: string, rpe?:
     timeout.current = window.setTimeout(() => { if (serial.current === requestId) { serial.current = 0; setCue(''); } }, 20000);
     return () => window.clearTimeout(timeout.current);
   }, [status, exerciseId, rpe]);
-  return { status, cue, retry: () => setAttempt((n) => n + 1) };
+  return { status, cue, progress: modelSnapshot.progress, storage: modelSnapshot.storage, reason: modelSnapshot.reason, retry: () => setAttempt((n) => n + 1) };
 }

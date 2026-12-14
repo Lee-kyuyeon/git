@@ -13,6 +13,7 @@ import { OwunMascot } from '../components/OwunMascot.tsx';
 import { PaceCoach } from '../components/PaceCoach.tsx';
 import { useLocalWorkoutCoach } from '../components/useLocalWorkoutCoach.ts';
 import { localModelSession } from '../data/localModelSession.ts';
+import { requestModelPersistence } from '../data/modelAssets.ts';
 import { latestRecordedSets } from '../data/workoutHistory.ts';
 import { pointersAfterExerciseSplit, undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
@@ -554,7 +555,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
             <button onClick={() => { window.dispatchEvent(new Event('owun:pause-pace')); openNote(ex.id); }}>기록 · 메모</button>
           </div>
           <main className="workout-main">
-            <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>로컬 AI 준비 중 · 첫 사용 시 약 750MiB 다운로드 (Hugging Face) <button onClick={() => { localModelSession.cancelLoad(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } })); }}>코칭 끄기</button></> : localCoach.status === 'ready' ? <>로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리 <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'error' ? <>기본 코칭 사용 중 <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 · 로컬 AI는 처음 사용 시 약 750MiB를 다운로드해요. <button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } }))}>로컬 AI 켜기</button></>}</div>
+            <div className="local-coach-status" role="status">{localCoach.status === 'loading' ? <>{localCoach.progress || '로컬 AI 준비 중'} <button onClick={() => { localModelSession.cancelLoad(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } })); }}>코칭 끄기</button></> : localCoach.status === 'ready' ? <>로컬 AI 코칭 준비됨 · 운동 기록은 기기에서 처리 {localCoach.storage === 'missing' && '· 파일 저장을 확인하지 못했어요.'}<button onClick={() => update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: true } }))}>코칭 끄기</button></> : localCoach.status === 'error' ? <>기본 코칭 사용 중 · {localCoach.reason === 'storage' ? '기기 저장 공간을 확인해 주세요.' : localCoach.reason === 'network' ? '네트워크 연결을 확인해 주세요.' : '모델 실행에 실패했어요. 기기 메모리를 확인해 주세요.'} <button onClick={localCoach.retry}>AI 다시 시도</button></> : <>기본 코칭 사용 중 · 로컬 AI는 처음 사용 시 약 750MiB를 다운로드해요. <button onClick={() => { requestModelPersistence(); update((d) => ({ ...d, settings: { ...d.settings, localWorkoutCoachDisabled: false } })); }}>로컬 AI 켜기</button></>}</div>
             {!resting && cur && <p className="workout-rest-hint">세트 후 휴식 {mmss(cur.isWarmup ? 60 : e.plan.restSec)}</p>}
             <div className="workout-set-progress" aria-label="세트 진행 상황">{e.sets.map((set, si) => <span key={si} className={set.done ? 'done' : si === ci ? 'current' : ''}>{set.isWarmup ? '준비' : `${workIndex(si)}세트`} {set.done ? '✓' : si === ci ? '진행' : '예정'}</span>)}</div>
             {e.plan.caution && <p className="workout-caution">{e.plan.caution.map((j) => JOINT_KO[j]).join('·')} 주의 · 통증이 생기면 멈추세요.</p>}

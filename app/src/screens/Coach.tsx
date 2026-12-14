@@ -6,6 +6,7 @@ import { coachContext, daySummary, parseCoachOutput } from '../coach.ts';
 import { personalCoachReport, personalCoachSnapshot } from '../personalCoach.ts';
 import { completedSessions, nextDayIndex } from '../logic.ts';
 import { localModelSession } from '../data/localModelSession.ts';
+import { requestModelPersistence } from '../data/modelAssets.ts';
 
 type Message = { role: 'user' | 'assistant'; text: string };
 type Pending = { day: ProgramDay; description: string; snapshot: string; index: number; change: unknown };
@@ -16,6 +17,8 @@ export function Coach({ onBack }: { onBack: () => void }) {
   const [input, setInput] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'thinking' | 'error'>(() => localModelSession.getSnapshot().status);
   const [progress, setProgress] = useState(() => localModelSession.getSnapshot().progress);
+  const [modelStorage, setModelStorage] = useState(() => localModelSession.getSnapshot().storage);
+  const [modelError, setModelError] = useState(() => localModelSession.getSnapshot().reason);
   const [pending, setPending] = useState<Pending>();
   const [healthPending, setHealthPending] = useState<{ index: number; change: CoachChange; description: string; reason: string; snapshot: string }>();
   const dataRef = useRef(data); dataRef.current = data;
@@ -28,8 +31,10 @@ export function Coach({ onBack }: { onBack: () => void }) {
       return next;
     });
   };
-  useEffect(() => localModelSession.subscribe((snapshot, message) => {
+  useEffect(() => { void localModelSession.refreshStorage(); return localModelSession.subscribe((snapshot, message) => {
     setProgress(snapshot.progress);
+    setModelStorage(snapshot.storage);
+    setModelError(snapshot.reason);
     if (snapshot.status !== 'ready') setStatus(snapshot.status);
     else if (!message || message.type === 'ready') setStatus('ready');
     if (!message) return;
@@ -51,8 +56,8 @@ export function Coach({ onBack }: { onBack: () => void }) {
         if (!result.ok) append({ role: 'assistant', text: `변경안을 적용할 수 없습니다. ${result.reason} 운동 이름이나 원하는 변경을 구체적으로 알려 주세요.` });
         else { setPending({ ...result, snapshot: query.snapshot, index: query.index, change: { ...answer, action: answer.intent } }); append({ role: 'assistant', text: '확인할 수 있는 변경안을 준비했습니다. 아래에서 내용을 검토해 주세요.' }); }
       } else append({ role: 'assistant', text: '현재는 오늘의 루틴, 최근 운동 기록, 운동 교체·제외·세트 줄이기 요청을 지원합니다. 운동 이름과 함께 다시 말씀해 주세요.' });
-  }), []);
-  const load = () => localModelSession.load();
+  }); }, []);
+  const load = () => { requestModelPersistence(); localModelSession.load(); };
   const send = () => {
     const text = input.trim().slice(0, 500);
     if (!text || status === 'loading' || status === 'thinking' || !data.profile || !data.program) return;
@@ -116,11 +121,14 @@ export function Coach({ onBack }: { onBack: () => void }) {
     {status === 'loading' && <p className="small muted" role="status">{progress}</p>}
     <details className="card small coach-settings"><summary><b>기기 내 코칭과 모델 설정</b></summary><p>인바디·식단 코칭은 저장된 기록을 기기에서 고정 규칙으로 분석하며 모델 다운로드 없이 이용할 수 있습니다. 다른 자유 대화는 로컬 모델을 사용합니다. 의료 진단은 제공하지 않습니다.</p>
       <p>최초 실행에는 약 750MiB 이상의 모델 다운로드와 여유 공간이 필요합니다. Hugging Face에 모델 파일 요청이 전달되며 네트워크 정보가 제공될 수 있습니다. 화면을 이동해도 준비가 계속됩니다. 이미 저장된 파일은 다시 사용하며, 기기의 저장 공간 관리로 파일이 삭제된 경우 다시 내려받을 수 있습니다. 아이폰 기종에 따라 느리거나 실행되지 않을 수 있습니다.</p>
-      {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 시도' : '모델 준비 및 실행'}</button>}
+      {modelStorage === 'available' && <p role="status">모델 파일이 이 기기에 저장되어 있어요. 실행할 때 메모리에 다시 불러옵니다.</p>}
+      {modelStorage === 'unavailable' && <p role="status">기기 저장소를 확인할 수 없어요. 브라우저의 저장 공간 설정을 확인해 주세요.</p>}
+      {(status === 'idle' || status === 'error') && <button className="btn primary" onClick={load}>{status === 'error' ? '다시 실행' : modelStorage === 'available' ? '저장된 모델 실행' : '모델 준비 및 실행'}</button>}
 
       {status === 'loading' && <p aria-live="polite">{progress}</p>}
-      {status === 'error' && <p role="alert">모델을 실행하지 못했습니다. 연결·저장 공간을 확인하세요. 기존 운동 기능은 계속 이용할 수 있습니다.</p>}
+      {status === 'error' && <p role="alert">{modelError === 'network' ? '연결 오류로 모델을 불러오지 못했어요. 네트워크를 확인해 주세요.' : modelError === 'storage' ? '모델 저장소에 접근하지 못했어요. 저장 공간과 브라우저 설정을 확인해 주세요.' : '모델 실행을 완료하지 못했어요. 기기의 사용 가능한 메모리와 저장 공간을 확인해 주세요.'} {modelStorage === 'available' ? '저장된 파일은 확인되어 재실행 시 사용할 수 있어요.' : '필요한 파일이 모두 저장되었는지는 확인되지 않았어요.'} 기존 운동 기능은 계속 이용할 수 있습니다.</p>}
       {(status === 'ready' || status === 'thinking') && <p>모델 준비됨 · {status === 'thinking' ? '생각 중…' : '기기 내 실행'}</p>}
+      {(status === 'ready' || status === 'thinking') && modelStorage === 'missing' && <p role="status">모델은 지금 실행 중이지만 파일 저장이 완료되지 않았어요. 저장 공간을 확인해 주세요. 앱을 다시 열 때 파일을 다시 받을 수 있어요.</p>}
       <label className="coach-save-choice"><input type="checkbox" checked={saved} onChange={(e) => { const checked = e.target.checked; update((d) => ({ ...d, settings: { ...d.settings, saveCoachChat: checked }, coachMessages: checked ? messages : undefined })); }} /> 대화 기기에 저장 (백업에도 포함)</label>
       <button className="btn sm" onClick={() => { setMessages([]); setPending(undefined); setHealthPending(undefined); update((d) => ({ ...d, coachMessages: undefined })); }}>대화 지우기</button><p>단백질 참고: <a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noreferrer">ISSN 운동과 단백질 가이드라인</a>. 음식 기록과 추세는 추정치입니다.</p>
     </details>
