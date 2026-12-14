@@ -1,5 +1,5 @@
 import {
-  ALL_MUSCLES, EXERCISE_BY_ID, bestE1RM, incrementFor, recommendNext,
+  ALL_MUSCLES, EXERCISE_BY_ID, alternativesFor, isAvailable, sameMovementPattern, bestE1RM, incrementFor, recommendNext,
   recoveryByMuscle, rotatedDay, startOfWeek, warmupSets, weeklyStreak, weeklyVolume,
   type Muscle, type PerformedSet, type PlannedExercise, type Profile, type Program, type ProgramDay,
 } from '@core';
@@ -74,6 +74,35 @@ export function nextDayIndex(d: AppData): number {
   return last ? ((last.dayIndex ?? -1) + 1) % d.program.days.length : 0;
 }
 
+/** Keep the saved plan intact; derive the session for the selected place. */
+export function locationDay(d: AppData, dayIndex: number): { day: ProgramDay; replaced: number; omitted: number; rotated: boolean } {
+  const original = d.program!.days[dayIndex]!;
+  const selected = d.plans?.find((item) => item.id === d.selectedPlanId);
+  const doneForDay = completedSessions(d).filter((session) => session.planId === d.selectedPlanId && session.dayIndex === dayIndex).length;
+  const rotation = selected?.rotate && d.profile && doneForDay % 2 === 1 ? rotatedDay(original, d.profile) : undefined;
+  const day = rotation?.day ?? original;
+  const profile = d.profile;
+  if (!profile) return { day, replaced: 0, omitted: 0, rotated: !!rotation?.changed };
+  const used = new Set(day.exercises.filter((item) => {
+    const exercise = EXERCISE_BY_ID.get(item.exerciseId);
+    return exercise && isAvailable(exercise, profile);
+  }).map((item) => item.exerciseId));
+  let replaced = 0, omitted = 0;
+  const exercises: PlannedExercise[] = [];
+  for (const plan of day.exercises) {
+    const exercise = EXERCISE_BY_ID.get(plan.exerciseId);
+    if (exercise && isAvailable(exercise, profile)) { exercises.push(plan); continue; }
+    const alternative = exercise && alternativesFor(exercise.id, profile).find((candidate) =>
+      !candidate.catalogOnly && !used.has(candidate.id) && sameMovementPattern(exercise.id, candidate.id)
+      && !candidate.stressedJoints.some((joint) => profile.injuries.includes(joint)));
+    if (!alternative) { omitted++; continue; }
+    used.add(alternative.id);
+    replaced++;
+    exercises.push({ ...plan, exerciseId: alternative.id, caution: undefined });
+  }
+  return { day: { ...day, exercises }, replaced, omitted, rotated: !!rotation?.changed };
+}
+
 export function startSession(d: AppData, dayIndex: number | null): Session {
   const done = completedSessions(d);
   const location = d.locations?.find((item) => item.id === d.activeLocationId);
@@ -81,13 +110,10 @@ export function startSession(d: AppData, dayIndex: number | null): Session {
   if (dayIndex === null || !d.program) {
     return { id: uid(), startedAt: Date.now(), dayIndex: null, dayName: '자유 운동', exercises: [], ...place };
   }
-  const original = d.program.days[dayIndex]!;
   const selected = d.plans?.find((item) => item.id === d.selectedPlanId);
-  const doneForDay = done.filter((session) => session.planId === d.selectedPlanId && session.dayIndex === dayIndex).length;
-  const rotated = selected?.rotate && d.profile && doneForDay % 2 === 1 ? rotatedDay(original, d.profile) : undefined;
-  const day = rotated?.day ?? original;
+  const { day, rotated } = locationDay(d, dayIndex);
   return {
-    id: uid(), startedAt: Date.now(), dayIndex, dayName: displayRoutineName(day.name, selected?.kind === 'custom'), planId: selected?.id, variant: selected?.rotate ? (rotated?.changed ? 'B' : 'A') : undefined, warmup: selected?.warmup, cooldown: selected?.cooldown, begun: false, ...place,
+    id: uid(), startedAt: Date.now(), dayIndex, dayName: displayRoutineName(day.name, selected?.kind === 'custom'), planId: selected?.id, variant: selected?.rotate ? (rotated ? 'B' : 'A') : undefined, warmup: selected?.warmup, cooldown: selected?.cooldown, begun: false, ...place,
     exercises: day.exercises.map((p) => buildExercise(p, done, d.profile)),
   };
 }

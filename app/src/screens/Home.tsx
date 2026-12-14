@@ -8,7 +8,7 @@ import { useStore } from '../store.tsx';
 import { Sheet } from '../components/ui.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { MUSCLE_KO } from '../labels.ts';
-import { dayPrimaryMuscles, displayRoutineName, nextDayIndex, recovery, startSession } from '../logic.ts';
+import { dayPrimaryMuscles, displayRoutineName, locationDay, nextDayIndex, recovery, startSession } from '../logic.ts';
 import { CLASS_INFO, dayRegionGain, playerProgress, questsForWeek } from '../game.ts';
 import { Locations } from '../components/Locations.tsx';
 
@@ -22,7 +22,8 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
   const currentLocation = data.locations?.find((item) => item.id === data.activeLocationId);
   const selectedPlan = data.plans?.find((plan) => plan.id === data.selectedPlanId);
   const dayIdx = nextDayIndex(data);
-  const day = program.days[dayIdx]!;
+  const adapted = locationDay(data, dayIdx);
+  const day = adapted.day;
   const player = playerProgress(data);
   const rank = rankOf(player.level);
   const quests = questsForWeek(data);
@@ -44,7 +45,7 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
   const mealTotal = (key: 'kcal' | 'protein' | 'carbs' | 'fat') => Math.round(meals.reduce((sum, meal) => sum + meal[key], 0));
 
   const start = (idx: number | null) => {
-    if (idx !== null && !program.days[idx]?.exercises.length) return;
+    if (idx !== null && !locationDay(data, idx).day.exercises.length) return;
     update((d) => ({ ...d, active: startSession(d, idx) }));
     setPickDay(false);
     openWorkout();
@@ -76,6 +77,7 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
             </div>
             <div className="h2 routine-name">{displayRoutineName(day.name, selectedPlan?.kind === 'custom')}</div>
             <p className="small muted">나의 설정과 운동 기록을 바탕으로 준비했어요.</p>
+            {(adapted.replaced > 0 || adapted.omitted > 0) && <p className="small muted" role="status">{currentLocation?.name ?? '현재 장소'}의 기구에 맞춰 {adapted.replaced > 0 ? `${adapted.replaced}개 운동을 대체했어요.` : ''} {adapted.omitted > 0 ? `대체 운동을 찾지 못한 ${adapted.omitted}개는 제외했어요.` : ''} 저장된 플랜은 그대로 유지돼요.</p>}
             <div className="row wrap" style={{ gap: 6, marginTop: 6 }}>
               {(Object.keys(gain) as Region[]).filter((r) => (gain[r] ?? 0) >= 1).map((r) => (
                 <span key={r} className="tag accent">{REGIONS[r].name}</span>
@@ -179,14 +181,14 @@ export function Home({ openWorkout, openRoutine, openHistory, openCoach, openFoo
 
       <Sheet open={pickDay} onClose={() => setPickDay(false)} title="어떤 운동을 할까요?">
         <div className="stack">
-          {program.days.map((d, i) => (
+          {program.days.map((_, i) => { const d = locationDay(data, i).day; return (
             <button key={i} className="option" disabled={!d.exercises.length} onClick={() => start(i)}>
               <span className="grow">
                 <b>{d.name}</b>
                 <div className="small muted">{d.exercises.map((e) => EXERCISE_BY_ID.get(e.exerciseId)!.nameKo).join(' · ')}</div>
               </span>
             </button>
-          ))}
+          ); })}
         </div>
       </Sheet>
       {guide.layer}

@@ -1,9 +1,9 @@
-import { ALL_MUSCLES, EXERCISE_BY_ID, estimateSeconds, isAvailable } from '@core';
+import { ALL_MUSCLES, EXERCISE_BY_ID, estimateSeconds } from '@core';
 import { PlanManager } from '../components/PlanManager.tsx';
 import { useStore } from '../store.tsx';
 import { useGuide } from '../components/Guide.tsx';
 import { GOAL_KO, MUSCLE_KO } from '../labels.ts';
-import { dayPrimaryMuscles, displayRoutineName, startSession, thisWeekVolume, underCovered } from '../logic.ts';
+import { dayPrimaryMuscles, displayRoutineName, locationDay, startSession, thisWeekVolume, underCovered } from '../logic.ts';
 
 export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () => void; editProfile: () => void; onBack: () => void }) {
   const { data, update } = useStore();
@@ -29,7 +29,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
           <div className="card small">현재 시간·기구·불편 부위 조건에서 {lacking.map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요. 가능한 기구와 운동 시간을 확인해 주세요.</div>
         )}
 
-        {program.days.map((d, i) => (
+        {program.days.map((_, i) => { const adapted = locationDay(data, i); const d = adapted.day; return (
           <div key={i} className="card">
             <div className="row between">
               <div>
@@ -42,19 +42,20 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
               }}>미리보기</button>
             </div>
             {!d.exercises.length && <p className="small muted" role="status">현재 조건에서 추천할 운동이 없어요. 기구와 불편 부위를 확인하고 휴식을 고려하세요.</p>}
+            {(adapted.replaced > 0 || adapted.omitted > 0) && <p className="small muted" role="status">현재 장소에 맞춰 {adapted.replaced}개 대체 · {adapted.omitted}개 제외했어요. 저장된 플랜은 유지돼요.</p>}
             <div style={{ marginTop: 6 }}>
               {d.exercises.map((e) => {
                 const ex = EXERCISE_BY_ID.get(e.exerciseId)!;
                 return (
                   <button key={e.exerciseId} className="list-row" style={{ padding: '8px 0' }} onClick={() => guide.openExercise(e.exerciseId)}>
-                    <span className="grow">{ex.nameKo} <span className="muted small">ⓘ</span> {!isAvailable(ex, profile) && <span className="tag warn">장소에서 이용 불가 · 대체 확인</span>} {e.caution && <span className="tag warn">가볍게</span>}</span>
+                    <span className="grow">{ex.nameKo} <span className="muted small">ⓘ</span> {e.caution && <span className="tag warn">가볍게</span>}</span>
                     <span className="small muted num">{e.sets}세트 · {e.repMin}-{e.repMax}회</span>
                   </button>
                 );
               })}
             </div>
           </div>
-        ))}
+        ); })}
 
         <div className="card">
           <div className="row between" style={{ marginBottom: 10 }}>
