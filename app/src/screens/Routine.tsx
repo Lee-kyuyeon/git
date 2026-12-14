@@ -74,7 +74,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
               );
             })}
           </div>
-          <p className="tiny muted" style={{ marginTop: 10 }}>보조로 쓰인 부위는 편의상 0.5세트로 계산해요. 운동 강도와 회복 상태도 함께 살펴보세요.</p>
+          <p className="tiny muted" style={{ marginTop: 10 }}>보조 부위 0.5세트는 앱의 편의상 계산이며 실제 근육 활성도나 부하를 측정한 값이 아니에요. 운동 강도와 컨디션도 함께 살펴보세요.</p>
         </div>
       </div>
       {guide.layer}

@@ -11,6 +11,8 @@ export function analyzeComposition(data: AppData, now = Date.now()) {
   const byDate = new Map((data.compositionRecords ?? []).filter(r => r.date <= currentDay && r.fatKg != null && r.muscleKg != null).map(r => [r.date, { date: r.date, fatKg: r.fatKg!, muscleKg: r.muscleKg!, weightKg: r.weightKg }]));
   const records = [...byDate.values()].sort((a,b) => a.date.localeCompare(b.date));
   let trend = compositionTrend(records);
+  const latestDate = records[records.length - 1]?.date;
+  if (latestDate && now - Date.parse(`${latestDate}T00:00:00`) > 56 * 86400000) trend = { status: 'insufficient', message: '마지막 체성분 측정이 오래되어 현재 추세 판단을 보류합니다. 최근 측정과 조건을 확인하세요.' };
   if (records.length >= 3 && trend.status !== 'insufficient') {
     const latest = records[records.length - 1]!;
     const recentRecords = records.filter(r => (Date.parse(latest.date) - Date.parse(r.date)) / 86400000 <= 56);

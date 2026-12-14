@@ -221,13 +221,24 @@ test('무게 추천: 실패 세트 뒤에는 목표와 무게 유지', () => {
   assert.equal(r.targetReps, 9);
 });
 
-test('무게 추천: 하한 미달 1회 → 유지, 2회 연속 → 10% 디로드', () => {
+test('무게 추천: 반복 미달 시 실제 기구 단위를 직접 확인', () => {
   const miss = [{ weightKg: 60, reps: 8 }, { weightKg: 60, reps: 6, rpe: 10 }];
   assert.equal(recommendNext(bench, plan, miss).action, 'repeat');
   assert.equal(recommendNext(bench, plan, miss, [{ weightKg: 60, reps: 10 }]).action, 'repeat');
   const r = recommendNext(bench, plan, miss, [{ weightKg: 60, reps: 7 }]);
-  assert.equal(r.action, 'deload');
-  assert.equal(r.weightKg, 55);
+  assert.equal(r.action, 'repeat');
+  assert.equal(r.weightKg, 60);
+  assert.match(r.reason, /직접/);
+  const light = recommendNext(bench, plan, [{ weightKg: 1, reps: 5 }], [{ weightKg: 1, reps: 5 }]);
+  assert.equal(light.weightKg, 1);
+  assert.match(light.reason, /직접/);
+});
+
+test('혼합 중량은 높은 무게를 자동 제안하지 않는다', () => {
+  const r = recommendNext(bench, { ...plan, sets: 2 }, [{ weightKg: 15, reps: 12, rpe: 8 }, { weightKg: 20, reps: 12, rpe: 8 }, { weightKg: 20, reps: 12, rpe: 8 }]);
+  assert.equal(r.action, 'repeat');
+  assert.equal(r.weightKg, 20);
+  assert.match(r.reason, /달라/);
 });
 
 test('무게 추천: 기록 없음 → 콜드스타트, 1RM 입력 시 현실적 무게', () => {

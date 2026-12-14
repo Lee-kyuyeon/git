@@ -1,5 +1,5 @@
 import { EXERCISES } from './exercises.ts';
-import { alternativesFor, estimateSeconds, isAvailable } from './routineGenerator.ts';
+import { alternativesFor, estimateSeconds, isAvailable, sameMovementPattern } from './routineGenerator.ts';
 import type { Joint, PlannedExercise, Profile, ProgramDay } from './types.ts';
 
 export type CoachChange = { action: 'remove' | 'reduce' | 'swap'; exerciseId: string; replacementId?: string; sets?: number };
@@ -29,7 +29,7 @@ export function validateCoachChange(input: unknown, day: ProgramDay, profile: Pr
     if (typeof c.replacementId !== 'string') return { ok: false, reason: '대체 운동이 없습니다.' };
     const replacement = EXERCISES.find((e) => e.id === c.replacementId);
     const pain = [...profile.injuries, ...(context.painfulJoints ?? [])];
-    if (!replacement || replacement.catalogOnly || !isAvailable(replacement, profile) || !alternativesFor(old.exerciseId, profile).some((e) => e.id === replacement.id) || replacement.stressedJoints.some((j) => pain.includes(j)) || plans.some((p) => p.exerciseId === replacement.id)) return { ok: false, reason: '기구, 유사 근육, 통증 또는 중복 조건에 맞지 않는 대체 운동입니다.' };
+    if (!replacement || replacement.catalogOnly || !isAvailable(replacement, profile) || !sameMovementPattern(old.exerciseId, replacement.id) || !alternativesFor(old.exerciseId, profile).some((e) => e.id === replacement.id) || replacement.stressedJoints.some((j) => pain.includes(j)) || plans.some((p) => p.exerciseId === replacement.id)) return { ok: false, reason: '동작 분류, 기구, 근육, 통증 또는 중복 조건을 확인할 수 없는 대체 운동입니다.' };
     plans[index] = { ...old, exerciseId: replacement.id, caution: undefined };
     description = `${original.nameKo} → ${replacement.nameKo} (동일 세트·반복 범위, 무게는 새로 확인)`;
   }

@@ -19,6 +19,17 @@ test('session-specific pain is merged without mutating saved settings', () => {
   assert.deepEqual(result.injuries, ['knee', 'shoulder']);
   assert.deepEqual(p.injuries, ['knee']);
   assert.deepEqual(logic.profileForSession(p, { readiness: 'good', readinessJoints: ['shoulder'] }).injuries, ['knee']);
+  assert.deepEqual(logic.profileForSession(p, { readiness: 'good', discomfortEvents: [{ exerciseId: 'push_up', at: 1, joints: ['wrist'] }] }).injuries, ['knee', 'wrist']);
+  const today = logic.profileForSession({ ...profile, injuries: [] }, { readiness: 'uncomfortable', readinessJoints: ['shoulder'] });
+  assert.equal(logic.sessionHasJointConflict({ exercises: [{ exerciseId: 'db_bench_press' }] }, today), true);
+  assert.equal(logic.sessionHasJointConflict({ exercises: [{ exerciseId: 'db_bench_press' }] }, { ...profile, injuries: [] }), false);
+});
+test('mixed weights keep a consistent baseline and do not suggest a rise', () => {
+  const bench = { exerciseId: 'db_bench_press', sets: 2, repMin: 8, repMax: 12, restSec: 90, targetRpe: 8 };
+  const history = [{ id: 's', startedAt: 1, endedAt: 2, dayIndex: 0, dayName: 'day', exercises: [{ exerciseId: bench.exerciseId, plan: bench, sets: [{ weightKg: 4, reps: 12, rpe: 7, done: true }, { weightKg: 8, reps: 12, rpe: 7, done: true }, { weightKg: 8, reps: 12, rpe: 7, done: true }] }] }];
+  const next = logic.buildExercise(bench, history, profile);
+  assert.equal(next.suggestion, undefined);
+  assert.ok(next.sets.filter((s: {isWarmup?: boolean}) => !s.isWarmup).every((s: {weightKg: number}) => s.weightKg === 8));
 });
 test('eligible progression keeps previous load until explicit confirmation', () => {
   const bench = { exerciseId: 'db_bench_press', sets: 2, repMin: 8, repMax: 12, restSec: 90, targetRpe: 8 };

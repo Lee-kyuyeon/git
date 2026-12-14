@@ -291,10 +291,17 @@ const PATTERN_GROUPS: ReadonlyArray<readonly string[]> = [
   ['ohp', 'db_shoulder_press', 'machine_shoulder_press', 'arnold_press', 'pike_push_up'],
   ['db_row', 'db_bent_row', 'bb_row', 'chest_supported_row', 'seated_cable_row', 'machine_seated_row', 'machine_high_row'],
   ['lat_pulldown', 'band_lat_pulldown', 'pull_up', 'assisted_pull_up'],
+  ['db_lateral_raise', 'cable_lateral_raise', 'machine_lateral_raise'],
+  ['rear_delt_fly', 'cable_rear_delt_fly', 'reverse_pec_deck'],
 ];
 export function movementPattern(id: string): number | undefined {
   const index = PATTERN_GROUPS.findIndex(group => group.includes(id));
   return index < 0 ? undefined : index;
+}
+/** Known pattern categories are broad hints, not proof of equivalent loading. */
+export function sameMovementPattern(first: string, second: string): boolean {
+  const a = movementPattern(first), b = movementPattern(second);
+  return a !== undefined && b !== undefined && a === b;
 }
 
 /** 대체 종목: 기구와 주요 근육, 알려진 동작 패턴을 고려하되 동일 효과를 보장하지 않는다. */
@@ -308,5 +315,5 @@ export function alternativesFor(exerciseId: string, profile: Profile, pool: Exer
     (e.lengthBias === 'lengthened' ? 1 : 0);
   return pool
     .filter((e) => e.id !== exerciseId && !NON_REP_EXERCISES.has(e.id) && isAvailable(e, profile) && e.primary.some((m) => target.primary.includes(m)) && (movementPattern(exerciseId) === undefined || movementPattern(e.id) === undefined || movementPattern(exerciseId) === movementPattern(e.id)))
-    .sort((a, b) => jointConflicts(a, profile).length - jointConflicts(b, profile).length || sim(b) - sim(a) || a.id.localeCompare(b.id));
+    .sort((a, b) => jointConflicts(a, profile).length - jointConflicts(b, profile).length || Number(sameMovementPattern(exerciseId, b.id)) - Number(sameMovementPattern(exerciseId, a.id)) || sim(b) - sim(a) || a.id.localeCompare(b.id));
 }

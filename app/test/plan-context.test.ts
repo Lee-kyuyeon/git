@@ -22,3 +22,11 @@ test('one composition measurement never triggers an exercise reduction', () => {
   assert.equal(result.trend.status, 'insufficient');
   assert.equal(result.suggestRecovery, false);
 });
+test('old composition records cannot be presented as a current trend', () => {
+  const compositionRecords = [
+    { id: 'a', date: '2024-01-01', fatKg: 20, muscleKg: 23 },
+    { id: 'b', date: '2024-01-15', fatKg: 19, muscleKg: 24 },
+    { id: 'c', date: '2024-02-01', fatKg: 18, muscleKg: 25 },
+  ];
+  assert.equal(planContext({ ...base, compositionRecords }, now).trend.status, 'insufficient');
+});

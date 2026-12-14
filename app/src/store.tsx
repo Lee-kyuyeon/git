@@ -45,7 +45,7 @@ export interface Session {
   menstrualDiscomfort?: boolean;
   availableMinutes?: number;
   readinessJoints?: Joint[];
-  discomfortEvents?: Array<{ exerciseId: string; at: number }>;
+  discomfortEvents?: Array<{ exerciseId: string; at: number; joints?: Joint[] }>;
   /** 휴식 타이머 종료 시각 (ms). 경과 시간을 누적하지 않고 종료 시각으로 계산해야 백그라운드에서도 정확 */
   restEndsAt?: number;
   restTotal?: number;

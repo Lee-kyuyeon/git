@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALL_EQUIPMENT, CURATIONS, EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, alternativesFor, curatedProgram, generateProgram, isAvailable, rotatedDay, type Profile } from '../src/index.ts';
+import { ALL_EQUIPMENT, CURATIONS, EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, alternativesFor, curatedProgram, generateProgram, isAvailable, rotatedDay, sameMovementPattern, validateCoachChange, type Profile } from '../src/index.ts';
 
 const base: Profile = { goal: 'health', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 45, equipment: [], injuries: [] };
 
@@ -19,6 +19,13 @@ test('equipment-dependent movements are not treated as bodyweight or generic ben
 test('known row and vertical pull patterns are not presented as interchangeable', () => {
   const p = { ...base, experience: 'intermediate' as const, equipment: ALL_EQUIPMENT };
   assert.ok(!alternativesFor('db_row', p).some(ex => ex.id === 'lat_pulldown'));
+});
+
+test('unclassified patterns cannot become automatic coach substitutions', () => {
+  const p = { ...base, equipment: ALL_EQUIPMENT, minutesPerSession: 90 };
+  assert.equal(sameMovementPattern('cable_crunch', 'pallof_press'), false);
+  const day = { name: 'synthetic', focus: [], exercises: [{ exerciseId: 'cable_crunch', sets: 2, repMin: 8, repMax: 12, restSec: 60, targetRpe: 7 }] };
+  assert.equal(validateCoachChange({ action: 'swap', exerciseId: 'cable_crunch', replacementId: 'pallof_press' }, day, p).ok, false);
 });
 
 test('all generated and rotated routines exclude flagged joints and non-repetition exercises', () => {

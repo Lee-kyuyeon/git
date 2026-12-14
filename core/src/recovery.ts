@@ -2,9 +2,8 @@ import type { Exercise, Muscle, Profile } from './types.ts';
 import { ALL_MUSCLES } from './types.ts';
 
 /**
- * 부위별 회복 시정수(시간). 큰 근육일수록 느리게 회복합니다.
- * 근거: 근단백 합성은 운동 후 ~24h 정점, ~36h 기준치 근처로 복귀(MacDougall 외 1995),
- * 근손상 증상은 24~48h 정점. 이 값은 측정값이 아니라 **추정 모델**입니다.
+ * 부위별 시간 상수는 앱의 임의적 참고값이며 개인별 근기능 회복 시간을 측정하거나 검증한 값이 아닙니다.
+ * 근단백질 합성의 시간 경과를 근육의 기능적 회복과 동일시하지 않습니다.
  */
 export const RECOVERY_TAU_H: Record<Muscle, number> = {
   chest: 30, lats: 30, upperBack: 28, traps: 22,
@@ -36,7 +35,7 @@ export function tauFactor(ctx: Partial<RecoveryContext> = {}): number {
 /**
  * 부위별 추정 회복도(0~100%)를 계산합니다.
  * 피로 = Σ 기여도 × exp(−경과시간 / τ). 주동근은 세트당 1, 보조근은 0.5.
- * 실패 세트(RPE 10)와 늘어난 위치 종목은 근손상이 커서 기여도를 1.2배로 봅니다.
+ * 실패 세트(RPE 10)와 늘어난 위치 종목의 1.2배는 검증되지 않은 앱 편의 규칙입니다.
  */
 export function recoveryByMuscle(sets: PerformedSet[], now: Date, ctx: Partial<RecoveryContext> = {}): Record<Muscle, number> {
   const fatigue = Object.fromEntries(ALL_MUSCLES.map((m) => [m, 0])) as Record<Muscle, number>;

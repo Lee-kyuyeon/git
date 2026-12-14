@@ -25,3 +25,8 @@ test('composition requires a multiweek history', () => {
   assert.equal(compositionTrend([...rows.slice(0, 2), { ...rows[2]!, muscleKg: 26, weightKg: 70 }]).status, 'positive');
   assert.equal(compositionTrend([{ date: '2024-01-01', fatKg: 20, muscleKg: 22 }, { date: '2025-01-01', fatKg: 19, muscleKg: 23 }, { date: '2025-02-01', fatKg: 18, muscleKg: 23 }]).status, 'insufficient');
 });
+test('duplicate dates do not substitute for independent measurements and mixed changes remain uncertain', () => {
+  const rows = [{ date: '2025-01-01', fatKg: 15, muscleKg: 25 }, { date: '2025-02-01', fatKg: 14, muscleKg: 26 }, { date: '2025-02-01', fatKg: 14, muscleKg: 26 }];
+  assert.equal(compositionTrend(rows).status, 'insufficient');
+  assert.equal(compositionTrend([rows[0]!, { date: '2025-01-15', fatKg: 15, muscleKg: 25 }, { date: '2025-02-01', fatKg: 16, muscleKg: 26 }]).status, 'uncertain');
+});

@@ -1,7 +1,7 @@
 import { recoveryConcern as needsRecovery } from '../readiness.ts';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, setXp, warmupSets, weightUnitLabel,
+  EXERCISE_BY_ID, GUIDES, NON_REP_EXERCISES, adjustSession, alternativesFor, estimateSeconds, incrementFor, isAvailable, isBodyweightExercise, sameMovementPattern, setXp, warmupSets, weightUnitLabel,
   type Exercise, type Joint, type Muscle,
 } from '@core';
 import { useStore, type LoggedSet, type Session, type SessionExercise } from '../store.tsx';
@@ -17,7 +17,7 @@ import { latestRecordedSets } from '../data/workoutHistory.ts';
 import { pointersAfterExerciseSplit, undoRecordedSet } from '../data/workoutSet.ts';
 import { sessionXp } from '../game.ts';
 import { JOINT_KO, MUSCLE_KO, RPE_OPTIONS } from '../labels.ts';
-import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo, profileForSession } from '../logic.ts';
+import { buildExercise, completedSessions, fmtKg, freePlan, lastTwo, profileForSession, sessionHasJointConflict } from '../logic.ts';
 import { beep, speak, unlockAudio, useNow, useWakeLock } from '../hooks.ts';
 
 const InlineGuide = lazy(() => import('../components/ExerciseSheets.tsx').then((m) => ({ default: m.InlineGuide })));
@@ -237,7 +237,13 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
       <Sheet open={discomfortFor !== null} onClose={() => setDiscomfortFor(null)} title="불편하거나 아픈가요?">
         <div className="stack">
           <p>이 동작을 멈추세요. 통증이 심하거나 지속되면 의료 전문가와 상담하세요.</p>
-          <button className="btn primary block" onClick={() => { if (discomfortFor !== null) { const ei = discomfortFor; setDiscomfortFor(null); setInfoFor({ ei, id: s.exercises[ei]!.exerciseId }); } }}>대체 운동 보기</button>
+          <p className="small">불편한 부위 (선택) · 부위를 모르면 운동을 건너뛰거나 마치고 상태를 확인해 주세요.</p>
+          <div className="row wrap">{(Object.keys(JOINT_KO) as Joint[]).map((joint) => {
+            const id = discomfortFor === null ? undefined : s.exercises[discomfortFor]?.exerciseId;
+            const event = [...(s.discomfortEvents ?? [])].reverse().find((item) => item.exerciseId === id);
+            return <button key={joint} className={`chip ${event?.joints?.includes(joint) ? 'on' : ''}`} aria-pressed={!!event?.joints?.includes(joint)} onClick={() => patch((x) => { const events = [...(x.discomfortEvents ?? [])]; const index = events.map((item) => item.exerciseId).lastIndexOf(id ?? ''); if (index < 0) return x; const joints = events[index]!.joints ?? []; events[index] = { ...events[index]!, joints: joints.includes(joint) ? joints.filter((j) => j !== joint) : [...joints, joint] }; return { ...x, discomfortEvents: events }; })}>{JOINT_KO[joint]}</button>;
+          })}</div>
+          <button className="btn primary block" disabled={discomfortFor === null || ![...(s.discomfortEvents ?? [])].reverse().find((event) => event.exerciseId === s.exercises[discomfortFor]?.exerciseId)?.joints?.length} onClick={() => { if (discomfortFor !== null) { const ei = discomfortFor; setDiscomfortFor(null); setInfoFor({ ei, id: s.exercises[ei]!.exerciseId }); } }}>대체 운동 보기</button>
           <button className="btn block" onClick={() => { if (discomfortFor !== null) skipExercise(discomfortFor); }}>이 종목 건너뛰기</button>
           <button className="btn block" onClick={() => { setDiscomfortFor(null); setConfirmEnd(true); }}>운동 마치기</button>
           <button className="btn ghost block" onClick={() => { if (discomfortFor !== null) patch((x) => {
@@ -263,7 +269,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <div className="stack">
           <p className="small muted">보유 기구와 주요 근육, 앱에 지정된 일부 동작 분류를 고려한 후보예요. 동작과 부담은 다를 수 있으니 직접 확인해 주세요. 완료한 세트는 원래 종목에 남아요.</p>
           <p className="small muted">오늘 선택한 불편 부위도 고려해요. 분류에 빠진 부위가 있을 수 있어요. 통증이 생기면 멈추세요.</p>
-          {swapFor && safetyProfile && alternativesFor(swapFor.id, safetyProfile).filter((alt) => !alt.catalogOnly && isAvailable(alt, safetyProfile) && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 8).map((alt) => <button key={alt.id} className="workout-menu-row" onClick={() => { swapExercise(swapFor.ei, alt.id); setSwapFor(null); }}>{alt.nameKo}<span>바꾸기 ›</span></button>)}
+          {swapFor && safetyProfile && alternativesFor(swapFor.id, safetyProfile).filter((alt) => !alt.catalogOnly && isAvailable(alt, safetyProfile) && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 8).map((alt) => <button key={alt.id} className="workout-menu-row" onClick={() => { swapExercise(swapFor.ei, alt.id); setSwapFor(null); }}><span>{alt.nameKo}{!sameMovementPattern(swapFor.id, alt.id) && <small> · 동작 유사성 확인 필요</small>}</span><span>바꾸기 ›</span></button>)}
           {swapFor && (!safetyProfile || !alternativesFor(swapFor.id, safetyProfile).some((alt) => !alt.catalogOnly && isAvailable(alt, safetyProfile) && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint)))) && <p>조건에 맞는 대체 운동이 없어요. 휴식을 고려해 주세요.</p>}
         </div>
       </Sheet>
@@ -384,7 +390,7 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
                 <div className="preview-rationale small"><b>중량 안내</b> · {prevByEx.get(e.exerciseId)?.length ? `지난 운동 ${prevByEx.get(e.exerciseId)!.map((set) => `${fmtKg(set.weightKg)}kg × ${set.reps}회`).join(' · ')}` : '이전 기록 없음'}<br />{e.reason ?? '운동 설정과 이용 가능한 기구를 고려했어요.'}</div>
                 {safetyProfile && !isAvailable(ex, safetyProfile) && <div className="preview-exercise-warning">
                   <b>이 장소에서 이용하기 어려운 운동이에요.</b>
-                  {alternativesFor(ex.id, safetyProfile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체</button>)}
+                  {alternativesFor(ex.id, safetyProfile).filter((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))).slice(0, 3).map((alt) => <button key={alt.id} onClick={() => swapExercise(ei, alt.id)}>{alt.nameKo}로 교체{!sameMovementPattern(ex.id, alt.id) && ' · 동작 유사성 확인 필요'}</button>)}
                   {!alternativesFor(ex.id, safetyProfile).some((alt) => !alt.catalogOnly && !alt.stressedJoints.some((joint) => safetyProfile.injuries.includes(joint))) && <p>적절한 대체 운동을 찾지 못했어요. 종목을 빼거나 기구 설정을 확인해 주세요.</p>}
                 </div>}
                 {data.profile && ex.stressedJoints.some((j) => data.profile!.injuries.includes(j)) && <p className="preview-exercise-warning">저장된 불편 부위와 겹칠 수 있어요. 운동을 빼거나 교체하고, 통증이 지속되면 전문가와 상담해 주세요.</p>}
@@ -398,8 +404,8 @@ export function Workout({ onMinimize, onFinished }: { onMinimize: () => void; on
         <p className="preview-source">시범 이미지: <a href="https://oss.exercisedb.dev/" target="_blank" rel="noopener noreferrer">ExerciseDB / AscendAPI</a></p>
         <div className="bottom-cta">
           {s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId)) && <p role="alert">기존 플랜에 시간·거리 운동이 있어요. 잘못된 횟수 안내를 막기 위해 해당 운동을 빼거나 교체한 뒤 시작해 주세요. 이전 기록은 유지됩니다.</p>}
-          {data.profile && s.exercises.some((item) => EXERCISE_BY_ID.get(item.exerciseId)?.stressedJoints.some((joint) => data.profile!.injuries.includes(joint))) && <p role="alert">불편 부위와 겹칠 수 있는 운동이 있어요. 해당 운동을 빼거나 교체한 뒤 시작해 주세요.</p>}
-          <button className="btn primary block" disabled={s.exercises.length === 0 || s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId) || EXERCISE_BY_ID.get(item.exerciseId)?.stressedJoints.some((joint) => data.profile?.injuries.includes(joint)))}
+          {sessionHasJointConflict(s, safetyProfile) && <p role="alert">불편 부위와 겹칠 수 있는 운동이 있어요. 해당 운동을 빼거나 교체한 뒤 시작해 주세요.</p>}
+          <button className="btn primary block" disabled={s.exercises.length === 0 || s.exercises.some((item) => NON_REP_EXERCISES.has(item.exerciseId)) || sessionHasJointConflict(s, safetyProfile)}
             onClick={() => { unlockAudio(); patch((x) => ({ ...x, begun: true, startedAt: Date.now(), focusIndex: 0 })); }}>
             🔥 운동 시작
           </button>

@@ -33,7 +33,9 @@ export function adjustSession(plans: PlannedExercise[], context: { minutes?: num
 export interface CompositionRecord { date: string; fatKg: number; muscleKg: number; weightKg?: number }
 /** Directional comparison, not an automatic training or nutrition prescription. */
 export function compositionTrend(records: CompositionRecord[]): { status: 'insufficient' | 'review' | 'positive' | 'uncertain'; message: string } {
-  const sorted = records.filter((r) => Number.isFinite(Date.parse(r.date)) && Number.isFinite(r.fatKg) && Number.isFinite(r.muscleKg)).sort ( (a,b) => Date.parse(a.date) - Date.parse(b.date));
+  const unique = new Map<string, CompositionRecord>();
+  for (const record of records) if (Number.isFinite(Date.parse(record.date)) && Number.isFinite(record.fatKg) && Number.isFinite(record.muscleKg)) unique.set(record.date.slice(0, 10), record);
+  const sorted = [...unique.values()].sort((a,b) => Date.parse(a.date) - Date.parse(b.date));
   if (sorted.length < 3) return { status: 'insufficient', message: '측정이 부족해 판단을 보류합니다.' };
   const last = sorted[sorted.length - 1]!;
   const recent = sorted.filter((r) => (Date.parse(last.date) - Date.parse(r.date)) / 86400000 <= 56);
@@ -44,6 +46,7 @@ export function compositionTrend(records: CompositionRecord[]): { status: 'insuf
   const fat = last.fatKg - first.fatKg, muscle = last.muscleKg - first.muscleKg;
   // Thresholds are pragmatic noise guards, not validated measurement error limits.
   if (muscle < -0.5) return { status: 'review', message: '근육량 감소 가능성이 있습니다. 측정 조건과 회복·영양·수행 기록을 함께 확인하세요.' };
+  if (fat > 0.5 && muscle > 0.5) return { status: 'uncertain', message: '근육량과 체지방량이 함께 증가했어요. 목표와 측정 조건을 고려해 추세를 살펴보세요.' };
   if (fat < -0.5 || muscle > 0.5) return { status: 'positive', message: '긍정적인 변화 가능성이 있습니다. 수분과 측정 조건을 확인하며 추세를 관찰하세요.' };
   return { status: 'uncertain', message: '측정 변동 범위를 고려해 판단을 보류합니다.' };
 }

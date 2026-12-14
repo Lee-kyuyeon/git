@@ -1,5 +1,5 @@
 import { EXERCISE_BY_ID, EXERCISES } from './exercises.ts';
-import { alternativesFor, estimateSeconds, generateProgram, isAvailable, type SplitPreference } from './routineGenerator.ts';
+import { alternativesFor, estimateSeconds, generateProgram, isAvailable, sameMovementPattern, type SplitPreference } from './routineGenerator.ts';
 import { adjustSession } from './adaptive.ts';
 import type { Goal, Muscle, Profile, Program, ProgramDay } from './types.ts';
 
@@ -44,7 +44,7 @@ export function rotatedDay(day: ProgramDay, profile: Profile): { day: ProgramDay
   const exercises = day.exercises.map((plan) => {
     const ex = EXERCISE_BY_ID.get(plan.exerciseId);
     if (!ex || ex.mechanic !== 'isolation') return plan;
-    const alt = alternativesFor(ex.id, profile).find((candidate) => candidate.mechanic === 'isolation' && !candidate.catalogOnly && !used.has(candidate.id) && isAvailable(candidate, profile) && !candidate.stressedJoints.some((joint) => profile.injuries.includes(joint)) && candidate.primary.some((muscle) => ex.primary.includes(muscle)));
+    const alt = alternativesFor(ex.id, profile).find((candidate) => sameMovementPattern(ex.id, candidate.id) && candidate.mechanic === 'isolation' && !candidate.catalogOnly && !used.has(candidate.id) && isAvailable(candidate, profile) && !candidate.stressedJoints.some((joint) => profile.injuries.includes(joint)) && candidate.primary.some((muscle) => ex.primary.includes(muscle)));
     if (!alt) return plan;
     used.add(alt.id); changed = true;
     return { ...plan, exerciseId: alt.id, caution: undefined };

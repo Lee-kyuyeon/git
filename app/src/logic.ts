@@ -9,10 +9,16 @@ import { uid } from './store.tsx';
 export const completedSessions = (d: AppData) => d.sessions.filter((s) => s.endedAt);
 
 /** Session-reported discomfort never overwrites the saved profile. */
-export function profileForSession(profile: Profile | undefined, session: Pick<Session, 'readiness' | 'readinessJoints'>): Profile | undefined {
+export function profileForSession(profile: Profile | undefined, session: Pick<Session, 'readiness' | 'readinessJoints'> & Partial<Pick<Session, 'discomfortEvents'>>): Profile | undefined {
   if (!profile) return undefined;
   const today = session.readiness === 'uncomfortable' ? session.readinessJoints ?? [] : [];
-  return { ...profile, injuries: [...new Set([...profile.injuries, ...today])] };
+  const during = (session.discomfortEvents ?? []).flatMap((event) => event.joints ?? []);
+  return { ...profile, injuries: [...new Set([...profile.injuries, ...today, ...during])] };
+}
+
+/** Missing classifications do not establish that an exercise is safe. */
+export function sessionHasJointConflict(session: Pick<Session, 'exercises'>, profile?: Profile): boolean {
+  return !!profile && session.exercises.some((item) => EXERCISE_BY_ID.get(item.exerciseId)?.stressedJoints.some((joint) => profile.injuries.includes(joint)));
 }
 
 /** Display actual primary muscles, including for older programs whose focus was a template. */
@@ -40,7 +46,7 @@ export function buildExercise(plan: PlannedExercise, sessions: Session[], profil
   const baseline = last[0];
   // Progression is a proposal until the user confirms technique and actual increment.
   const increase = !!baseline && rec.action === 'increase';
-  const weight = baseline ? (increase ? baseline.weightKg : rec.weightKg) : 0;
+  const weight = baseline ? (increase ? rec.weightKg - incrementFor(ex) : rec.weightKg) : 0;
   const reps = increase ? Math.min(plan.repMax, baseline!.reps) : rec.targetReps;
   const work: LoggedSet[] = Array.from({ length: plan.sets }, () => ({ weightKg: weight, reps, done: false }));
   const warm = ex.mechanic === 'compound' && weight >= 40

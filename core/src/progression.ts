@@ -24,7 +24,7 @@ export function roundToPlate(weightKg: number, step: number): number {
  *
  * - 계획한 세트를 모두 하고, 모두 repMax에 도달하고, 평균 RPE ≤ 8.5이면 → 증량, 목표 반복은 repMin으로 리셋
  * - repMax에 도달했지만 힘들었으면(RPE > 8.5) → 같은 무게로 한 번 더
- * - repMin 미달: 직전 세션도 같은 무게 이상에서 미달이었으면 → 10% 디로드, 처음이면 → 같은 무게 유지
+ * - repMin 미달: 무게를 유지하고 반복 미달이 지속되면 실제 기구 단위를 확인해 조정하도록 안내
  *   (실패 자체는 디로드 사유가 아님. 근비대는 실패에 가까울수록 오히려 유리: Robinson 외 2024)
  * - 그 외 → 같은 무게로 반복 +1
  *
@@ -42,11 +42,15 @@ export function recommendNext(
 
   const { weight, minReps, avgRpe, count } = summarize(work);
 
+  if (new Set(work.map((set) => set.weightKg)).size > 1) {
+    return { weightKg: weight, targetReps: Math.min(plan.repMax, minReps), action: 'repeat', reason: '지난 세트의 무게가 달라 증량을 보류했어요. 기준 무게와 자세를 확인하세요.' };
+  }
+
   if (minReps < plan.repMin) {
     const prev = workSets(previousSessionSets);
     const prevMissed = prev.length > 0 && summarize(prev).weight >= weight && summarize(prev).minReps < plan.repMin;
     if (prevMissed) {
-      return { weightKg: roundToPlate(weight * 0.9, step), targetReps: plan.repMin, action: 'deload', reason: '2회 연속 목표 반복 미달이라 10% 낮춥니다' };
+      return { weightKg: weight, targetReps: plan.repMin, action: 'repeat', reason: '2회 연속 목표 반복에 미달했어요. 회복을 살피고 실제 기구 단위에 맞춰 무게를 직접 낮추는 것을 고려하세요.' };
     }
     return { weightKg: weight, targetReps: plan.repMin, action: 'repeat', reason: '한 번 미달은 컨디션 영향일 수 있어 같은 무게로 다시' };
   }
@@ -102,7 +106,7 @@ function mode(nums: number[]): number {
   let best = nums[0]!;
   let bestCount = 0;
   for (const [n, c] of counts) {
-    if (c > bestCount || (c === bestCount && n > best)) {
+    if (c > bestCount || (c === bestCount && n < best)) {
       best = n;
       bestCount = c;
     }
