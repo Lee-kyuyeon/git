@@ -23,7 +23,7 @@ export function Routine({ openWorkout, editProfile, onBack }: { openWorkout: () 
         <PlanManager />
         <h2>선택한 플랜 · {data.plans?.find((plan) => plan.id === data.selectedPlanId)?.name ?? '기존 플랜'}</h2>
         <div className="small muted">
-          {GOAL_KO[data.plans?.find((plan) => plan.id === data.selectedPlanId)?.goal ?? profile.goal].label} · 주 {program.days.length}회 · {data.plans?.find((plan) => plan.id === data.selectedPlanId)?.minutesPerSession ?? profile.minutesPerSession}분
+          {GOAL_KO[data.plans?.find((plan) => plan.id === data.selectedPlanId)?.goal ?? profile.goal].label} · {data.plans?.find((plan) => plan.id === data.selectedPlanId)?.kind === 'custom' ? `${program.days.length}개 순환 운동일` : `주 ${program.days.length}회`} · {data.plans?.find((plan) => plan.id === data.selectedPlanId)?.minutesPerSession ?? profile.minutesPerSession}분
         </div>
         {lacking.length > 0 && (
           <div className="card small">현재 시간·기구·불편 부위 조건에서 {lacking.map((m) => MUSCLE_KO[m]).join(', ')} 운동량이 목표보다 적어요. 가능한 기구와 운동 시간을 확인해 주세요.</div>
