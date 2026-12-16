@@ -13,5 +13,6 @@ test('equipment illustrations refer to available local sprite cells', () => {
     assert.equal(file.toString('ascii', 0, 4), 'RIFF');
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');
   }
-  assert.deepEqual(ALL_EQUIPMENT.filter((id) => !EQUIPMENT_ILLUSTRATIONS[id as keyof typeof EQUIPMENT_ILLUSTRATIONS]), ['twistMachine']);
+  // No verified illustration exists for either of these equipment categories.
+  assert.deepEqual(ALL_EQUIPMENT.filter((id) => !EQUIPMENT_ILLUSTRATIONS[id as keyof typeof EQUIPMENT_ILLUSTRATIONS]), ['twistMachine', 'totalHipMachine']);
 });
