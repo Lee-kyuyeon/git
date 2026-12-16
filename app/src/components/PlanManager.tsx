@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { ALL_MUSCLES, CURATIONS, EXERCISE_BY_ID, NON_REP_EXERCISES, curatedProgram, estimateSeconds, isAvailable, rotatedDay, weeklyTargets, type CurationKind, type Muscle, type Profile, type Program, type ProgramDay, type SplitPreference } from '@core';
+import { ALL_MUSCLES, CURATIONS, EXERCISE_BY_ID, NON_REP_EXERCISES, parseCustomPlanImport, curatedProgram, estimateSeconds, isAvailable, rotatedDay, weeklyTargets, type CurationKind, type Muscle, type Profile, type Program, type ProgramDay, type SplitPreference } from '@core';
 import { selectPlan, uid, useStore, type SavedPlan } from '../store.tsx';
 import { displayRoutineName, freePlan, underCovered } from '../logic.ts';
 import { MUSCLE_KO } from '../labels.ts';
@@ -17,6 +17,8 @@ export function PlanManager() {
   const [pickerDay, setPickerDay] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [settingsDirty, setSettingsDirty] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importText, setImportText] = useState('');
   const active = !!data.active;
   const place = data.locations?.find((location) => location.id === data.activeLocationId);
   const plans = data.plans ?? [];
@@ -41,6 +43,19 @@ export function PlanManager() {
     update((d) => { if (d.active) return d; const list = d.plans ?? []; const next = { ...d, plans: list.some((p) => p.id === saved.id) ? list.map((p) => p.id === saved.id ? saved : p) : [...list, saved] }; return selectPlan(next, saved.id); });
     setDraft(null); setTab('saved');
   };
+  if (importing) return <section className="plan-editor card stack" aria-label="루틴 가져오기">
+    <div className="row between"><h2>루틴 가져오기</h2><button className="btn sm" onClick={() => { setImporting(false); setImportText(''); setError(''); }}>닫기</button></div>
+    <p className="small muted">루틴 JSON을 붙여넣고 미리보기에서 운동을 확인하세요. 기존 플랜과 운동 기록은 유지되고, 저장을 누를 때만 새 플랜이 추가됩니다.</p>
+    <label>루틴 JSON <textarea value={importText} onChange={(event) => { setImportText(event.target.value); setError(''); }} rows={8} maxLength={32000} style={{ width: '100%', fontSize: 16, boxSizing: 'border-box' }} spellCheck={false} /></label>
+    {error && <p className="plan-error" role="alert">{error}</p>}
+    <button className="btn primary block" disabled={active || !importText.trim()} onClick={() => {
+      try {
+        const imported = parseCustomPlanImport(importText, profile);
+        setDraft({ id: uid(), kind: 'custom', ...imported, daysPerWeek: imported.program.days.length, warmup: true, cooldown: true, rotate: false });
+        setSettingsDirty(false); setImportText(''); setError(''); setImporting(false);
+      } catch (err) { setError(err instanceof Error ? err.message : '가져오기 형식을 확인해 주세요.'); }
+    }}>플랜 미리보기</button>
+  </section>;
   if (draft) return <section className="plan-editor card stack" aria-label="플랜 설정">
     <div className="row between"><h2>플랜 설정</h2><button className="btn sm" onClick={() => setDraft(null)}>닫기</button></div>
     <label>플랜 이름 <input value={draft.name} maxLength={40} onChange={(event) => setDraft({ ...draft, name: event.target.value })} /></label>
@@ -79,7 +94,8 @@ export function PlanManager() {
   return <section className="plan-manager stack" aria-label="운동 플랜">
     <div className="row between"><div><span className="plan-kicker">MY TRAINING PLANS</span><h2>나에게 맞는 플랜</h2></div><button className="btn sm" disabled={active} onClick={openCustom}>＋ 직접 만들기</button></div>
     <p className="small muted">{active ? '진행 중인 운동을 마친 뒤 플랜을 변경할 수 있어요.' : '플랜을 여러 개 저장하고 하나를 선택해 운동해요.'}</p>
+    <button className="btn block" disabled={active} onClick={() => { setError(''); setImporting(true); }}>루틴 가져오기</button>
     <div className="plan-tabs" role="tablist"><button role="tab" aria-selected={tab === 'recommended'} onClick={() => setTab('recommended')}>맞춤 추천</button><button role="tab" aria-selected={tab === 'saved'} onClick={() => setTab('saved')}>내 플랜 {plans.length}</button></div>
-    {tab === 'recommended' ? <div className="plan-list">{CURATIONS.map((item) => <button key={item.id} className="plan-card" disabled={active} onClick={() => openRecommended(item.id)}><span className="plan-badge">맞춤 추천</span><strong>{item.name}</strong><span>{item.description}</span><small>{place?.name ?? '현재 장소'} · 주 {profile.daysPerWeek}회 · {profile.minutesPerSession}분</small><em>자세히 보기 ›</em></button>)}</div> : <div className="plan-list">{plans.map((plan) => <div className="plan-card" key={plan.id}><span className="plan-badge">{plan.id === chosen?.id ? '✓ 선택된 플랜' : plan.kind === 'custom' ? '커스텀' : '저장된 플랜'}</span><strong>{plan.name}</strong><small>주 {plan.program.days.length}회 · 약 {plan.minutesPerSession}분</small><div className="row wrap"><button className="btn sm" disabled={active || plan.id === chosen?.id} onClick={() => update((d) => selectPlan(d, plan.id))}>선택</button><button className="btn sm" disabled={active} onClick={() => edit(plan)}>상세 · 수정</button><button className="btn sm" disabled={active} onClick={() => edit(plan, true)}>복사</button>{plans.length > 1 && plan.id !== chosen?.id && <button className="btn sm" disabled={active} onClick={() => { if (confirm(`‘${plan.name}’ 플랜을 삭제할까요? 운동 기록은 유지됩니다.`)) update((d) => d.active || d.selectedPlanId === plan.id ? d : { ...d, plans: d.plans?.filter((p) => p.id !== plan.id) }); }}>삭제</button>}</div></div>)}</div>}
+    {tab === 'recommended' ? <div className="plan-list">{CURATIONS.map((item) => <button key={item.id} className="plan-card" disabled={active} onClick={() => openRecommended(item.id)}><span className="plan-badge">맞춤 추천</span><strong>{item.name}</strong><span>{item.description}</span><small>{place?.name ?? '현재 장소'} · 주 {profile.daysPerWeek}회 · {profile.minutesPerSession}분</small><em>자세히 보기 ›</em></button>)}</div> : <div className="plan-list">{plans.map((plan) => <div className="plan-card" key={plan.id}><span className="plan-badge">{plan.id === chosen?.id ? '✓ 선택된 플랜' : plan.kind === 'custom' ? '커스텀' : '저장된 플랜'}</span><strong>{plan.name}</strong><small>{plan.kind === 'custom' ? `${plan.program.days.length}개 순환 운동일` : `주 ${plan.program.days.length}회`} · 약 {plan.minutesPerSession}분</small><div className="row wrap"><button className="btn sm" disabled={active || plan.id === chosen?.id} onClick={() => update((d) => selectPlan(d, plan.id))}>선택</button><button className="btn sm" disabled={active} onClick={() => edit(plan)}>상세 · 수정</button><button className="btn sm" disabled={active} onClick={() => edit(plan, true)}>복사</button>{plans.length > 1 && plan.id !== chosen?.id && <button className="btn sm" disabled={active} onClick={() => { if (confirm(`‘${plan.name}’ 플랜을 삭제할까요? 운동 기록은 유지됩니다.`)) update((d) => d.active || d.selectedPlanId === plan.id ? d : { ...d, plans: d.plans?.filter((p) => p.id !== plan.id) }); }}>삭제</button>}</div></div>)}</div>}
   </section>;
 }

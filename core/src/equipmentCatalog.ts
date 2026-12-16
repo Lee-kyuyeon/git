@@ -36,6 +36,7 @@ export const EXTRA_EQUIPMENT = [
   { id: 'verticalLegPress', name: '버티컬 레그 프레스', group: '하체 세부 머신', exerciseIds: [] },
   { id: 'gluteHamRaiseMachine', name: '글루트 햄 레이즈 머신', group: '하체 세부 머신', exerciseIds: [] },
   { id: 'hipThrustMachine', name: '힙쓰러스트 머신', group: '하체 세부 머신', exerciseIds: [] },
+  { id: 'totalHipMachine', name: '토탈 힙 머신 (스탠딩 로터리 힙)', group: '하체 세부 머신', exerciseIds: ['total_hip_extension', 'total_hip_abduction'] },
   { id: 'hipExtensionMachine', name: '힙 익스텐션 머신', group: '하체 세부 머신', exerciseIds: [] },
   { id: 'beltSquatMachine', name: '벨트 스쿼트 머신', group: '하체 세부 머신', exerciseIds: [] },
   { id: 'pendulumSquatMachine', name: '펜듈럼 스쿼트 머신', group: '하체 세부 머신', exerciseIds: [] },

@@ -18,3 +18,5 @@ export * from './gymInventory.ts';
 export * from './adaptive.ts';
 export * from './coach.ts';
 export * from './curation.ts';
+
+export * from './customPlanImport.ts';

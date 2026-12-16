@@ -20,7 +20,7 @@ test('a catalog relationship does not make an unverified machine a different mac
 
 test('new machine exercises require the matching equipment and have guidance', () => {
   const profile: Profile = { goal: 'health', experience: 'beginner', daysPerWeek: 3, minutesPerSession: 30, equipment: [], injuries: [] };
-  for (const id of ['smith_squat', 'smith_bench_press', 'machine_incline_press', 'machine_seated_row', 'machine_lateral_raise', 'assisted_pull_up', 'machine_preacher_curl', 'machine_crunch', 'assisted_dip']) {
+  for (const id of ['smith_squat', 'smith_bench_press', 'machine_incline_press', 'machine_seated_row', 'machine_lateral_raise', 'assisted_pull_up', 'machine_preacher_curl', 'machine_crunch', 'assisted_dip', 'total_hip_extension', 'total_hip_abduction']) {
     const exercise = EXERCISE_BY_ID.get(id)!;
     assert.ok(exercise, id);
     assert.ok(GUIDES[id]?.setup.length && GUIDES[id]?.steps.length, id);
